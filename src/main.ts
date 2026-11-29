@@ -247,7 +247,7 @@ const app = document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML = `
 <div class="app-shell">
   <div class="top-chrome"><header class="topbar">
-    <div class="brand"><span class="brand-mark">MKS</span><div><strong>Marks Class Studio</strong><small>Editor pedagógico de atividades • V36.1</small></div></div>
+    <div class="brand"><span class="brand-mark">MKS</span><div><strong>Marks Class Studio</strong><small>Editor pedagógico de atividades • V36.2</small></div></div>
     <nav class="side-menu top-library-menu" aria-label="Acervos e ferramentas">
         <button id="myActivitiesBtn" type="button"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h7l2 2h9v11H3z"/><path d="M3 7V4h7l2 3"/></svg><span>Atividades</span></button>
         <button id="bankTopBtn" type="button"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Banco de questões</span></button>
