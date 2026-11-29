@@ -1,0 +1,16 @@
+MARKS CLASS STUDIO — V36 (36.0.0)
+Base: V35 original. Substituir os seguintes arquivos no GitHub, mantendo os caminhos:
+package.json
+src/main.ts
+src/auth.ts
+src/question-bank.ts
+src/question-types.ts
+src/style.css
+netlify/functions/question-bank.mts
+netlify/shared/question-bank.mts
+README.md (opcional)
+
+Novidades: espaçamento de parágrafo antes/depois, identificação em negrito, questões adicionais usando os editores existentes, gabaritos individuais, persistência e restauração do conjunto. A questão inicial precisa ter conteúdo válido antes de adicionar outra; as adicionais são gerenciadas no conjunto principal.
+Chaves de armazenamento e versão do formato de backup mantidas para compatibilidade.
+IMPORTANTE: exportar backup completo na V35 antes da atualização. Testar no Permalink antes de publicar: criar conjunto misto, salvar, reabrir, prévia A4, inserir em atividade, gabarito, backup/restauração e questões antigas.
+Validação local: tsc executado; relatou ausência de @netlify/identity. Instalação npm indisponível (DNS/registro inacessível), portanto build completo e teste no navegador/Netlify não realizados.

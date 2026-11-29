@@ -288,3 +288,9 @@ TypeScript: passou com declaração temporária do SDK Netlify Identity (não in
 - Régua: recuos em texto direto e parágrafo com cursor.
 - Tabelas: controles de arraste, alinhamento e setas com persistência no HTML; preserva espaço original no fluxo.
 - Objetos flutuantes: alinhamento e posição livre.
+
+## V36
+- Espaçamento de parágrafos antes/depois no Banco de Questões.
+- Identificadores em negrito.
+- Adicionar questões de outros editores ao conjunto principal, com respostas individuais e persistência no banco e backup.
+- Mantidas as chaves de armazenamento e formato do backup. Testar no Permalink antes de publicar.
