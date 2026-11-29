@@ -1,0 +1,3 @@
+V37.1 — Contador de questões vinculadas na listagem do Banco de Questões.
+Exibe a quantidade antes da série apenas para conjuntos com mais de uma questão, usando a mesma expansão da inserção. Nenhuma alteração no armazenamento ou backup.
+Substitua os arquivos nas respectivas pastas.
