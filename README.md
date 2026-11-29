@@ -294,3 +294,7 @@ TypeScript: passou com declaração temporária do SDK Netlify Identity (não in
 - Identificadores em negrito.
 - Adicionar questões de outros editores ao conjunto principal, com respostas individuais e persistência no banco e backup.
 - Mantidas as chaves de armazenamento e formato do backup. Testar no Permalink antes de publicar.
+
+
+## V37
+Abas no Banco de Questões, régua fixa, ferramentas adicionais e controles Aa/A–Z no editor principal. Consulte ATUALIZACAO_V37_GITHUB.txt para as limitações de validação.

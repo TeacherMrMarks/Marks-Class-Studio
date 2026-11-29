@@ -1,0 +1,5 @@
+MARKS CLASS STUDIO — V37 (37.0.0)
+Base: V36.3. Substitua os arquivos mantendo suas pastas. Faça backup antes do deploy.
+Banco: abas de questões vinculadas, abas para perguntas antigas, identificação compartilhada, barra fixa e régua, comandos de formatação adicionais, alinhamento explícito de parágrafos. Editor principal: controles Aa e A–Z.
+Os registros subquestions e extraQuestions, chaves locais e armazenamento remoto continuam no formato anterior. Não há migração destrutiva.
+Verificação: tsc --noEmit não apresentou erros no código alterado; dois erros TS2307 por ausência de @netlify/identity no ambiente. O teste de navegação Chromium foi bloqueado pela política local. Não foi realizado build completo nem teste funcional de todos os comandos. Valide no Permalink antes de publicar, especialmente troca de abas, questões antigas, salvar/reabrir, A4, inserir, backup/restaurar, régua e formatação.
