@@ -1,0 +1,5 @@
+MARKS CLASS STUDIO — V38
+Base: V37.1. Substituir somente os arquivos indicados no ZIP de atualização, mantendo suas pastas.
+Banco de questões: barra compacta e recolhível, régua adaptada à área de edição, tela ampliada, opção fullscreen do navegador, abas e perguntas na mesma linha, destaque ativo, exclusão de pergunta individual, navegação entre abas sem exigir preenchimento completo para trocar, filtros reorganizados, Nova questão no topo, listagem Conteúdo / tema // quantidade // série.
+Backup: mantém o formato v1 e as chaves existentes; inclui atividades, imagens, modelos, questões/subquestões/questões adicionais, gabaritos e lixeira. Não continua silenciosamente se o salvamento de questão não puder ser confirmado. Faça backup da V37.1 antes de testar.
+Validação: TypeScript — somente erros de importação de @netlify/identity (dependência não instalada neste ambiente). Teste de navegador local bloqueado por política do ambiente. Testar no Permalink antes de publicar. Não há alteração de formato de banco de dados.

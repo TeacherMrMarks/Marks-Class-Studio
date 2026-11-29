@@ -400,3 +400,27 @@ html:not([data-mks-theme="original"]) :is(.modal,.sidebar,.top-chrome) :focus-vi
 .qb-show-marks .qb-rich p::after,.qb-show-marks .qb-rich li::after{content:'¶';color:#8795a2;pointer-events:none}
 .format-bar #mainCase,.format-bar #mainSort{width:66px;min-width:0;max-width:76px}
 #questionsDialog .qb-ruler-track span[hidden],#questionsDialog .qb-legacy-tabs[hidden]{display:none!important}
+/* V38 — compact question workspace, aligned ruler and visible active tabs */
+#questionsDialog.mks-question-editing[open]{width:100vw!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;margin:0;border-radius:0}
+#questionsDialog.mks-question-editing>.modal-head{min-height:32px;padding:4px 12px}
+#questionsDialog .qb-tool-toggle{align-self:flex-end;margin:2px 12px 0;min-height:22px;padding:2px 8px;font-size:11px}
+#questionsDialog.mks-question-editing #qbTools{gap:2px;margin:2px 8px;padding:3px;max-height:90px}
+#questionsDialog.mks-question-editing #qbTools :is(button,select){min-height:25px;padding:2px 4px!important;font-size:11px!important}
+#questionsDialog #qbTools select{width:auto!important;min-width:0!important;max-width:95px!important}
+#questionsDialog #qbTools #qbFont{max-width:115px!important}
+#questionsDialog .qb-tab-row{display:flex;align-items:center;gap:5px;flex:none;min-width:0;overflow-x:auto;padding:3px 8px;scrollbar-width:thin}
+#questionsDialog .qb-tab-row :is(#qbExtraList,.qb-legacy-tabs){overflow:visible;padding:0;min-height:0;flex:none;gap:4px}
+#questionsDialog .qb-tab-row button{border-radius:999px;padding:4px 10px;min-height:26px;font-weight:600}
+#questionsDialog .qb-tab-row button[aria-pressed=true]{background:#087e86!important;color:white!important;border-color:#087e86!important;box-shadow:0 1px 3px #0003}
+#questionsDialog .qb-ruler{flex:none;max-width:100%;height:31px}
+#questionsDialog .mks-question-scroll{padding-top:5px}
+#questionsDialog .mks-question-scroll> :is(label,h3),#questionsDialog .mks-question-scroll .qb-section-label,#questionsDialog .mks-question-scroll :is(#qbTextSection,#qbImageSection)>label{text-align:center}
+#questionsDialog.mks-editor-exact .mks-question-scroll> :is(label,details,section,div){margin-left:auto;margin-right:auto}
+#questionsDialog .qb-fold .qb-filters{grid-template-columns:repeat(4,minmax(0,1fr)) auto}
+#questionsDialog #qbFiltersManage{white-space:nowrap}
+#questionsDialog #qbNew{background:#087e86;color:#fff;border-color:#087e86;white-space:nowrap}
+#questionsDialog .qb-legacy-tabs button:last-child[aria-label^="Excluir"]{color:#b53d3d}
+@media(max-width:650px){#questionsDialog .qb-fold .qb-filters{grid-template-columns:repeat(2,minmax(0,1fr))}#questionsDialog.mks-question-editing #qbTools{max-height:30dvh}}
+#questionsDialog.mks-editor-exact .mks-question-scroll> :is(label,details,section,div,h3){max-width:var(--qb-v38-width,210mm);width:100%;box-sizing:border-box;margin-left:auto;margin-right:auto}
+#questionsDialog #qbTools[hidden]{display:none!important}
+#questionsDialog .qb-tab-row [hidden]{display:none!important}
