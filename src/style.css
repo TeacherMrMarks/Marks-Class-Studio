@@ -287,3 +287,7 @@
  .top-chrome .top-library-menu{grid-template-columns:repeat(6,minmax(0,1fr))}.top-chrome .ribbon-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.top-chrome .ribbon-tabs .edit-menu-group{grid-column:1}.top-chrome .ribbon-tabs .top-actions{grid-column:2}
 }
 @media print{.mks-mobile-tools{display:none!important}.page{zoom:1!important}}
+
+/* V36: question identifiers */
+.qb-alt-letter,.qb-alt-row>strong,.qb-number{font-weight:700!important}
+#qbExtraList[hidden],#qbExtraAdd[hidden]{display:none!important}
