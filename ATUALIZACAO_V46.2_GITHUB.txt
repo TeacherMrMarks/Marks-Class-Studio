@@ -1,0 +1,15 @@
+MARKS CLASS STUDIO V46.2 — PROFESSIONAL EDITION
+Base: V46.1. Atualização incremental de interface.
+
+- Salvar, Visualizar, Gerar PDF e Mais no cabeçalho, após Organizar.
+- Ícones SVG e botões personalizados no topo; nome em caixa alta preservado.
+- Faixa intermediária eliminada; formatação e régua mantidas.
+- Em telas menores, comandos se distribuem em linhas no próprio cabeçalho.
+- Biblioteca de materiais e Modelos pedagógicos continuam ocultos.
+- Dados, armazenamento, backup e mecanismos de edição não foram modificados intencionalmente.
+
+INSTALAÇÃO
+Faça backup. Substitua src/main.ts, src/professional-v45.css e package.json no repositório V46.1. Mantenha todos os demais arquivos. Adicione este TXT e apague manualmente os antigos documentos ATUALIZACAO_Vxx_GITHUB.txt. Teste pelo Permalink antes de publicar.
+
+LIMITES
+Pacote incremental: a compilação integrada e os testes com os dados reais dependem do repositório completo.

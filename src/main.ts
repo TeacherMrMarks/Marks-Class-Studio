@@ -250,7 +250,7 @@ app.innerHTML = `
 <div class="app-shell">
   <div class="top-chrome"><header class="topbar">
     <button id="v45NavToggle" type="button" aria-label="Abrir navegação" aria-expanded="false" aria-controls="v45Nav"><span aria-hidden="true">☰</span><span class="v45-menu-label"> Menu</span></button>
-    <div class="brand"><span class="brand-mark">MKS</span><div><strong>MARKS CLASS STUDIO</strong><small>Professional Edition • V46.1</small></div></div>
+    <div class="brand"><span class="brand-mark">MKS</span><div><strong>MARKS CLASS STUDIO</strong><small>Professional Edition • V46.2</small></div></div>
     <nav id="v45Nav" class="side-menu top-library-menu" aria-label="Navegação da plataforma" hidden>
         <div class="v45-nav-title">ESPAÇO DE TRABALHO</div>
         <button id="v45Editor" type="button">▤ &nbsp; Editor principal</button>
@@ -906,7 +906,7 @@ function beginTableMove(e:PointerEvent){const t=resizeTable;if(!t||e.button!==0)
 tableOverlay.addEventListener('keydown',e=>{if(!resizeTable||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;const t=resizeTable,a=tablePosition(t);if(!a)return;e.preventDefault();e.stopPropagation();const n=(e.ctrlKey||e.metaKey?10:1)*a.scale;tableDragging=true;moveTableTo(t,a.r.left+(e.key==='ArrowRight'?n:e.key==='ArrowLeft'?-n:0),a.r.top+(e.key==='ArrowDown'?n:e.key==='ArrowUp'?-n:0));tableDragging=false;saveTablePosition(t);});
 // Seleção da tabela e acompanhamento da rolagem, sem interferir na seleção de texto.
 pagesMount.addEventListener('pointerdown',e=>{const t=(e.target as Element).closest<HTMLTableElement>('.editor table');selectResizeTable(t);});
-document.addEventListener('pointerdown',e=>{const el=e.target as Element;if(!pagesMount.contains(el)&&!tableOverlay.contains(el)&&!el.closest('.ribbon,dialog'))selectResizeTable(null);});
+document.addEventListener('pointerdown',e=>{const el=e.target as Element;if(!pagesMount.contains(el)&&!tableOverlay.contains(el)&&!el.closest('.ribbon,.v45-top-menus,dialog'))selectResizeTable(null);});
 document.addEventListener('selectionchange',()=>{if(tableDragging)return;const sel=getSelection();const n=sel?.anchorNode;const el=n instanceof Element?n:n?.parentElement;const t=el?.closest<HTMLTableElement>('.editor table');if(t&&pagesMount.contains(t)&&t!==resizeTable)selectResizeTable(t);});
 window.addEventListener('scroll',refreshTableOverlay,true);window.addEventListener('resize',refreshTableOverlay);new MutationObserver(()=>{if(!tableDragging)refreshTableOverlay();}).observe(pagesMount,{childList:true,subtree:true});
 
@@ -1375,6 +1375,31 @@ function setupProfessionalV45(){
  const actionList=document.createElement('div');actionList.id='v45ActionList';actionList.hidden=true;
  actionMenu.append(actionToggle,actionList);actions.append(actionMenu);
  ['shareBtn','clearActivityBtn'].forEach(id=>actionList.append($(id)));
+ // V46.2: place the original document actions immediately after Organizar.
+ // Moving the elements preserves their original IDs, handlers and selection behavior.
+ if(topbar&&menus&&controls){
+   actions.classList.add('v462-top-actions');
+   menus.append(actions);
+   topbar.classList.add('v462-unified-header');
+   document.querySelector<HTMLElement>('.ribbon-tabs')?.setAttribute('hidden','');
+ }
+ const glyph=(paths:string)=>`<svg class="v462-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
+ const menuIcons:Record<string,string>={
+   file:'<path d="M3 7V5a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+   insert:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8m-4-4h8"/>',
+   layout:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 8h16M9 8v13"/>',
+   organize:'<path d="M9 6h11M9 12h11M9 18h11M4 5h.01M4 11h.01M4 17h.01"/><path d="M4 7h.01M4 13h.01M4 19h.01"/>'
+ };
+ menus?.querySelectorAll<HTMLButtonElement>(':scope > .edit-menu > button').forEach(b=>{const key=b.dataset.ribbon||'';if(menuIcons[key])b.insertAdjacentHTML('afterbegin',glyph(menuIcons[key]));});
+ save.innerHTML=glyph('<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M7 3v7h10V4M7 21v-7h10v7"/>')+'<span>Salvar</span>';
+ actionToggle.innerHTML=glyph('<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>')+'<span>Mais ▾</span>';
+ trigger.innerHTML=glyph('<path d="M4 6h16M4 12h16M4 18h16"/>')+'<span class="v45-menu-label">Menu</span>';
+ $('toggleSidebar').innerHTML=glyph('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>')+'<span>Documento ▾</span>';
+ $('globalSettingsBtn').innerHTML=glyph('<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/><circle cx="12" cy="12" r="7"/>');
+ fullButton.innerHTML=glyph('<path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/>');
+ collapse.innerHTML=glyph('<path d="m6 15 6-6 6 6"/>');
+ requestAnimationFrame(()=>{fitEditorHeights();updateRulerHandles();});
+
  const closeActions=()=>{actionList.hidden=true;actionToggle.setAttribute('aria-expanded','false');};
  actionToggle.onclick=()=>{const open=actionList.hidden;actionList.hidden=!open;actionToggle.setAttribute('aria-expanded',String(open));};
  actionList.addEventListener('click',e=>{if((e.target as Element).closest('button'))closeActions();});
