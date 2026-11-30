@@ -1,0 +1,4 @@
+Marks Class Studio V42 — atualização sobre V41
+Substitua os arquivos mantendo as pastas. Remova documentos ATUALIZACAO_V anteriores do repositório.
+Exclusão de páginas vazias e botão de exclusão por folha; alinhamento do Banco; F11 nativo como V39 e botão de tela cheia; nome personalizado na janela Gerar PDF.
+Validação sintática TypeScript realizada; compilação integral e teste no navegador pendentes por ausência do projeto completo.
