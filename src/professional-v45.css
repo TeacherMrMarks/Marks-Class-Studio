@@ -402,3 +402,9 @@ body.mks-native-print #mksNativePrint :is(.object-controls,.resize-handle){displ
  #pagesMount .page.v52-overflow::after,.saved-preview-pages .page.v52-overflow::after{content:'Conteúdo fora do A4 — ajuste a paginação';position:absolute;bottom:0;left:0;right:0;z-index:10;background:#fff3d6;color:#8a4305;padding:3px 6px;text-align:center;font:11px Arial,sans-serif;pointer-events:none}
  .v52-saved-warning{padding:9px;color:#8a4305;background:#fff3d6;text-align:center;font:13px Arial,sans-serif}
 }
+
+/* V55: discreet confirmed-cloud indicator beside the version */
+.brand small .v55-sync-dot{display:inline-flex!important;vertical-align:middle;align-items:center;justify-content:center;margin:0 0 0 4px;padding:0!important;width:15px!important;min-width:15px!important;height:15px!important;min-height:15px!important;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:50%;cursor:pointer;line-height:1}
+.v55-sync-dot span{display:block;width:8px;height:8px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 1px #ffffff55}
+.v55-sync-dot[data-state="green"] span{background:#25d366}
+.v55-sync-dot:focus-visible{outline:2px solid #9ac9ff!important;outline-offset:1px}

@@ -16,11 +16,38 @@ export const localQuestions=()=>readRows(cacheKey);
 const pendingQuestions=()=>readRows(pendingKey);
 function writeRows(key:string,rows:Question[]){dataStorage.setItem(key,JSON.stringify(rows));}
 function putLocal(q:Question,pending=true){writeRows(cacheKey,[q,...localQuestions().filter(x=>x.id!==q.id)]);if(pending)writeRows(pendingKey,[q,...pendingQuestions().filter(x=>x.id!==q.id)]);}
+// V55: durable outbox; a rejected or conflicting write is never silently acknowledged.
+export const questionPendingCount=()=>pendingQuestions().length;
+export const pendingQuestionBackup=()=>structuredClone(pendingQuestions());
 let syncFlight:Promise<void>|null=null;
-async function syncPending(){if(syncFlight)return syncFlight;syncFlight=(async()=>{for(const q of pendingQuestions()){const result=await api({...q,action:'save',restore:true});if(result.deleted){writeRows(cacheKey,localQuestions().filter(x=>x.id!==q.id));writeRows(pendingKey,pendingQuestions().filter(x=>x.id!==q.id));continue;}const latest=pendingQuestions().find(x=>x.id===q.id);if(latest&&JSON.stringify(latest)===JSON.stringify(q)){writeRows(pendingKey,pendingQuestions().filter(x=>x.id!==q.id));putLocal(result.data,false);}}})().finally(()=>syncFlight=null);return syncFlight;}
-export async function exportQuestions():Promise<Question[]>{await syncPending();const response=await api();if(!Array.isArray(response.data))throw Error('Resposta incompleta do banco de questões. Cópia local preservada.');const remote:Question[]=response.data;const tombstones=Array.isArray(response.deletedIds)?new Set<string>(response.deletedIds):null;const pending=pendingQuestions();const map=new Map<string,Question>();for(const q of [...remote,...localQuestions(),...pending]){if(tombstones?.has(q.id))continue;const old=map.get(q.id);if(!old||old.updatedAt<=q.updatedAt)map.set(q.id,q);}const rows=[...map.values()];writeRows(cacheKey,rows);if(tombstones){const remoteIds=new Set(remote.map(q=>q.id));writeRows(pendingKey,[...new Map([...pending.filter(q=>!tombstones.has(q.id)),...rows.filter(q=>!remoteIds.has(q.id))].map(q=>[q.id,q])).values()]);}return rows;}
+async function syncPending(){if(syncFlight)return syncFlight;syncFlight=(async()=>{
+ if(!pendingQuestions().length)return;
+ if(!await flushStorage())throw Error('Fila local de questões não confirmada.');
+ for(const q of pendingQuestions()){
+  const result=await api({...q,action:'save',restore:true});
+  if(result.deleted||!result.data||result.data.id!==q.id||result.data.updatedAt!==q.updatedAt)throw Error('Conflito ou confirmação inválida no banco: '+(q.name||q.id)+'. Cópia local preservada.');
+  const latest=pendingQuestions().find(x=>x.id===q.id);
+  if(latest&&JSON.stringify(latest)===JSON.stringify(q)){
+   putLocal(q,false); // keep original rich fields even if the older server normalizes the response
+   writeRows(pendingKey,pendingQuestions().filter(x=>x.id!==q.id));
+   if(!await flushStorage()){putLocal(q);throw Error('Confirmação local pendente.');}
+  }
+ }
+})().finally(()=>syncFlight=null);return syncFlight;}
+let exportFlight:Promise<Question[]>|null=null;
+export function exportQuestions():Promise<Question[]>{if(exportFlight)return exportFlight;exportFlight=(async()=>{
+ await syncPending();
+ const response=await api();if(!Array.isArray(response.data)||!Array.isArray(response.deletedIds))throw Error('Resposta incompleta do banco de questões. Cópia local preservada.');
+ const remote:Question[]=response.data;const deleted=new Set<string>(response.deletedIds);const local=localQuestions();const queued=pendingQuestions();const map=new Map(remote.filter(q=>!deleted.has(q.id)).map(q=>[q.id,q]));
+ const todo=new Map(queued.map(q=>[q.id,q]));
+ for(const q of local){const r=map.get(q.id);if(deleted.has(q.id)){if(todo.has(q.id))throw Error('Questão excluída na nuvem com edição local pendente.');continue;}if(!r||q.updatedAt>=r.updatedAt)map.set(q.id,q);if(!r||q.updatedAt>r.updatedAt)todo.set(q.id,q);}
+ for(const q of queued)map.set(q.id,q);
+ writeRows(cacheKey,[...map.values()]);writeRows(pendingKey,[...todo.values()]);
+ if(!await flushStorage())throw Error('Não foi possível confirmar a cópia local.');
+ await syncPending();if(pendingQuestions().length)throw Error('Ainda há questões pendentes.');return localQuestions();
+})().finally(()=>exportFlight=null);return exportFlight;}
 
-export async function importQuestions(rows:unknown,sanitize:(s:string)=>string){if(rows===undefined)return;if(!Array.isArray(rows))throw new Error('Banco de questões inválido no backup.');for(const q of rows){if(!q||typeof q.id!=='string'||! /^[\w-]{1,100}$/.test(q.id)||typeof q.html!=='string'||!q.html.trim())throw new Error('Questão inválida no backup.');const restored={...q,extraQuestions:Array.isArray(q.extraQuestions)?q.extraQuestions.slice(0,50).map((x:Question)=>{if(!x||typeof x.html!=='string'||typeof x.id!=='string'||typeof x.answer!=='string')throw new Error('Questão adicional inválida no backup.');return {...x,extraQuestions:undefined,html:sanitize(x.html),subquestions:Array.isArray(x.subquestions)?x.subquestions.slice(0,50).map(y=>({...y,prompt:sanitize(String(y.prompt||'')),alternatives:Array.isArray(y.alternatives)?y.alternatives.slice(0,10).map(a=>sanitize(String(a))):[]})):undefined};}):undefined,html:sanitize(q.html),subquestions:Array.isArray(q.subquestions)?q.subquestions.slice(0,50).map((x:Subquestion)=>({...x,prompt:sanitize(String(x.prompt||'')),alternatives:Array.isArray(x.alternatives)?x.alternatives.slice(0,10).map(a=>sanitize(String(a))):[]})):undefined} as Question;putLocal(restored);await syncPending();}}
+export async function importQuestions(rows:unknown,sanitize:(s:string)=>string){if(rows===undefined)return;if(!Array.isArray(rows))throw new Error('Banco de questões inválido no backup.');for(const q of rows){if(!q||typeof q.id!=='string'||! /^[\w-]{1,100}$/.test(q.id)||typeof q.html!=='string'||!q.html.trim())throw new Error('Questão inválida no backup.');const restored={...q,extraQuestions:Array.isArray(q.extraQuestions)?q.extraQuestions.slice(0,50).map((x:Question)=>{if(!x||typeof x.html!=='string'||typeof x.id!=='string'||typeof x.answer!=='string')throw new Error('Questão adicional inválida no backup.');return {...x,extraQuestions:undefined,html:sanitize(x.html),subquestions:Array.isArray(x.subquestions)?x.subquestions.slice(0,50).map(y=>({...y,prompt:sanitize(String(y.prompt||'')),alternatives:Array.isArray(y.alternatives)?y.alternatives.slice(0,10).map(a=>sanitize(String(a))):[]})):undefined};}):undefined,html:sanitize(q.html),subquestions:Array.isArray(q.subquestions)?q.subquestions.slice(0,50).map((x:Subquestion)=>({...x,prompt:sanitize(String(x.prompt||'')),alternatives:Array.isArray(x.alternatives)?x.alternatives.slice(0,10).map(a=>sanitize(String(a))):[]})):undefined} as Question;const old=localQuestions().find(x=>x.id===restored.id);if(!old||old.updatedAt<restored.updatedAt)putLocal(restored);}}
 const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
 const norm=(s:string)=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
 const error=(e:unknown)=>e instanceof Error?e.message:String(e);
@@ -242,6 +269,6 @@ export function setupQuestions(opts:{sanitize:(s:string)=>string;insert:(qs:Ques
  el('qbLines').onclick=()=>{const n=Number(prompt('Quantidade de linhas de resposta (1 a 20):','3'));if(!Number.isInteger(n)||n<1||n>20)return;restore();document.execCommand('insertHTML',false,Array.from({length:n},()=>'<p class="ped-answer-line" style="height:6mm;border-bottom:1px solid #333;margin:0 0 3pt"><br></p>').join(''));changed();};
  el('qbInsert').onclick=()=>{const qs=chosen();if(!qs.length)return;if(qs.some(q=>!q.reviewed)&&!confirm('Há questões extraídas ainda não revisadas. Inserir mesmo assim?'))return;d.close();opts.insert(qs,startNumber(),checked('qbContext'),checked('qbKey'),checked('qbNumbered'));selected.clear();};
  window.addEventListener('online',()=>void syncPending().catch(()=>{}));window.setInterval(()=>{if(navigator.onLine&&pendingQuestions().length)void syncPending().catch(()=>{});},30000);
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&dirty&&!busy)void save();});window.addEventListener('beforeunload',()=>{if(dirty){try{const q=snapshot();if(q){if(parentDraft){const a=parentDraft.extraQuestions||=[];if(childIndex<0)a.push(q);else a[childIndex]=q;parentDraft.updatedAt=new Date().toISOString();putLocal(parentDraft);}else putLocal(q);}}catch{}}});
- return {openFilters,open(){updateFilterOptions();el<HTMLInputElement>('qbStart').value=String(opts.nextNumber());editView(false);d.showModal();rows=localQuestions();updateFilterOptions();paint();status('Consultando banco…');void refresh().catch(e=>status('Banco local disponível. '+error(e)));},async flush(){if(dirty&&editing){if(!await save())throw new Error('Há questão sem salvamento confirmado.');}if(!await flushStorage())throw new Error('Armazenamento das questões não confirmado.');}};
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&dirty&&!busy)void save();});window.addEventListener('beforeunload',e=>{if(dirty||busy||pendingQuestions().length){e.preventDefault();e.returnValue='';}if(dirty){try{const q=snapshot();if(q){if(parentDraft){const a=parentDraft.extraQuestions||=[];if(childIndex<0)a.push(q);else a[childIndex]=q;parentDraft.updatedAt=new Date().toISOString();putLocal(parentDraft);}else putLocal(q);}}catch{}}});
+ return {hasUnsaved:()=>dirty||busy,openFilters,open(){updateFilterOptions();el<HTMLInputElement>('qbStart').value=String(opts.nextNumber());editView(false);d.showModal();rows=localQuestions();updateFilterOptions();paint();status('Consultando banco…');void refresh().catch(e=>status('Banco local disponível. '+error(e)));},async flush(){if(dirty&&editing){if(!await save())throw new Error('Há questão sem salvamento confirmado.');}if(!await flushStorage())throw new Error('Armazenamento das questões não confirmado.');}};
 }
