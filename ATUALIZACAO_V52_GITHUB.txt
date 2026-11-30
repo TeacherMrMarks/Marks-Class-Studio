@@ -1,0 +1,14 @@
+MARKS CLASS STUDIO — PROFESSIONAL EDITION V52
+Base: V51 instalada. Atualização incremental para GitHub/Netlify.
+
+Substitua src/main.ts, src/professional-v45.css e package.json. Não remova os demais arquivos. Remova manualmente as instruções de atualização anteriores se desejar manter somente este documento no repositório.
+
+- Altura das folhas fixada em A4 retrato ou paisagem; altura do corpo calculada a partir da folha física e margem inferior, descontando o espaço já usado pelo cabeçalho.
+- Corpo da folha sem rolagem independente; o usuário rola o conjunto de páginas.
+- Detecção de excesso vertical e horizontal, inclusive colunas. Repaginação automática após edição quando ligada, preservando estilos e quebras explícitas. Seções de colunas comuns, importadas e desiguais podem continuar na folha seguinte por blocos, sem alterar a ordem dentro de cada coluna.
+- Prévia, PDF da atividade e impressão nativa usam a mesma verificação de paginação. Se houver um bloco que ainda não caiba, a página é sinalizada no editor e a saída é interrompida para evitar cortes. A prévia de um registro salvo que exceda A4 indica que deve ser aberto para editar; não modifica a cópia salva.
+- Blocos indivisíveis, tabelas muito grandes e imagens ancoradas podem exigir ajuste manual. O mecanismo não reproduz integralmente o Word. Com paginação inteligente desligada, os limites continuam valendo, mas o conteúdo não é movido automaticamente pela nova rotina.
+
+Testes: funções reais de paginação em ambiente isolado Chromium com estilos de folha representativos (o style.css original não foi fornecido). Quatro cenários (texto simples, colunas da página, seção em duas colunas e colunas paralelas importadas): cinco folhas A4 cada, 72 marcadores únicos preservados, sem excesso detectado e sem rolagem interna. TypeScript comparado à V51: 32 diagnósticos já existentes no pacote incompleto, nenhum novo. A compilação integral, a aparência com o CSS original e a geração real de PDF ainda precisam ser verificadas na Netlify.
+
+Faça backup antes de testar pelo Permalink. Abra uma atividade com duas colunas, acione Inserir > Reorganizar páginas se necessário, confira a prévia e gere um PDF. Não foram alteradas as chaves de armazenamento ou as cores da V51.
