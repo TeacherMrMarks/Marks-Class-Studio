@@ -288,3 +288,82 @@ html[data-mks-professional]:not([data-mks-professional="legacy"]) .top-chrome .t
  .top-chrome .topbar>#v45Nav>button:not([hidden]){min-height:38px!important;}
 }
 }
+
+
+/* V47.2 — only the document area scrolls inside preview; background is locked. */
+#mksNativePrint{display:none}
+@media screen{
+html:has(dialog:is(#previewDialog,.saved-activity-preview)[open]),
+body:has(dialog:is(#previewDialog,.saved-activity-preview)[open]){overflow:hidden!important;overscroll-behavior:none}
+body:has(dialog:is(#previewDialog,.saved-activity-preview)[open]) :is(.app-shell,#documentWrap){overflow:hidden!important}
+dialog:is(#previewDialog,.saved-activity-preview)[open]{
+ display:flex!important;flex-direction:column!important;box-sizing:border-box!important;
+ max-height:calc(100vh - 24px)!important;max-height:calc(100dvh - 24px)!important;
+ max-width:calc(100vw - 16px)!important;min-height:0!important;overflow:hidden!important;
+ padding:0!important;
+}
+dialog:is(#previewDialog,.saved-activity-preview)[open]>.modal-head,
+#previewDialog[open]>.modal-actions{flex:0 0 auto!important;margin:0!important;position:relative;z-index:1}
+#previewDialog[open]>.preview-stage,
+.saved-activity-preview[open]>.saved-preview-pages{
+ flex:1 1 auto!important;min-height:0!important;max-height:none!important;height:auto!important;
+ overflow:auto!important;overscroll-behavior:contain;box-sizing:border-box!important;
+}
+#previewDialog[open] #previewMount{overflow:visible!important;max-height:none!important;height:auto!important}
+.v472-trash .v472-trash-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.v472-trash [data-empty-trash]{color:var(--mks-danger,#a82c37)!important;border-color:var(--mks-danger,#a82c37)!important;font-weight:600}
+.v472-trash button[hidden]{display:none!important}
+}
+@page mksActivityPortrait{size:A4 portrait;margin:0}
+@page mksActivityLandscape{size:A4 landscape;margin:0}
+@media print{
+html:has(body.mks-native-print),body.mks-native-print{margin:0!important;padding:0!important;overflow:visible!important;height:auto!important;min-height:0!important;background:white!important}
+body.mks-native-print>*:not(#mksNativePrint){display:none!important}
+body.mks-native-print #mksNativePrint{display:block!important;position:static!important;visibility:visible!important;width:auto!important;height:auto!important;overflow:visible!important;margin:0!important;padding:0!important;color:#000!important}
+body.mks-native-print #mksNativePrint .page{display:block!important;position:relative!important;visibility:visible!important;box-sizing:border-box!important;page:mksActivityPortrait;width:210mm!important;height:297mm!important;min-height:0!important;max-height:none!important;max-width:none!important;margin:0!important;box-shadow:none!important;outline:0!important;transform:none!important;zoom:1!important;break-inside:avoid;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+body.mks-native-print #mksNativePrint .page.landscape{page:mksActivityLandscape;width:297mm!important;height:210mm!important}
+body.mks-native-print #mksNativePrint .page:last-child{break-after:auto}
+body.mks-native-print #mksNativePrint :is(.object-controls,.resize-handle){display:none!important}
+}
+
+/* V50 — large workspaces, reversible viewport maximization, no font scaling. */
+@media screen {
+ dialog.modal.v50-large-dialog[open]{width:calc(100vw - 32px)!important;max-width:calc(100vw - 32px)!important;height:calc(100dvh - 32px)!important;max-height:calc(100dvh - 32px)!important;min-width:0!important;min-height:0!important;box-sizing:border-box!important;margin:auto!important}
+ dialog.modal.v50-dialog-full[open]{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:100vw!important;max-height:100dvh!important;min-width:0!important;min-height:0!important;margin:0!important;border-radius:0!important;box-sizing:border-box!important}
+ dialog.modal[open]>.modal-head{display:flex!important;align-items:center;gap:8px;flex-shrink:0}
+ dialog.modal[open]>.modal-head>:first-child:not(button){flex:1 1 auto;min-width:0}
+ dialog.modal[open]>.modal-head>.v50-dialog-max{flex:0 0 32px!important;width:32px!important;min-width:32px!important;height:32px!important;padding:5px!important;display:grid!important;place-items:center;border:1px solid var(--mks-border,#d7e0eb);border-radius:7px;background:var(--mks-panel,#fff);color:var(--mks-ink,#182b45)}
+ dialog.modal[open]>.modal-head>.v50-dialog-max:hover{background:var(--mks-active,#e5edfc)}
+ #libraryDialog[open],.v45-montage[open],.v50-mont-preview[open]{display:flex!important;flex-direction:column!important;overflow:hidden!important;padding:0!important}
+ #libraryDialog[open]>.library-tools{display:grid!important;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:10px!important;align-items:center;flex:0 0 auto;padding:10px 16px!important}
+ #libraryDialog[open]>.library-tools>:is(input,select){min-width:0!important;width:100%!important;max-width:none!important;box-sizing:border-box;margin:0!important}
+ #libraryDialog[open]>#activityLibraryMount:not([hidden]),#libraryDialog[open]>#memoryPanel:not([hidden]){flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 16px 12px}
+ #libraryDialog[open]>.modal-actions,.v45-montage[open]>.modal-actions,.v50-mont-preview[open]>.modal-actions{flex:0 0 auto;margin:0!important}
+ #libraryDialog[open]:has(#memoryPanel:not([hidden]))>#activityLibraryMount{display:none!important}
+ .v45-montage[open]>.v45-mont-grid{flex:1 1 auto;min-height:0;overflow:hidden;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}
+ .v45-montage[open] .v45-mont-grid>section{display:flex;flex-direction:column;min-height:0}
+ .v45-montage[open] .v45-mont-grid :is([data-mont-bank],[data-mont-selected]){flex:1 1 auto;min-height:0;max-height:none!important;overflow:auto;overscroll-behavior:contain}
+ .v45-montage[open] .v45-mont-grid h3,.v45-montage[open] .v45-mont-grid input,.v45-montage[open] .v47-mont-filters,.v45-montage[open] [data-mont-clear]{flex:0 0 auto}
+ .v45-montage[open] [data-mont-clear]{align-self:flex-start}
+ .v50-preview-notice{padding:9px 16px;font-size:12px;flex:none;color:var(--mks-muted,#526780)}
+ .v50-preview-stage{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:16px;background:var(--v45-canvas,#e8edf4)}
+ .v50-preview-sheet{width:var(--v50-paper-width);min-height:var(--v50-paper-height);box-sizing:border-box;position:relative;display:flex;flex-direction:column;background:white;color:#151515;box-shadow:0 2px 12px #10264022;margin:0 auto 16px;flex:none}
+ .v50-preview-sheet>.v50-preview-content{display:block!important;position:static!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;flex:0 0 auto;width:auto!important;padding:0!important;margin:0!important;color:#151515;font-family:Arial,sans-serif;font-size:12pt;line-height:1.15}
+ .v50-preview-content img{max-width:100%;height:auto}
+ .v50-preview-number{margin-top:auto;text-align:center;font-size:10px;padding-top:5px;flex:none}
+ .v50-preview-school{flex:none;color:#151515}
+ @media(max-width:720px){
+ dialog.modal.v50-large-dialog[open]{width:calc(100vw - 12px)!important;max-width:calc(100vw - 12px)!important;height:calc(100dvh - 12px)!important;max-height:calc(100dvh - 12px)!important}
+ #libraryDialog[open]>.library-tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:8px!important;gap:6px!important}
+ #libraryDialog[open] #librarySearch{grid-column:1/-1}
+ .v45-montage[open]>.v45-mont-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:6px;padding:6px}
+ .v45-montage[open] .v45-mont-grid>section{padding:8px}
+ .v45-montage[open]>.modal-actions{gap:5px;padding:6px!important}
+ .v50-preview-sheet{margin-left:0;margin-right:0}
+ }
+}
+@media screen{
+ html:has(dialog.modal[open]),body:has(dialog.modal[open]){overflow:hidden!important;overscroll-behavior:none}
+ dialog.modal.v50-dialog-full[open]:is(#previewDialog,.saved-activity-preview){max-width:100vw!important;max-height:100dvh!important}
+ .v50-preview-sheet .school-head,.v50-preview-sheet .meta{color:#151515}
+}

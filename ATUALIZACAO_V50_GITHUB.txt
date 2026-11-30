@@ -1,0 +1,13 @@
+MARKS CLASS STUDIO — PROFESSIONAL EDITION V50
+Base: V47.2. Atualização incremental para GitHub/Netlify.
+
+Substitua src/main.ts, src/professional-v45.css e package.json no repositório existente. Não exclua os demais módulos. Mantenha somente este documento de atualização; remova manualmente os documentos ATUALIZACAO_V*.txt antigos do GitHub, se desejar.
+
+- Janelas principais ampliadas para ocupar quase toda a área útil do monitor; botão Maximizar/Restaurar nas janelas da aplicação com cabeçalho padrão. F11 continua sendo o recurso nativo do navegador. Janelas de comandos curtos mantêm tamanho inicial compacto, mas podem ser maximizadas.
+- Minhas Atividades: pesquisa, série e componente na mesma linha em telas largas; adaptação em celular.
+- Montar atividade: duas áreas maiores, rolagem independente, seleção preservada, botão Visualizar atividade. Prévia separada usa o mesmo gerador de questões, numeração inicial e opções de textos de apoio/gabarito; paginação aproximada da seleção, não do documento final. Blocos grandes são exibidos sem cortes e exigem revisão no editor. Se o cache local estiver vazio, tenta consultar o banco por meio da rotina existente.
+- Nenhuma alteração intencional nas chaves de armazenamento, dados ou rotinas de salvamento.
+
+Testes: validação sintática TS, comparação dos diagnósticos com a base (nenhum novo), teste isolado Chromium com dados fictícios: filtros horizontais a 1366px, maximizar/restaurar, montagem com rolagem, prévia de quatro folhas incluindo gabarito e retorno à montagem; largura 390px. O repositório integral não está disponível: não foi possível executar npm run build completo nem validar a integração com dados reais. Faça backup e teste o Permalink antes de publicar.
+
+A V47.2 permanece com a limitação de esvaziar somente a lista local da lixeira, sem exclusão definitiva na nuvem.
