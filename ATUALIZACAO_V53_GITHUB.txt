@@ -1,0 +1,21 @@
+MARKS CLASS STUDIO — V53 Professional Edition
+Base: V52.1. Atualização incremental para o repositório existente.
+
+1. Extraia o ZIP. Envie todos os arquivos, mantendo os caminhos relativos, especialmente os novos src/notes-v53.ts e src/notes-v53.css. Não exclua os módulos originais que não estão no ZIP.
+2. Os módulos identity-v51.ts, question-bank.ts e curriculum.ts da V52.1 também estão incluídos para preservar as dependências anteriores. Mantenha os demais arquivos do repositório.
+3. Exclua apenas os documentos de instruções ATUALIZACAO_V*_GITHUB.txt antigos do repositório, se desejar; este ZIP inclui somente o documento da V53.
+4. Faça backup da plataforma atual e teste o deploy antes de publicar.
+
+NOVIDADES
+- Bloco de anotações no início do menu; demais itens visíveis em ordem alfabética, com Configurações no final.
+- Editor independente, amplo, com formatação rica, régua de recuos, tabelas, imagens, listas, colunas, alinhamento, espaçamento, histórico de edição e pincel de formatação.
+- Criar, nomear, pesquisar, editar, visualizar, salvar, gerar PDF A4, compartilhar e excluir; restauração pela lixeira de anotações.
+- Anotações são armazenadas no dispositivo usando a camada de armazenamento existente e incluídas no backup JSON. A restauração mescla por ID e data, mantendo os registros locais. Não há sincronização automática específica de anotações na nuvem.
+- WhatsApp: envio de texto via link para seleção do contato; para arquivo PDF, compartilhamento nativo quando suportado ou download e anexo manual no desktop.
+- O editor de anotações é independente: recursos avançados de objetos flutuantes e paginação visual do editor principal não foram transplantados integralmente. PDF usa renderização em folhas A4 e verifica limites; colunas e formatação complexa podem exigir ajuste.
+
+VERIFICAÇÕES
+- TypeScript do módulo de anotações: compilação estrita sem erros.
+- Comparação do TypeScript do pacote incremental com V52.1: nenhum novo diagnóstico (dependências do projeto completo ausentes).
+- Teste isolado Chromium com armazenamento em memória e callback PDF simulado: ordem de navegação, criação, formatação, salvamento, visualização, edição, exclusão/restauração, reabertura, mesclagem, layout mobile.
+- Build integrado e geração real de PDF: pendentes no repositório completo.
