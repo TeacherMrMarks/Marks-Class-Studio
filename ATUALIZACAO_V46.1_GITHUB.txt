@@ -1,0 +1,14 @@
+MARKS CLASS STUDIO V46.1 — PROFESSIONAL EDITION
+Base: V46. Atualização incremental de acabamento visual.
+
+- Nome MARKS CLASS STUDIO em caixa alta no cabeçalho.
+- Menus centrais, botões e espaçamentos refinados; adaptação a telas estreitas.
+- Barra de formatação mais compacta, com rolagem horizontal quando necessário.
+- Biblioteca de materiais e Modelos pedagógicos continuam ocultos; regra CSS explícita.
+- Nenhuma alteração intencional na lógica de edição, dados, banco ou backups.
+
+INSTALAÇÃO
+Faça backup completo e preserve a versão anterior. Substitua src/main.ts, src/professional-v45.css e package.json no repositório V46. Mantenha todos os demais arquivos. Adicione este TXT e apague manualmente os antigos documentos ATUALIZACAO_Vxx_GITHUB.txt (o upload não os apaga). Teste pelo Deploy Preview/Permalink antes de publicar.
+
+LIMITES
+Pacote incremental; não é projeto completo. A compilação integrada e o teste com dados reais dependem dos demais arquivos do repositório. Permanecem os limites funcionais da V46.
