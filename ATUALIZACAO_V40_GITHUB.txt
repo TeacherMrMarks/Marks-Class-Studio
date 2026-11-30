@@ -1,0 +1,6 @@
+Marks Class Studio V40 — atualização PARCIAL / experimental
+Base: pacote de atualização V39.
+Alterações: barra compacta, menus de formatação, remoção de recuos, filtro visual curricular, ordenação por arrastar e soltar, F11 e identificação V40.
+Não inclui montagem independente, respostas ricas, lixeira universal, confirmação universal, filtros de atividades ou migração de backup.
+Faça backup antes de testar. Substitua os arquivos nos mesmos caminhos em uma branch de teste. Remova documentos ATUALIZACAO de versões antigas manualmente do GitHub. Não exclua módulos de código antigos.
+Projeto completo não fornecido; build e testes integrados não verificados.
