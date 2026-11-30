@@ -1,0 +1,9 @@
+MARKS CLASS STUDIO — V46.4
+Correção técnica da V46.3
+
+Substitua src/main.ts, src/professional-v45.css e package.json no repositório. O CSS é o mesmo da V46.3.
+Remova o documento ATUALIZACAO_V46.3_GITHUB.txt e mantenha apenas este documento de atualização.
+
+Corrigida a declaração duplicada de controls na função setupProfessionalV45 (TS2451). Reutilizada a declaração original. O layout, os comandos, o armazenamento e as chaves de backup não foram alterados.
+
+O pacote é incremental. Teste o build e o permalink antes de publicar.
