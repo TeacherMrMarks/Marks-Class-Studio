@@ -1,0 +1,11 @@
+MARKS CLASS STUDIO — V56 (56.0.0)
+Base: V55. Envie todos os arquivos do ZIP, mantendo as pastas src e netlify/functions.
+Pacote incremental: não exclua os arquivos do repositório que não aparecem neste ZIP.
+
+Banco de questões: seletor Mais recentes / A a Z / Z a A ao lado de Inserir selecionadas. Retirado o botão Visualizar A4 da barra; visualização individual e editor mantidos. A seleção e a ordem de inserção permanecem independentes da ordenação da lista.
+Minhas atividades: seletor após Todos os tipos; filtros combináveis e responsivos. Ordenação inicial por mais recentes.
+Gabarito automático: seletor de ordenação; mantém atividade selecionada. Gabarito manual: extensão da interface existente por identificação de cartões, sem modificar o módulo original (não incluído na base incremental).
+Habilidades: seletor de ordenação e início da descrição ao lado do código; texto completo ao passar o mouse ou abrir Visualizar. Ordem recente usa updatedAt, com fallback createdAt se disponível, datas ausentes ao final. Ordem alfabética usa comparação pt-BR.
+Dados, backup, sincronização, chaves de armazenamento e 61 habilidades da V55 mantidos. Nenhuma migração de dados nesta atualização.
+
+Testes: ordenação, datas inválidas, resumo, sintaxe TS e CSS. Comparação tsc: mesmos 32 diagnósticos TS2307 por módulos/dependências ausentes no pacote incremental; build integral depende do repositório na Netlify. Teste manual real deve ser realizado na plataforma, pois o módulo original de gabarito manual não está no pacote.
