@@ -1,0 +1,8 @@
+MARKS CLASS STUDIO — PROFESSIONAL EDITION V52.1
+Correção de empacotamento da V52: TS2307 (identity-v51).
+
+Substitua ou adicione os arquivos de src/ nos caminhos correspondentes do repositório e substitua package.json na raiz. Não exclua outros arquivos do projeto.
+
+IMPORTANTE: src/identity-v51.ts é um módulo obrigatório, recuperado sem alterações da V51. O nome permanece identity-v51.ts porque os imports existentes apontam para ele. Incluídos também question-bank.ts e curriculum.ts originais da V51 para preservar a identidade visual e os filtros, caso a atualização anterior não tenha sido aplicada integralmente.
+
+A lógica de paginação da V52 e as chaves de armazenamento permanecem inalteradas. A única alteração no main.ts é a identificação V52.1. A compilação integrada depende dos módulos do repositório completo. Teste pelo Permalink antes de publicar. Se desejar manter somente as instruções atuais, remova manualmente os arquivos ATUALIZACAO_* anteriores no GitHub.
