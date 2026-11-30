@@ -249,3 +249,42 @@ html[data-mks-professional]:not([data-mks-professional="legacy"]) .top-chrome .t
 
 /* V47: compact combined filters. */
 @media screen{.v47-mont-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:6px 0 10px}.v47-mont-filters label{display:grid;gap:4px;font-size:12px;min-width:0}.v47-mont-filters select{width:100%;min-width:0;min-height:34px;border:1px solid var(--mks-border,#d7e0eb);border-radius:7px;padding:5px}.library-tools #libraryGradeFilter{min-width:110px;max-width:100%}@media(max-width:400px){.v47-mont-filters{grid-template-columns:1fr}}}
+
+
+/* V47.1 — compact, single-list navigation, matching the Professional header. */
+@media screen {
+.top-chrome .topbar>#v45Nav:not([hidden]){
+ gap:3px!important;padding:7px!important;width:278px!important;
+ max-height:calc(100dvh - 80px)!important;
+ border-radius:0 0 12px 12px;
+}
+.top-chrome .topbar>#v45Nav>button:not([hidden]){
+ display:flex!important;align-items:center!important;justify-content:flex-start!important;
+ min-height:34px!important;height:auto!important;padding:6px 10px!important;
+ gap:10px!important;border-radius:7px!important;font-size:12.5px!important;
+ font-weight:600!important;line-height:1.25!important;
+ background:#ffffff08!important;border:1px solid #ffffff14!important;
+ box-shadow:none!important;
+}
+.top-chrome .topbar>#v45Nav>button:not([hidden])>span{
+ min-width:0;text-align:left;overflow-wrap:break-word;
+}
+.top-chrome .topbar>#v45Nav>button:not([hidden])>.v471-nav-icon{
+ width:17px!important;height:17px!important;flex:0 0 17px!important;
+ color:currentColor!important;stroke:currentColor!important;display:block!important;
+}
+.top-chrome .topbar>#v45Nav>button:not([hidden]):is(:hover,:focus-visible){
+ background:#ffffff19!important;border-color:#ffffff38!important;
+}
+.top-chrome .topbar>#v45Nav>button[aria-current="page"]{
+ background:var(--v45-accent,#2464d9)!important;border-color:#ffffff30!important;color:#fff!important;
+}
+.top-chrome .topbar>#v45Nav>button[hidden]{display:none!important}
+.top-chrome .topbar>#v45Nav>button:focus-visible{outline:2px solid #a9caff;outline-offset:-2px}
+@media(max-width:980px){
+ .top-chrome .topbar>#v45Nav:not([hidden]){max-height:calc(100dvh - 130px)!important;}
+}
+@media(pointer:coarse){
+ .top-chrome .topbar>#v45Nav>button:not([hidden]){min-height:38px!important;}
+}
+}

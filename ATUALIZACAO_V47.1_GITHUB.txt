@@ -1,0 +1,12 @@
+MARKS CLASS STUDIO — V47.1
+Base: V47.
+Substitua src/main.ts, src/professional-v45.css e package.json no repositório existente.
+
+- Retirado apenas o atalho Salvar do cabeçalho; Arquivo > Salvar e os mecanismos originais permanecem.
+- Menu lateral em lista única, sem títulos de seção, com 10 opções, ícones SVG e alturas uniformes.
+- Biblioteca de materiais e Modelos pedagógicos continuam ocultos.
+- Mantidos IDs, eventos, armazenamento, filtros, editor e demais funções da V47.
+- CSS continua com o nome professional-v45.css para compatibilidade.
+
+Faça backup antes de instalar. Teste pelo deploy de prévia antes da publicação.
+Pacote incremental; compilação completa depende dos módulos do repositório.
