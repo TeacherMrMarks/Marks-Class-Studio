@@ -1,0 +1,22 @@
+MARKS CLASS STUDIO V45 — PROFESSIONAL EDITION (TESTE)
+Base: V43. Pacote incremental; não é um projeto independente.
+
+INSTALAÇÃO
+1. Exporte o backup completo no aplicativo V43 e conserve o ZIP do repositório atual.
+2. Em uma branch de teste do GitHub, substitua src/main.ts e package.json.
+3. Adicione src/professional-v45.css (obrigatório, importado pelo main.ts).
+4. Adicione este documento. Apague manualmente somente os antigos ATUALIZACAO_Vxx_GITHUB.txt do repositório, se desejar. O upload de ZIP não apaga arquivos preexistentes.
+5. Mantenha TODOS os demais arquivos, funções Netlify, configurações e dados da V43.
+6. Verifique o build da Netlify e abra o Deploy Preview/Permalink antes de publicar.
+
+MUDANÇAS
+- Navegação recolhível com atalhos para áreas reais existentes, não uma réplica da demonstração.
+- Formatação avançada em Mais; ações Compartilhar e Limpar atividade em Mais; Salvar rápido.
+- Três temas Professional selecionáveis em Configurações, com opção dos temas anteriores.
+- Montar atividade: consulta ao banco local sincronizado, cópias temporárias, ordenação por setas, retirada, envio ao documento atual com confirmação, textos de apoio e gabarito opcionais. A lista é limpa após a inserção retornar com sucesso. Não exclui registros do banco.
+- Organizar questões da V43 continua separado. Sem alterações intencionais nas chaves de armazenamento, API ou formato de backup existente.
+
+LIMITES DO TESTE
+- A montagem temporária fica em memória enquanto a sessão estiver aberta; não possui backup, recuperação, lixeira, arrastar e soltar ou identificação curricular própria nesta entrega. O novo tema fica em preferência local do navegador.
+- O arquivo integral do projeto não foi recebido. Validação sintática TypeScript e análise CSS concluídas. Menus, atalhos, tema e montagem testados em ambiente isolado Chromium (1366x768 e 390x844), com banco e inserção simulados. Build integrado, PDF, armazenamento real, F11 e uso efetivo em iOS/Chromebook ainda precisam ser testados no projeto completo.
+- Não publicar no site principal antes de conferir editor, banco, atividades, gabarito, PDF, backup, recuperação e sincronização. Voltar à V43 se houver regressão.
