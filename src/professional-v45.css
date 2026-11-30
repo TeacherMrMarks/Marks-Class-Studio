@@ -194,3 +194,43 @@ html[data-mks-professional="legacy"] .top-chrome .v462-top-actions{border-color:
  .top-chrome .v462-unified-header :is(.v462-icon,.top-actions .ui-icon){width:13px!important;height:13px!important;flex-basis:13px}
  .top-chrome .v462-unified-header .edit-menu .menu-chevron{display:none}
 }
+
+
+/* V46.3: keep every control on the same top line and place utility buttons before Mais */
+.top-chrome .header-controls[hidden]{display:none!important}
+.top-chrome .topbar.v463-all-in-top{flex-wrap:nowrap!important;align-items:center!important}
+.top-chrome .v462-top-actions.v463-top-actions{gap:3px!important;flex-wrap:nowrap!important;justify-content:center!important;align-items:center!important}
+.top-chrome .v462-top-actions.v463-top-actions > .v463-utility-btn{display:inline-flex!important;align-items:center;justify-content:center;gap:5px;min-height:32px!important;padding:5px 8px!important;font-size:11px!important;line-height:1.1;white-space:nowrap;flex-shrink:0}
+.top-chrome .v462-top-actions.v463-top-actions > #toggleSidebar{padding-inline:9px!important}
+.top-chrome .v462-top-actions.v463-top-actions > :is(#globalSettingsBtn,#v41FullscreenBtn,#collapseMenusBtn){width:32px;min-width:32px;padding:5px!important}
+.top-chrome .v462-top-actions.v463-top-actions > #globalSettingsBtn .v462-icon,
+.top-chrome .v462-top-actions.v463-top-actions > #v41FullscreenBtn .v462-icon,
+.top-chrome .v462-top-actions.v463-top-actions > #collapseMenusBtn .v462-icon{margin:0!important}
+.top-chrome .topbar.v463-all-in-top>.v45-top-menus{gap:3px!important;justify-content:center!important;flex:1 1 auto;min-width:0}
+.top-chrome .topbar.v463-all-in-top>.v45-top-menus>.edit-menu>button,
+.top-chrome .topbar.v463-all-in-top .v462-top-actions>button,
+.top-chrome .topbar.v463-all-in-top .v462-top-actions>#v45MoreActions{min-height:32px!important;padding:5px 8px!important;font-size:11px!important;border-radius:7px!important}
+.top-chrome .topbar.v463-all-in-top>.brand{margin-right:4px;min-width:215px!important}
+.top-chrome .topbar.v463-all-in-top>.brand strong{font-size:14px!important}
+.top-chrome .topbar.v463-all-in-top>.brand small{font-size:10.5px!important}
+.top-chrome .topbar.v463-all-in-top .v462-top-actions .ui-icon,
+.top-chrome .topbar.v463-all-in-top .v462-icon{width:14px!important;height:14px!important;flex-basis:14px}
+.top-chrome .topbar.v463-all-in-top #v45MoreActions{order:99}
+@media(max-width:1180px){
+  .top-chrome .topbar.v463-all-in-top>.brand{min-width:190px!important}
+  .top-chrome .topbar.v463-all-in-top>.brand strong{font-size:13px!important}
+  .top-chrome .topbar.v463-all-in-top>.v45-top-menus>.edit-menu>button,
+  .top-chrome .topbar.v463-all-in-top .v462-top-actions>button,
+  .top-chrome .topbar.v463-all-in-top .v462-top-actions>#v45MoreActions{padding:5px 6px!important;font-size:10.5px!important}
+}
+@media(max-width:980px){
+  .top-chrome .topbar.v463-all-in-top{flex-wrap:wrap!important}
+  .top-chrome .topbar.v463-all-in-top>.brand{flex:1 1 auto!important;min-width:0!important}
+  .top-chrome .topbar.v463-all-in-top>.v45-top-menus{order:3;flex:1 0 100%;flex-wrap:wrap!important;justify-content:center!important}
+  .top-chrome .v462-top-actions.v463-top-actions{flex-wrap:wrap!important;justify-content:center!important}
+}
+@media(max-width:720px){
+  .top-chrome .topbar.v463-all-in-top>.v45-top-menus>.edit-menu>button,
+  .top-chrome .topbar.v463-all-in-top .v462-top-actions>button,
+  .top-chrome .topbar.v463-all-in-top .v462-top-actions>#v45MoreActions{padding:5px 5px!important;font-size:10px!important}
+}
