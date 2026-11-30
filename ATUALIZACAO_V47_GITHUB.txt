@@ -1,0 +1,12 @@
+MARKS CLASS STUDIO — V47
+Base: V46.5.
+Substitua src/main.ts, src/professional-v45.css e package.json no repositório existente.
+
+- Filtros combinados de série (1º, 2º e 3º) e categoria em Montar atividade.
+- Filtro de série em Minhas atividades.
+- Arrastar e mover objetos sem trocar o modo de quebra de texto; sincronização entre âncora e imagem durante rolagem.
+- Repaginação de documentos importados, respeitando quebras de página e paginação manual.
+- Próximo e Através são aproximações por CSS, não equivalência integral ao Word. Blocos indivisíveis maiores que A4 exigem ajuste.
+
+Faça backup antes de instalar. Teste pelo deploy de prévia antes da publicação.
+Pacote incremental; compilação completa depende dos módulos do repositório.
