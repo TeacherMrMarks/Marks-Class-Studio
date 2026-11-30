@@ -1,0 +1,4 @@
+Marks Class Studio V43 — atualização sobre V42
+Organizar questões: retirar individualmente ou todas, aplicar alterações, finalizar e iniciar nova atividade salva. Remoções de atividade salva criam rascunho independente. Gabarito manual requer revisão.
+Substitua os arquivos src/main.ts, src/appearance.css e package.json. Remova somente documentos de instruções antigos.
+Validação sintática TypeScript; build e testes de navegador não realizados (projeto incompleto).

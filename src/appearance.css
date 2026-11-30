@@ -463,3 +463,5 @@ html:not([data-mks-theme="original"]) :is(.modal,.sidebar,.top-chrome) :focus-vi
 
 .v42-pdf-name{display:grid;gap:6px;text-align:left;width:100%;box-sizing:border-box}.v42-pdf-name input{width:100%;box-sizing:border-box;min-height:36px}.v42-pdf-name small{font-size:11px;opacity:.8}
 #questionsDialog.mks-question-editing>.modal-head>div:first-child{margin-right:auto;align-self:center} #questionsDialog.mks-question-editing>.modal-head{align-content:center} #questionsDialog.mks-question-editing .modal-head .qb-tool-toggle{transform:none;position:static}
+
+.v43-organize-actions{flex-wrap:wrap;gap:8px}.v39-order-row button{flex-shrink:0}.v39-order-row span{overflow-wrap:anywhere}
