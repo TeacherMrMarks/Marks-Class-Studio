@@ -1,0 +1,8 @@
+MARKS CLASS STUDIO — V46.5
+Refinamento visual da V46.4
+
+Substitua src/main.ts, src/professional-v45.css e package.json no GitHub. Remova os documentos de atualização anteriores.
+
+Gerar PDF, Documento, Configurações, Tela cheia e Recolher menus agora seguem a mesma aparência dos demais botões nos três temas Professional. Nenhuma alteração na ordem, na lógica dos comandos ou no armazenamento. O tema legado permanece como antes.
+
+Pacote incremental: valide o build e o permalink da Netlify antes de publicar.
