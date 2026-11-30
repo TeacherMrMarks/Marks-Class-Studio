@@ -250,7 +250,7 @@ app.innerHTML = `
 <div class="app-shell">
   <div class="top-chrome"><header class="topbar">
     <button id="v45NavToggle" type="button" aria-label="Abrir navegação" aria-expanded="false" aria-controls="v45Nav"><span aria-hidden="true">☰</span><span class="v45-menu-label"> Menu</span></button>
-    <div class="brand"><span class="brand-mark">MKS</span><div><strong>Marks Class Studio</strong><small>Professional Edition • V45</small></div></div>
+    <div class="brand"><span class="brand-mark">MKS</span><div><strong>MARKS CLASS STUDIO</strong><small>Professional Edition • V46.1</small></div></div>
     <nav id="v45Nav" class="side-menu top-library-menu" aria-label="Navegação da plataforma" hidden>
         <div class="v45-nav-title">ESPAÇO DE TRABALHO</div>
         <button id="v45Editor" type="button">▤ &nbsp; Editor principal</button>
@@ -260,7 +260,7 @@ app.innerHTML = `
         
 
 
-        <button id="curriculumBtn" type="button">Habilidades e Competências</button><button id="lessonPlanBtn" type="button"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h6"/></svg><span>Plano de aula</span></button><button id="v45Library" type="button">Biblioteca de materiais</button><button id="v45Models" type="button">Modelos pedagógicos</button><div class="v45-nav-title">DOCUMENTO</div><button id="answerKeyBtn" type="button"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="m8 12 3 3 5-6M9 4V2h6v2"/></svg><span>Gabarito</span></button>
+        <button id="curriculumBtn" type="button">Habilidades e Competências</button><button id="lessonPlanBtn" type="button"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h6"/></svg><span>Plano de aula</span></button><button id="v45Library" type="button" hidden aria-hidden="true">Biblioteca de materiais</button><button id="v45Models" type="button" hidden aria-hidden="true">Modelos pedagógicos</button><div class="v45-nav-title">DOCUMENTO</div><button id="answerKeyBtn" type="button"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="m8 12 3 3 5-6M9 4V2h6v2"/></svg><span>Gabarito</span></button>
       <button id="v45Settings" type="button">⚙ &nbsp; Configurações</button>
       </nav>
     <div class="header-controls"><span id="saveStatus" class="status saved">Salvo localmente</span>
@@ -1348,9 +1348,16 @@ function setupProfessionalV45(){
  collapse.addEventListener('click',()=>setNav(false));
  $('v45Editor').onclick=()=>{setNav(false);};
  $('v45Mount').onclick=openMontageV45;
- $('v45Library').onclick=()=>void openLibrary('reference');
- $('v45Models').onclick=()=>openModels();
+ const libraryBtn=document.getElementById('v45Library') as HTMLButtonElement|null;
+ const modelsBtn=document.getElementById('v45Models') as HTMLButtonElement|null;
+ if(libraryBtn){libraryBtn.onclick=()=>void openLibrary('reference');libraryBtn.hidden=true;libraryBtn.setAttribute('aria-hidden','true');}
+ if(modelsBtn){modelsBtn.onclick=()=>openModels();modelsBtn.hidden=true;modelsBtn.setAttribute('aria-hidden','true');}
  $('v45Settings').onclick=()=>$('globalSettingsBtn').click();
+ const topbar=document.querySelector<HTMLElement>('.topbar');
+ const menus=document.querySelector<HTMLElement>('.edit-menu-group');
+ const controls=document.querySelector<HTMLElement>('.header-controls');
+ if(topbar&&menus&&controls){menus.classList.add('v45-top-menus');topbar.insertBefore(menus,controls);}
+ document.querySelector<HTMLElement>('.ribbon-tabs')?.classList.add('v46-actions-row');
  const bar=document.querySelector<HTMLElement>('.format-bar')!;
  const groups=[...bar.querySelectorAll<HTMLElement>(':scope > .format-group')];
  // Keep the first three groups visible (font, emphasis, alignment); the others are one click away.
