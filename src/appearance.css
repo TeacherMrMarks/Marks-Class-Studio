@@ -438,3 +438,14 @@ html:not([data-mks-theme="original"]) :is(.modal,.sidebar,.top-chrome) :focus-vi
 #questionsDialog .qb-tool-toggle[hidden]{display:none!important}
 #questionsDialog .curr-select-dialog{max-width:calc(100vw - 16px);box-sizing:border-box}
 .v39-order-row{cursor:grab;touch-action:pan-y}
+
+/* V41 — menu principal compacto, sem segunda linha no desktop. */
+@media(min-width:1101px){
+.top-chrome .topbar{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:6px;min-width:0}
+.top-chrome .topbar>.brand,.top-chrome .topbar>.header-controls{flex:0 0 auto;min-width:0}
+.top-chrome .topbar>.top-library-menu{display:flex!important;flex:1 1 0!important;min-width:0!important;width:auto!important;max-width:none!important;flex-wrap:nowrap!important;justify-content:safe center!important;align-items:center;overflow-x:auto;overflow-y:hidden;gap:3px!important;padding:3px!important;scrollbar-width:thin}
+.top-chrome .top-library-menu button{flex:0 0 auto!important;white-space:nowrap;font-size:11px!important;padding:5px 5px!important;min-width:0!important;gap:3px!important}
+.top-chrome .top-library-menu .ui-icon{width:13px;height:13px;flex:none}
+.top-chrome .header-controls{gap:4px!important}
+}
+#v41FullscreenBtn{white-space:nowrap;min-width:28px;padding:3px 6px}

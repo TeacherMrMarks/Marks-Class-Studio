@@ -248,7 +248,7 @@ const app = document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML = `
 <div class="app-shell">
   <div class="top-chrome"><header class="topbar">
-    <div class="brand"><span class="brand-mark">MKS</span><div><strong>Marks Class Studio</strong><small>Editor pedagógico de atividades • V40</small></div></div>
+    <div class="brand"><span class="brand-mark">MKS</span><div><strong>Marks Class Studio</strong><small>Editor pedagógico de atividades • V41</small></div></div>
     <nav class="side-menu top-library-menu" aria-label="Acervos e ferramentas">
         <button id="myActivitiesBtn" type="button"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h7l2 2h9v11H3z"/><path d="M3 7V4h7l2 3"/></svg><span>Atividades</span></button>
         <button id="organizeQuestionsV39" type="button" title="Reordenar blocos vinculados">Organizar questões</button><button id="bankTopBtn" type="button"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Banco de questões</span></button>
@@ -549,11 +549,23 @@ const renderPages = () => {
     editor.addEventListener('focus', () => { savedHeader=null; activePageId = p.id; selectObject(null); });
     editor.addEventListener('input', () => { p.html = editor.innerHTML; if(insertingClipboard)return; if(activity.objects.some(o=>o.pageId===p.id&&o.anchorId&&o.wrapMode))fitEditorHeights(); scheduleSave('typing'); if(!activity.originalLayout&&!formattingCommand)window.setTimeout(() => {if(pageEditor(p.id)===editor&&pageOverflow(editor,p))rebalanceOverflow(p.id,true,true,false);}, 0); });
     editor.addEventListener('keydown',event=>{
+      if(event.key==='Enter'&&!event.shiftKey&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&!event.isComposing){
+        const sel=getSelection(), node=sel?.anchorNode;const el=node instanceof Element?node:node?.parentElement;
+        const line=el?.closest<HTMLElement>('.ped-answer-line,.mks-response-fill');
+        const group=line?.closest<HTMLElement>('.ped-answer-lines,.mks-response-row')||line?.parentElement;
+        if(sel?.isCollapsed&&line&&group&&editor.contains(group)&&group!==editor){
+          const lines=group.querySelectorAll('.ped-answer-line,.mks-response-fill');
+          if(lines[lines.length-1]===line){event.preventDefault();const para=document.createElement('p');para.innerHTML='<br>';group.after(para);const r=document.createRange();r.selectNodeContents(para);r.collapse(true);sel.removeAllRanges();sel.addRange(r);p.html=editor.innerHTML;captureRange();scheduleSave();return;}
+        }
+      }
       if(!['Backspace','Delete'].includes(event.key)||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey||event.defaultPrevented||event.isComposing)return;
       const sel=getSelection();if(!sel?.isCollapsed||!sel.rangeCount||!editor.contains(sel.anchorNode))return;
       const range=sel.getRangeAt(0).cloneRange();range.selectNodeContents(editor);
       if(event.key==='Backspace')range.setEnd(sel.anchorNode!,sel.anchorOffset);else range.setStart(sel.anchorNode!,sel.anchorOffset);
-      const fragment=range.cloneContents();if(hasPageContent(fragment))return;
+      const fragment=range.cloneContents();
+      // A partially cloned question wrapper is not content by itself.
+      fragment.querySelectorAll('[data-q-link]').forEach(el=>el.removeAttribute('data-q-link'));
+      if(hasPageContent(fragment))return;
       const index=activity.pages.findIndex(x=>x.id===p.id);if(index<0)return;
       if(event.key==='Delete'&&index<activity.pages.length-1){event.preventDefault();const next=activity.pages[index+1];if(isEmptyPage(next))removeEmptyPage(index+1,index);else manualPull(index,true);}
       if(event.key==='Backspace'&&index>0){event.preventDefault();if(isEmptyPage(p))removeEmptyPage(index,index-1);else manualPull(index-1,true);}
@@ -583,7 +595,9 @@ const fitEditorHeights = () => {
     const ed = pageEl.querySelector<HTMLElement>('.editor');
     if (!flow || !ed) return;
     const bottom = parseFloat(getComputedStyle(flow).paddingBottom || '0');
-    const available = Math.max(1, flow.clientHeight - ed.offsetTop - bottom - 4);
+    const flowRect=flow.getBoundingClientRect(), edRect=ed.getBoundingClientRect();
+    const scale=flow.offsetHeight?flowRect.height/flow.offsetHeight:1;
+    const available = Math.max(1, (flowRect.bottom-edRect.top)/(scale||1)-bottom-4);
     ed.style.height = `${available}px`;
     ed.style.maxHeight = `${available}px`;
     ed.style.overflow = 'auto';ed.style.scrollbarWidth='none';if(ed.scrollHeight<=ed.clientHeight+4)ed.scrollTop=0;for(const obj of activity.objects.filter(o=>o.pageId===pageEl.dataset.pageId&&o.anchorId&&o.wrapMode&&o.wrapMode!=='front'&&o.wrapMode!=='behind')){const anchor=ed.querySelector<HTMLElement>('.image-space-'+CSS.escape(obj.anchorId!)),item=pageEl.querySelector<HTMLElement>('[data-id="'+CSS.escape(obj.id)+'"]');const box=pageEl.getBoundingClientRect();if(anchor&&item&&box.width){const r=anchor.getBoundingClientRect(),scale=pageDims(activity.pages.find(p=>p.id===obj.pageId)!.orientation).width/box.width;obj.x=(r.left-box.left)*scale;obj.y=(r.top-box.top)*scale;item.style.left=obj.x+'mm';item.style.top=obj.y+'mm';}}
@@ -612,7 +626,7 @@ function pageEditor(id:string){return pagesMount.querySelector<HTMLDivElement>(`
 function pullPageContent(index:number,manual=false):boolean{
  const p=activity.pages[index],next=activity.pages[index+1];if(!p||!next||(!manual&&(p.orientation!==next.orientation||p.columns!==next.columns||JSON.stringify(p.border)!==JSON.stringify(next.border)))||(!manual&&activity.objects.some(o=>o.pageId===p.id||o.pageId===next.id)))return false;
  const ed=pageEditor(p.id),source=pageEditor(next.id);if(!ed||!source)return false;
- const fits=()=>ed.scrollHeight<=ed.clientHeight+2&&ed.scrollWidth<=ed.clientWidth+3;
+ const fits=()=>!pageOverflow(ed,p);
  if(!fits())return false;let changed=false;
  for(let count=0;count<2000;count++){
   const first=source.firstChild;if(!first)break;if(first instanceof Element&&first.matches('.image-placeholder')||first instanceof Element&&first.querySelector('.image-placeholder'))break;
@@ -642,11 +656,12 @@ function pullParagraphPrefix(source:HTMLElement,dest:HTMLElement,fits:()=>boolea
 }
 function manualPull(index:number,merge=false){
  const p=activity.pages[index],next=activity.pages[index+1];if(!p||!next){toast('Não há página seguinte.');return;}
+ const before=pageEditor(p.id);const boundary=before&&!pageBlank(before)?before.childNodes.length:0;
  const changed=pullPageContent(index,true);const ed=pageEditor(next.id);const empty=!!ed&&pageBlank(ed)&&!activity.objects.some(o=>o.pageId===next.id);
  if(!changed&&!empty){toast('O próximo conteúdo não cabe nesta folha. Reduza o bloco, recorte um trecho ou ajuste as margens. Nenhum conteúdo foi apagado.');return;}
  // Explicit intervention freezes the layout until automatic mode is re-enabled.
- activity.manualPagination=true;if(empty&&(merge||next.autoFlow)){activity.pages.splice(index+1,1);}else next.autoFlow=false;
- activePageId=p.id;renderPages();scheduleSave();const dest=pageEditor(p.id);if(dest){dest.focus();const r=document.createRange();r.selectNodeContents(dest);r.collapse(false);const sel=getSelection();sel?.removeAllRanges();sel?.addRange(r);captureRange();}toast('Paginação ajustada manualmente.');
+ if(!merge)activity.manualPagination=true;if(empty&&(merge||next.autoFlow)){activity.pages.splice(index+1,1);}else next.autoFlow=false;
+ activePageId=p.id;renderPages();scheduleSave();const dest=pageEditor(p.id);if(dest){dest.focus();const r=document.createRange();r.selectNodeContents(dest);if(merge){r.setStart(dest,Math.min(boundary,dest.childNodes.length));r.collapse(true);}else r.collapse(false);const sel=getSelection();sel?.removeAllRanges();sel?.addRange(r);captureRange();}toast('Paginação ajustada manualmente.');
 }
 function pageOverflow(ed:HTMLElement,p:PageData){return ed.scrollHeight>ed.clientHeight+4||(p.columns>1&&ed.scrollWidth>ed.clientWidth+4);}
 // Split ordinary text at a word boundary, keeping inline styles; never split an anchored image, linked question, list or table.
@@ -687,7 +702,7 @@ const upsertLocalLibrary = (item: Activity) => { const items = getLibrary().filt
 const saveRemote = async (payload: Activity) => { if(deletedIds().includes(payload.id))return false;try { const r=await fetch('/.netlify/functions/save-activity',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}); if(r.status===410){rememberDeleted([payload.id]);return true;}return r.ok; } catch { return false; } };
 const undoStack:Activity[]=[];const redoStack:Activity[]=[];let undoBase=structuredClone(activity);let lastEdit=0;let lastEditKind='';
 const signature=(a:Activity)=>JSON.stringify({...a,updatedAt:'',content:''});
-function recordEdit(kind='action'){if(undoBase.id!==activity.id){undoStack.length=0;redoStack.length=0;undoBase=structuredClone(activity);lastEditKind='';return;}if(signature(undoBase)===signature(activity))return;const now=Date.now();if(kind!=='typing'||lastEditKind!=='typing'||now-lastEdit>650){undoStack.push(undoBase);if(undoStack.length>40)undoStack.shift();}redoStack.length=0;undoBase=structuredClone(activity);lastEdit=now;lastEditKind=kind;}
+function recordEdit(kind='action'){if(undoBase.id!==activity.id){undoStack.length=0;redoStack.length=0;undoBase=structuredClone(activity);lastEditKind='';return;}if(signature(undoBase)===signature(activity))return;const now=Date.now();undoStack.push(undoBase);redoStack.length=0;undoBase=structuredClone(activity);lastEdit=now;lastEditKind=kind;}
 let remoteQueue=Promise.resolve();
 const pendingKey='marks-class-studio:pending:v5';
 const pending=()=>safeJson<string[]>(dataStorage.getItem(pendingKey),[]);
@@ -1107,7 +1122,17 @@ const questionUI=setupQuestions({sanitize:backupHtml,filtersChanged:()=>syncPref
  const ed=activeEditor();if(!ed)return;savedHeader=null;restoreRange();const sel=window.getSelection();let after:Node|null=null;const r=sel?.rangeCount?sel.getRangeAt(0):null;if(r&&ed.contains(r.endContainer)&&r.endContainer!==ed){after=r.endContainer;while(after.parentNode&&after.parentNode!==ed)after=after.parentNode;}
  const tpl=document.createElement('template');tpl.innerHTML=questionMarkup(qs,start,includeContext,numbered,backupHtml);const groupIds=qs.flatMap(q=>{const id=newId();return expandQuestions([q]).map(()=>id);});qs=expandQuestions(qs);activity.questionLinks||={};[...tpl.content.children].forEach((block,i)=>{const id=newId(),q=qs[i];(block as HTMLElement).dataset.qLink=id;activity.questionLinks![id]={groupId:groupIds[i],name:q.name||q.topic||stripHtml(q.html).slice(0,100),curriculumIds:q.curriculumIds,curriculumObjects:q.curriculumObjects,skill:q.skill||'',topic:q.topic||'',answer:questionAnswer(q,false),commented:questionAnswer(q,true),numbered,number:start+i,includeKey};});if(after&&after.parentNode===ed)ed.insertBefore(tpl.content,after.nextSibling);else ed.append(tpl.content);const p=activePage();p.html=ed.innerHTML;if(includeKey){if(!activity.keyMode&&activity.answerKeyHtml.trim())activity.keyMode='manual';if(activity.keyMode==='manual'){const added=qs.map((q,i)=>`<p>${numbered?start+i+'. ':''}${escapeHtml(questionAnswer(q,true))}</p>`).join('');activity.answerKeyHtml+=added;}else{activity.keyMode='commented';refreshLinkedKey();}}if(!activity.originalLayout)rebalanceOverflow(p.id,false);scheduleSave();toast(`${qs.length} questão(ões) inserida(s) com a formatação do banco.`);
 }});$('bankTopBtn').addEventListener('pointerdown',captureRange);$('bankTopBtn').onclick=()=>questionUI.open();$('questionBankBtn').onclick=()=>{closeDialog('libraryDialog');questionUI.open();};$('manageQuestionFilters').onclick=()=>{closeDialog('globalSettingsDialog');questionUI.openFilters();};
-document.addEventListener('keydown',e=>{if(e.key==='F11'&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&document.fullscreenEnabled){e.preventDefault();if(document.fullscreenElement)void document.exitFullscreen().catch(()=>{});else void document.documentElement.requestFullscreen().catch(()=>{});}});
+// F11 restores the editor's expanded mode even if fullscreen API is blocked.
+let v41FullscreenFocus=false;
+function setV41Focus(on:boolean){if(chrome.classList.contains('mks-editor-focus')!==on)toggleEditorMenus();}
+function toggleV41Fullscreen(){
+ if(v41FullscreenFocus||document.fullscreenElement){v41FullscreenFocus=false;setV41Focus(false);if(document.fullscreenElement)void document.exitFullscreen().catch(()=>{});return;}
+ v41FullscreenFocus=true;setV41Focus(true);
+ if(document.fullscreenEnabled&&document.documentElement.requestFullscreen)void document.documentElement.requestFullscreen().catch(()=>{});
+}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&v41FullscreenFocus){v41FullscreenFocus=false;setV41Focus(false);}requestAnimationFrame(()=>{fitEditorHeights();updateRulerHandles();});});
+document.addEventListener('keydown',e=>{if(e.key==='F11'&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.shiftKey&&!e.repeat){e.preventDefault();toggleV41Fullscreen();}else if(e.key==='Escape'&&v41FullscreenFocus&&!document.fullscreenElement&&!document.querySelector('dialog[open]')){v41FullscreenFocus=false;setV41Focus(false);}});
+const fullButton=document.createElement('button');fullButton.type='button';fullButton.id='v41FullscreenBtn';fullButton.textContent='⛶';fullButton.title='Tela cheia (F11)';fullButton.setAttribute('aria-label','Tela cheia (F11)');fullButton.onclick=toggleV41Fullscreen;collapse.before(fullButton);
 $('organizeQuestionsV39').onclick=()=>{
  if(activity.keyMode==='manual'){toast('O gabarito manual deve ser revisado separadamente; converta para gabarito vinculado antes de organizar.');return;}
  const docs=activity.pages.map(p=>new DOMParser().parseFromString(p.html,'text/html'));const slots=docs.flatMap(doc=>[...doc.body.querySelectorAll<HTMLElement>('[data-q-link]')]);

@@ -1,0 +1,8 @@
+MARKS CLASS STUDIO V41 — correção incremental sobre V40 parcial
+
+Arquivos: src/main.ts, src/appearance.css, package.json.
+Substitua os arquivos nos mesmos caminhos no GitHub. Remova os TXT ATUALIZACAO_Vxx_GITHUB antigos manualmente do repositório. Não exclua módulos de código antigos.
+
+Alterações: F11 e botão de tela cheia com modo expandido alternativo; menus desktop em linha única com rolagem quando necessário; histórico sem limite fixo por sessão; cálculo de altura útil e transferência entre páginas; Enter após última linha de resposta.
+
+Não é o projeto completo. Recursos pendentes da V40 não foram implementados neste pacote. Faça backup e teste em deploy de prévia antes de publicar.
