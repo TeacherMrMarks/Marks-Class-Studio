@@ -254,7 +254,7 @@ app.innerHTML = `
 <div class="app-shell">
   <div class="top-chrome"><header class="topbar">
     <button id="v45NavToggle" type="button" aria-label="Abrir navegação" aria-expanded="false" aria-controls="v45Nav"><span aria-hidden="true">☰</span><span class="v45-menu-label"> Menu</span></button>
-    <div class="brand"><span class="brand-mark">MKS</span><div><strong>MARKS CLASS STUDIO</strong><small>Professional Edition • V53</small></div></div>
+    <div class="brand"><span class="brand-mark">MKS</span><div><strong>MARKS CLASS STUDIO</strong><small>Professional Edition • V54.1</small></div></div>
     <nav id="v45Nav" class="side-menu top-library-menu" aria-label="Navegação da plataforma" hidden>
         
         <button id="v45Editor" type="button" aria-current="page"><svg class="ui-icon v471-nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 7h10M7 11h10M7 15h5"/></svg><span>Editor principal</span></button>
@@ -1673,7 +1673,7 @@ async function makeNotePdfV53(title:string,html:string):Promise<Blob>{
   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node:Node|null;while((node=walker.nextNode())){if(!node.textContent?.trim())continue;const r=document.createRange();r.selectNodeContents(node);Array.from(r.getClientRects()).forEach(add);}
   root.querySelectorAll('img,tr,hr').forEach(e=>add(e.getBoundingClientRect()));
   const cuts:number[]=[0];let y=0;while(y<height){let end=Math.min(height,y+limit);if(end<height){let prev=-1;while(prev!==end){prev=end;for(const [a,b] of occupied)if(a<end&&b>end)end=Math.min(end,Math.floor(a));}if(end<=y+3)throw Error('Um bloco não cabe em uma folha A4 sem cortes. Reduza seu tamanho ou reorganize a anotação.');}cuts.push(end);y=end;}
-  const pdf=new jsPDF('p','mm','a4');for(let i=0;i<cuts.length-1;i++){const start=cuts[i],h=cuts[i+1]-start;const canvas=await html2canvas(root,{scale:1.6,useCORS:true,backgroundColor:'#ffffff',x:0,y:start,width,height:h});if(i)pdf.addPage('a4','p');pdf.addImage(canvas.toDataURL('image/jpeg',0.96),'JPEG',15,15,180,h/pxPerMm);pdf.setFontSize(9);pdf.text(String(i+1),105,290,{align:'center'});canvas.width=canvas.height=0;}
+  const pdf=new jsPDF('p','mm','a4');for(let i=0;i<cuts.length-1;i++){const start=cuts[i],h=cuts[i+1]-start;const captureOptions={scale:1.6,useCORS:true,backgroundColor:'#ffffff',x:0,y:start,width,height:h};const canvas=await html2canvas(root,captureOptions);if(i)pdf.addPage('a4','p');pdf.addImage(canvas.toDataURL('image/jpeg',0.96),'JPEG',15,15,180,h/pxPerMm);pdf.setFontSize(9);pdf.text(String(i+1),105,290,{align:'center'});canvas.width=canvas.height=0;}
   return pdf.output('blob');
  }finally{root.remove();}
 }

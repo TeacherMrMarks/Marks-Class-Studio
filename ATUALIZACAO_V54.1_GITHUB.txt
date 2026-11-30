@@ -1,0 +1,7 @@
+MARKS CLASS STUDIO V54.1 — Projeto de Vida
+
+61 registros editáveis: 52 adaptados do GPS ICE 2026, 9 complementares. Identificadores internos PV, não códigos oficiais BNCC. Trimestres sugeridos; fontes no cadastro.
+Suba todos os arquivos mantendo as pastas. Não remova curriculum-seed.ts nem outros módulos já existentes no GitHub. A V54 acrescenta registros por ID estável, preservando edições e exclusões existentes. Usa o mecanismo de sincronização/backup curricular já existente; verifique a nuvem na plataforma.
+Filtros: Projeto de Vida, série, ano letivo 2026, trimestre. Faça backup antes de publicar. Compilação integrada depende do repositório completo.
+
+Correção V54.1: TS2353 em main.ts, exportação PDF de anotações. Opções de captura armazenadas em variável com tipo inferido; x/y e dimensões preservados conforme a API html2canvas. Sem casts ou supressão do compilador. O pacote inclui todos os arquivos da V54, inclusive os módulos de anotações e habilidades. Teste integrado na Netlify ainda necessário.
