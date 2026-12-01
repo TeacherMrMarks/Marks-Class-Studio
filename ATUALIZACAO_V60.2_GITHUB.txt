@@ -1,0 +1,11 @@
+MARKS CLASS STUDIO — V60.2 (60.2.0)
+Base: V60.1. Atualização incremental para o repositório existente.
+
+1. Corrigida a detecção de excesso na página: mede texto visível, imagens, tabelas, linhas de resposta e outros elementos imprimíveis. Espaços vazios e números sem conteúdo não bloqueiam o PDF por si sós. A proteção contra cortes reais permanece.
+2. Delete no final da página / Backspace no início da seguinte: remove espaços vazios no final da folha de destino e transfere o conteúdo que cabe. Blocos de questão comuns podem ser divididos em limites seguros, com HTML, estilos e vínculos preservados. Imagens ancoradas seguem seu marcador quando transferido. Tabelas e estruturas paralelas são mantidas inteiras quando não há divisão segura; objetos sem âncora permanecem na página original.
+3. Paginação automática: tenta dividir os blocos estruturados e mover imagens ancoradas sem perder conteúdo. Na exportação em modo manual, oferece reorganizar somente o excedente, preservando as quebras manuais. Se o excesso real persistir, informa os números das páginas afetadas.
+4. Preservados cabeçalho, design, histórico de edição da V60.1, sincronização e backup. Nenhuma chave de armazenamento alterada.
+
+INSTALAÇÃO: faça backup, extraia o ZIP e envie TODOS os arquivos respeitando src/ e netlify/functions/. Não remova os arquivos anteriores do repositório que não estiverem neste pacote. Novo módulo: src/page-flow-v602.ts. Remova somente os arquivos de instruções antigos, se desejar.
+
+TESTES ISOLADOS: Chromium: falso positivo por espaço vazio, excesso real de texto, imagem, linha de resposta e colunas; transferência parcial de questão com preservação de palavras, negrito e vínculo; transferência de imagem ancorada sem mover objeto independente; preservação de bloco indivisível; repaginação automática de 170 palavras com vínculo e negrito em 5 folhas de teste, e imagem ancorada em 2 folhas de teste. Comparação TypeScript: mesmos 32 diagnósticos de módulos/dependências ausentes do pacote incremental que na V60.1, sem novos diagnósticos. O repositório completo, o CSS base e o documento real não estão disponíveis; build integral, PDF e teste no ambiente Netlify permanecem pendentes.

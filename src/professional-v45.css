@@ -510,3 +510,6 @@ body.mks-native-print #mksNativePrint :is(.object-controls,.resize-handle){displ
 
 /* V60: image body can be dragged without native browser image drag. */
 @media screen{.floating-object.image>img{user-select:none;-webkit-user-drag:none;cursor:move}.floating-object.image.selected [data-drag]{cursor:move;touch-action:none}}
+
+/* V60.2 — invisible editing placeholders must not paint a blue number badge. */
+.mks-premium-v57 .qb-number:is(:empty,.mks-v602-empty-number){background:transparent!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;display:inline!important;}
