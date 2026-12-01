@@ -1,0 +1,21 @@
+MARKS CLASS STUDIO • V69 — atualização cumulativa sobre V68.2
+
+INSTALAÇÃO
+1. Exporte um backup completo atual antes de testar. Preserve o repositório e os dados existentes.
+2. Extraia este ZIP e envie package.json, src/ e netlify/ para suas pastas correspondentes no GitHub, substituindo arquivos homônimos e incluindo visual-v69.ts. Não apague os demais arquivos do repositório. O pacote é cumulativo da atualização anterior, não um repositório independente.
+3. O build instala a dependência jsqr e copia o leitor QR local para dist/scanner-qr-v69.js. O endpoint e os dados do scanner permanecem nos caminhos anteriores, para compatibilidade.
+4. Após deploy bem-sucedido, teste pelo Permalink. Não é necessário importar backup antigo se os dados estão presentes. Não inclua JSON privado no GitHub. Se faltarem registros, use o backup mais recente, incluindo o gabarito corrigido do terceiro ano.
+
+ALTERAÇÕES
+- Identificação da questão com campos alinhados, cartões de habilidades com seleção múltipla, sem códigos textuais nas listagens/títulos. IDs internos mantidos.
+- Configurações em quatro grupos, com controles originais. Menu Correções e ação Preparar correção.
+- Estilo navy para números e contorno para alternativas. Marcadores antigos reconhecidos ao renderizar; sem substituição de conteúdo, imagens, coordenadas ou quebras de página. Arial 13 para novas questões e edição no banco; sem forçar mudança de fonte em folhas antigas diagramadas.
+- QR de página e QR individual na margem (11 mm, onde houver espaço); QR nos recortes gerados com espaço reservado. O código individual identifica versão impressa, página e número, não contém gabaritos. Se faltar espaço, o QR individual é omitido; o de página depende de margem inferior >=17 mm. Não há QR retroativo em PDFs já impressos.
+- Cadastro de correção deve ser confirmado com números, respostas e valores; gerar novo PDF online para registrar versão. Não corrige automaticamente material sem cadastro. Para provas com recorte, o fluxo completo exige todas as páginas, não apenas o recorte.
+- Scanner móvel: captura com identificação automática via BarcodeDetector ou jsQR local, confirmação manual de página quando não reconhecida, prevenção de duplicatas, ordenação, histórico com pesquisa e retorno à mesma avaliação. Links revogáveis preservados. IA exige OPENAI_API_KEY e MKS_SCANNER_MODEL no servidor. Teste com dados fictícios; confirme autorização e política de tratamento de dados antes de enviar provas reais à API.
+
+TESTES E LIMITES
+- Teste local Chromium da migração visual nas 37 páginas do backup: 79 marcadores novos, conteúdo textual, imagens e tabelas preservados, aplicação repetida estável. Não se mediu a paginação física integral.
+- Controles originais de Configurações preservados em fixture de teste; TypeScript estrito isolado do scanner com declarações de dependências e comparação com diagnósticos da V68.2: nenhum novo diagnóstico.
+- Repositório integral, dependências reais, Netlify, armazenamento remoto, leitura de QR impresso no iPhone e IA real ainda não validados. Não é possível garantir o build final com pacote parcial. Testar pelo Permalink antes de publicar.
+- O acervo original não foi embutido no código; a migração visual acontece ao abrir/visualizar/exportar. Os registros de correção antigos permanecem conforme o último backup importado. Não se atribuíram habilidades automaticamente sem revisão.
