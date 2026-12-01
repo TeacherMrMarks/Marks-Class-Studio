@@ -259,7 +259,7 @@ app.innerHTML = `
 <div class="app-shell">
   <div class="top-chrome"><header class="topbar">
     <button id="v45NavToggle" type="button" aria-label="Abrir navegação" aria-expanded="false" aria-controls="v45Nav"><span aria-hidden="true">☰</span><span class="v45-menu-label"> Menu</span></button>
-    <div class="brand"><span class="brand-mark">MKS</span><div><strong>MARKS CLASS STUDIO</strong><small>Professional Edition • V58 <button type="button" id="v55SyncStatus" class="v55-sync-dot" data-state="red" aria-label="Sincronização não confirmada" title="Sincronização não confirmada; clique para sincronizar."><span></span></button></small></div></div>
+    <div class="brand"><span class="brand-mark">MKS</span><div><strong>MARKS CLASS STUDIO</strong><small>Professional Edition • V58.1 <button type="button" id="v55SyncStatus" class="v55-sync-dot" data-state="red" aria-label="Sincronização não confirmada" title="Sincronização não confirmada; clique para sincronizar."><span></span></button></small></div></div>
     <nav id="v45Nav" class="side-menu top-library-menu" aria-label="Navegação da plataforma" hidden>
         
         <button id="v45Editor" type="button" aria-current="page"><svg class="ui-icon v471-nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 7h10M7 11h10M7 15h5"/></svg><span>Editor principal</span></button>
@@ -442,7 +442,7 @@ function saveHeaderStyle(el:HTMLElement){const key=el.dataset.header as HeaderFi
 const headerHtml = (source:Activity=activity) => {
   const labels = profileLabels(source);
   return `<div class="school-head"><img class="logo" src="${source.logoDataUrl || defaultSchoolLogo}" alt="Logo da escola"><div class="school-name editable-header" data-header="school" style="${headerStyleAttr('school',source)}" contenteditable="true">${escapeHtml(source.school)}</div><div class="header-title editable-header" data-header="title" style="${headerStyleAttr('title',source)}" contenteditable="true">${escapeHtml(source.title)}</div></div>
-  <div class="meta"><div class="full teacher-row"><strong>${labels.teacher}</strong> <span class="editable-header" data-header="teacher" contenteditable="true">${escapeHtml(source.teacher)}</span></div><div class="subject-row"><strong>${labels.subject}</strong> <span class="editable-header" data-header="subject" contenteditable="true">${escapeHtml(source.subject)}</span></div><div class="grade-row"><strong>${labels.grade}</strong> <span class="editable-header" data-header="grade" contenteditable="true">${escapeHtml(source.grade)}</span></div><div class="full student-row"><strong>${labels.student}</strong> <span class="student-line"></span></div></div>`;
+  <div class="meta"><div class="full teacher-row"><strong>${labels.teacher}</strong> <span class="editable-header" data-header="teacher" contenteditable="true">${escapeHtml(source.teacher)}</span></div><div class="subject-row"><strong>${labels.subject}</strong> <span class="editable-header" data-header="subject" contenteditable="true">${escapeHtml(source.subject)}</span></div><div class="grade-row meta-right"><strong>${labels.grade}</strong> <span class="editable-header" data-header="grade" contenteditable="true">${escapeHtml(source.grade)}</span></div><div class="date-row meta-right"><strong>Date:</strong> <span class="date-line">____/____/______</span></div><div class="full student-row"><strong>${labels.student}</strong> <span class="student-line"></span></div></div>`;
 };
 
 // V7.3: rich clipboard normalization, with a safe subset of HTML.
@@ -543,7 +543,7 @@ function applyPageDesignV57(page:HTMLElement,source:Pick<Activity,'originalLayou
  const decor=document.createElement('div');decor.className='mks-page-decor-v57';decor.setAttribute('aria-hidden','true');decor.contentEditable='false';
  const top=Math.max(0,Math.min(3,source.margins.top-3.5)),left=Math.max(0,Math.min(.85,source.margins.left-4)),right=Math.max(0,Math.min(7,source.margins.right-4)),bottom=Math.max(0,Math.min(1.2,source.margins.bottom-4));
  decor.style.setProperty('--v57-top',top+'mm');decor.style.setProperty('--v57-left',left+'mm');decor.style.setProperty('--v58-right',right+'mm');decor.style.setProperty('--v57-bottom',bottom+'mm');
- decor.innerHTML='<i class="v57-top"></i><i class="v57-side"></i><i class="v58-binding"></i><i class="v57-foot"></i><i class="v57-corner"></i>';
+ decor.innerHTML='<i class="v57-top"></i><i class="v57-side"></i><i class="v58-binding"></i><i class="v57-foot"></i><i class="v57-corner"></i><i class="v58-tail"></i>';
  page.prepend(decor);
 }
 

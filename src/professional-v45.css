@@ -464,3 +464,19 @@ body.mks-native-print #mksNativePrint :is(.object-controls,.resize-handle){displ
 #qbPreviewStatus{margin:4px 12px;color:inherit;font-size:.86rem;}
 #qbPreviewPdf{background:#2464d9;color:white;white-space:nowrap;}
 #qbPreviewPdf:disabled{opacity:.55;}
+
+
+/* V58.1: fine finish on the right band and richer premium header with date. */
+.mks-page-decor-v57 .v58-tail{right:4mm;bottom:3.5mm;width:var(--v58-right);height:7.5mm;background:linear-gradient(180deg,#78b5e2 0%,#0f5f97 55%,#084e82 100%);clip-path:polygon(0 0,100% 0,100% 100%,0 58%);border-radius:0 0 1.6mm 0;}
+.mks-premium-v57 .meta,.v50-preview-school .meta{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1.1mm 10mm;align-items:end;margin-top:1.6mm;padding:0 .4mm 0 0;}
+.mks-premium-v57 .meta > .full,.v50-preview-school .meta > .full{grid-column:1/-1;}
+.mks-premium-v57 .meta .teacher-row,.v50-preview-school .meta .teacher-row{padding-bottom:.6mm;}
+.mks-premium-v57 .meta .subject-row,.mks-premium-v57 .meta .grade-row,.mks-premium-v57 .meta .date-row,.v50-preview-school .meta .subject-row,.v50-preview-school .meta .grade-row,.v50-preview-school .meta .date-row{font-size:11.2pt;line-height:1.18;}
+.mks-premium-v57 .meta .meta-right,.v50-preview-school .meta .meta-right{justify-self:end;width:58mm;text-align:left;}
+.mks-premium-v57 .meta strong,.v50-preview-school .meta strong{font-weight:700;color:#1a2430;}
+.mks-premium-v57 .meta .grade-row strong,.mks-premium-v57 .meta .date-row strong,.v50-preview-school .meta .grade-row strong,.v50-preview-school .meta .date-row strong{display:inline-block;min-width:19mm;}
+.mks-premium-v57 .meta .student-row,.v50-preview-school .meta .student-row{display:flex;align-items:flex-end;gap:1.3mm;padding-top:.2mm;}
+.mks-premium-v57 .meta .student-line,.v50-preview-school .meta .student-line{display:inline-block;flex:1 1 auto;border-bottom:1px solid #5d6670;transform:translateY(-.5mm);min-height:4.5mm;}
+.mks-premium-v57 .meta .date-line,.v50-preview-school .meta .date-line{display:inline-block;min-width:34mm;border-bottom:1px solid #5d6670;line-height:1.1;padding-bottom:.2mm;letter-spacing:.2mm;white-space:nowrap;}
+.mks-premium-v57 .school-head,.v50-preview-school .school-head{margin-bottom:1.4mm;}
+.mks-premium-v57 .school-head .school-name,.v50-preview-school .school-head .school-name{letter-spacing:.15mm;}
