@@ -1,12 +1,16 @@
 // Paint legacy question numbering without rewriting text, links, page coordinates or images.
 export function decorateLegacyV69(root:HTMLElement){
- for(const p of root.querySelectorAll<HTMLElement>('p,li')){
-   const block=p.closest('.qb-question-block');
-   if(!block&&!p.closest('.editor'))continue;
-   if(p.closest('.qb-part-text,.qb-part-images,.qb-part-lines,.mks-v68-vocabulary,.mks-answer-sheet-v62')||p.querySelector('p,li,.qb-number,.qb-alt-letter,.v69-legacy-number,.v69-legacy-letter'))continue;
-   const walker=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);let first:Text|null=null;while(walker.nextNode()){const n=walker.currentNode as Text;if(n.data.trim()){first=n;break;}}
-   if(!first)continue;if(!block&&!first.parentElement?.closest('strong,b')&&!p.closest('.qb-part-command,.qb-part-response'))continue;const m=/^(\s*)(\d{1,3}[.)]|[A-J][.)])(?=\s|$|[A-Za-zÀ-ÿ])/.exec(first.data);if(!m)continue;
-   const marker=document.createElement('span');marker.className=/^\d/.test(m[2])?'v69-legacy-number':'v69-legacy-letter';marker.textContent=m[2];const rest=first.splitText(m[1].length);rest.deleteData(0,m[2].length);rest.before(marker);
+ const excluded='.qb-part-text,.mks-v57-context,.qb-part-images,.qb-part-lines,.mks-v68-vocabulary,.mks-answer-sheet-v62,.mks-cut-card-v641,table,ol,ul,.ped-answer-line,.mks-response-fill';
+ const markers='.qb-number,.qb-alt-letter,.v69-legacy-number,.v69-legacy-letter';
+ for(const p of root.querySelectorAll<HTMLElement>('p,div,h1,h2,h3,h4,h5,h6')){
+   if(!p.closest('.qb-question-block,.editor')||p.closest(excluded)||p.matches(markers)||p.querySelector('p,div,h1,h2,h3,h4,h5,h6'))continue;
+   const text=p.textContent||'';const m=/^(\s*)(\d+\s*[.)]|[A-J][.)])(?=\s|$|[A-Za-zÀ-ÿ])/.exec(text);if(!m)continue;
+   const numeric=/^\d/.test(m[2]);if(!numeric&&!p.closest('.qb-question-block,.qb-part-response,.qb-part-command'))continue;
+   const walker=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);let pos=0;let first:Text|null=null,last:Text|null=null,a=0,b=0;const from=m[1].length,to=from+m[2].length;
+   while(walker.nextNode()){const n=walker.currentNode as Text;const next=pos+n.length;if(!first&&next>from){first=n;a=from-pos;}if(first&&next>=to){last=n;b=to-pos;break;}pos=next;}
+   if(!first||!last||first.parentElement?.closest(markers)||last.parentElement?.closest(markers))continue;
+   const range=document.createRange();range.setStart(first,a);range.setEnd(last,b);if(range.cloneContents().querySelector(markers))continue;
+   const marker=document.createElement('span');marker.className=numeric?'v69-legacy-number':'v69-legacy-letter';marker.append(range.extractContents());range.insertNode(marker);
  }
 }
 export function setupSettingsV69(dialog:HTMLDialogElement,recovery:HTMLButtonElement){

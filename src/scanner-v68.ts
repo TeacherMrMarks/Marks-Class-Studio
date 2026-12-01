@@ -10,7 +10,7 @@ export function setupScannerAdminV68(){const d=document.createElement('dialog');
  d.querySelector<HTMLButtonElement>('[data-results]')!.onclick=async()=>{try{const j=await admin('results');output.replaceChildren();const rows=j.results as {student:string;title:string;createdAt:string;items:{score:number;max:number|null}[]}[];const text=document.createElement('pre');text.style.whiteSpace='pre-wrap';text.textContent=rows.map(r=>`${r.student} — ${r.title} — ${r.items.reduce((a,b)=>a+b.score,0).toFixed(2)} pontos — ${r.createdAt}`).join('\n')||'Nenhum resultado confirmado.';const csv=document.createElement('button');csv.textContent='Exportar CSV';csv.onclick=()=>{const esc=(v:unknown)=>'"'+String(v??'').replace(/^[=+\-@\t\r]/,"'$&").replace(/"/g,'""')+'"';const data=['Aluno;Avaliação;Nota;Data',...rows.map(r=>[r.student,r.title,r.items.reduce((a,b)=>a+b.score,0),r.createdAt].map(esc).join(';'))].join('\r\n');const url=URL.createObjectURL(new Blob(['\ufeff',data],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='resultados-marks-class-scanner.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};output.append(csv,text);}catch(e){status.textContent=String(e);}};void refresh();}
 
 // V70: keep all page and question codes inside clear footer space, never on the decorative side.
-export type QrOptionsV70={page:boolean;individual:boolean};
+export type QrOptionsV70={page:boolean;individual:boolean;questionNumbers?:string[]};
 export const defaultQrV70=():QrOptionsV70=>({page:true,individual:false});
 type RectV70={x:number;y:number;w:number;h:number};
 export function blankPrintAreaV70(canvas:HTMLCanvasElement,dims:{width:number;height:number},r:RectV70):boolean{
@@ -27,7 +27,7 @@ export async function addFooterCodesV70(pdf:jsPDF,print:PrintV68,page:number,dim
  // Reserve the complete quiet zone, above the bottom rule and inside printable margins.
  const candidates=[dims.width-right-size,dims.width-right-size-14,dims.width-right-size-28,left];
  if(margins.bottom>=17){for(const x of candidates){const r={x,y,w:size,h:size};if(clear(r)){await put(pageCode,r);out.pagePlaced=true;break;}}}
- const numbers=new Set<string>();for(const e of root.querySelectorAll<HTMLElement>('.qb-number:not(.mks-v602-empty-number),.v69-legacy-number')){const m=/^\s*(\d{1,4})[.)]/.exec(e.textContent||'');if(m&&e.getBoundingClientRect().width&&e.getBoundingClientRect().height)numbers.add(String(Number(m[1])));}
+ const numbers=new Set<string>(options.questionNumbers||[]);if(options.questionNumbers===undefined)for(const e of root.querySelectorAll<HTMLElement>('.qb-number:not(.mks-v602-empty-number),.v69-legacy-number')){const m=/^\s*(\d+)\s*[.)]/.exec(e.textContent||'');if(m&&e.getBoundingClientRect().width&&e.getBoundingClientRect().height)numbers.add(m[1].replace(/^0+(?=\d)/,''));}
  // Optional individual codes form an ordered strip on the left/right of the page number, not beside questions.
  if(options.individual){let cursor=left;for(const n of numbers){let placed=false;if(out.pagePlaced){while(cursor+size<=dims.width-right){const x=cursor;cursor+=size+2; if(x<dims.width/2+9&&x+size>dims.width/2-9)continue;const r={x,y,w:size,h:size};if(!clear(r))continue;await put(`MCS69Q:${print.id.slice(0,24)}:${page}:${n}:${print.pageCount}`,r);out.individualPlaced++;placed=true;break;}}if(!placed)out.individualSkipped++;}}
  const pageRect=root.getBoundingClientRect();

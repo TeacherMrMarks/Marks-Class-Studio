@@ -7,13 +7,13 @@ const rowSelector='.mks-answer-sheet-v62';
 const numeric=(v:unknown,min:number,max:number,fallback:number)=>{const n=Number(v);return Number.isInteger(n)&&n>=min&&n<=max?n:fallback;};
 export function normalizeSheetV62(value:unknown):AnswerSheetV62|undefined{
  if(!value||typeof value!=='object')return undefined;const v=value as Partial<AnswerSheetV62>;if(v.position!=='start'&&v.position!=='end'&&v.position!=='cut')return undefined;
- const count=numeric(v.count,1,300,10);const mode=v.mode==='manual'?'manual':'auto';return {position:v.position,mode,count,alternatives:numeric(v.alternatives,2,10,5),open:Array.isArray(v.open)?[...new Set(v.open.filter(n=>Number.isInteger(n)&&n>=1&&n<=count))]:[],selected:Array.isArray(v.selected)?[...new Set(v.selected.filter(n=>Number.isInteger(n)&&n>=1&&n<=(mode==='manual'?count:9999)))].sort((a,b)=>a-b):undefined};
+ const count=numeric(v.count,1,300,10);const mode=v.mode==='manual'?'manual':'auto';return {position:v.position,mode,count,alternatives:numeric(v.alternatives,2,10,5),open:Array.isArray(v.open)?[...new Set(v.open.filter(n=>Number.isInteger(n)&&n>=1&&n<=count))]:[],selected:Array.isArray(v.selected)?[...new Set(v.selected.filter(n=>Number.isInteger(n)&&n>=1&&n<=(mode==='manual'?count:Number.MAX_SAFE_INTEGER)))].sort((a,b)=>a-b):undefined};
 }
 function plain(e:Element){return (e.textContent||'').replace(/[\u200b\ufeff]/g,'').trim();}
-function labelOf(e:Element){return plain(e).match(/^(\d{1,4})\s*[.)](?!\d)/)?.[1];}
+function labelOf(e:Element){return plain(e).match(/^(\d+)\s*[.)](?!\d)/)?.[1];}
 // Prefer real alternative markers. For imported text, recognise option labels at
 // the beginning of a paragraph, or an inline run of two or more labels.
-function choices(e:Element):string[]{const out=new Set<string>();for(const el of e.querySelectorAll('.qb-alt-letter')){const m=plain(el).match(/^([A-J])\s*[.)]/i);if(m)out.add(m[1].toUpperCase());}
+function choices(e:Element):string[]{const out=new Set<string>();for(const el of e.querySelectorAll('.qb-alt-letter,.v69-legacy-letter')){const m=plain(el).match(/^([A-J])\s*[.)]/i);if(m)out.add(m[1].toUpperCase());}
  for(const block of [e,...e.querySelectorAll('p,div,li')]){if(block.querySelector('p,div,li')||block.closest('.qb-part-text,.mks-v57-context,.qb-part-command,.qb-part-prompt,.qb-part-lines,.ped-answer-lines,table'))continue;const t=plain(block).replace(/\u00a0/g,' ');const first=t.match(/^([A-J])\s*[.)](?:\s|$)/);if(first)out.add(first[1]);const inline=[...t.matchAll(/(?:^|\s)([A-J])\s*\)\s*/g)].map(m=>m[1]);if(inline.length>=2)inline.forEach(l=>out.add(l));}return [...out].sort();}
 export function detectSheetQuestionsV62(roots:ParentNode[],links:Record<string,Link>={}):SheetQuestionV62[]{
  const rows:Array<SheetQuestionV62&{explicit?:boolean}>=[],seen=new Map<string,SheetQuestionV62&{explicit?:boolean}>();let current:SheetQuestionV62|undefined;
@@ -23,8 +23,8 @@ export function detectSheetQuestionsV62(roots:ParentNode[],links:Record<string,L
   if(el.closest(rowSelector))continue;
   if(el.matches('[data-q-link],.qb-question-block')){
    if(el.parentElement?.closest('[data-q-link],.qb-question-block'))continue;
-   if(!plain(el).replace(/^\d{1,4}\s*[.)]\s*$/,'')&&!el.querySelector('img,table,.image-placeholder,.ped-answer-line,.mks-response-fill'))continue;
-   const id=el.dataset.qLink||'';let r=id?seen.get(id):undefined;const badge=[...el.querySelectorAll('.qb-number')].map(labelOf).find(Boolean);const label=badge||labelOf(el);const l=links[id];
+   if(!plain(el).replace(/^\d+\s*[.)]\s*$/,'')&&!el.querySelector('img,table,.image-placeholder,.ped-answer-line,.mks-response-fill'))continue;
+   const id=el.dataset.qLink||'';let r=id?seen.get(id):undefined;const badge=[...el.querySelectorAll('.qb-number,.v69-legacy-number')].map(labelOf).find(Boolean);const label=badge||labelOf(el);const l=links[id];
    if(!r){r=add(label);if(!label&&l?.numbered&&Number.isInteger(l.number))r.label=String(l.number);if(id)seen.set(id,r);}else if(label&&!r.explicit){r.label=label;r.explicit=true;}
    merge(r,choices(el));current=r;continue;
   }
@@ -33,7 +33,7 @@ export function detectSheetQuestionsV62(roots:ParentNode[],links:Record<string,L
  }}
  // A question may be split across pages or marked by both legacy and structured HTML.
  // Do not invent a number for an unlabelled fragment, or repeat a visible number.
- const unique=new Map<number,SheetQuestionV62>();for(const r of rows){const n=Number(r.label);if(!Number.isInteger(n)||n<1||n>9999)continue;const old=unique.get(n);if(old)merge(old,r.letters);else unique.set(n,{label:String(n),letters:[...r.letters]});}
+ const unique=new Map<number,SheetQuestionV62>();for(const r of rows){const n=Number(r.label);if(!Number.isSafeInteger(n)||n<1)continue;const old=unique.get(n);if(old)merge(old,r.letters);else unique.set(n,{label:String(n),letters:[...r.letters]});}
  return [...unique.entries()].sort((a,b)=>a[0]-b[0]).map(([,r])=>r);
 }
 export function sheetQuestionsV62(config:AnswerSheetV62,roots:ParentNode[],links:Record<string,Link>={}):SheetQuestionV62[]{
