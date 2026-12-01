@@ -76,3 +76,16 @@ export function splitPrefixV602(node:Element,fits:(part:Element)=>boolean):{part
  let lo=0,hi=points.length-1,best=-1;while(lo<=hi){const mid=(lo+hi)>>1,{part,rest}=pieces(mid);if(!printableV602(rest)){hi=mid-1;continue;}if(!printableV602(part)){lo=mid+1;continue;}if(fits(part)){best=mid;lo=mid+1;}else hi=mid-1;}
  if(best<0)return null;const result=pieces(best);const original=anchorIdsV602(node),all=[...anchorIdsV602(result.part),...anchorIdsV602(result.rest)];if(all.length!==original.length||original.some(x=>!all.includes(x)))return null;return result;
 }
+
+// V64.3: glyph boxes can rise above a tight line-height at the first line.
+// Reserve real space inside the fixed A4 editor; never suppress overflow tests.
+const topPaddingV643=new WeakMap<HTMLElement,{base:string;priority:string}>();
+export function repairTextTopV643(ed:HTMLElement):boolean{
+ const previous=topPaddingV643.get(ed);if(previous){ed.style.setProperty('padding-top',previous.base,previous.priority);topPaddingV643.delete(ed);}
+ const first=overflowIssuesV642(ed,'first')[0];if(!first||first.kind!=='Texto'||first.edges.top<=0||first.edges.top>1.5)return false;
+ const issues=overflowIssuesV642(ed);const top=issues.filter(i=>i.edges.top>0);if(!top.length||top.some(i=>i.kind!=='Texto'||i.edges.top>1.5))return false;
+ const delta=Math.max(...top.map(i=>i.edges.top))+.35;const base=ed.style.getPropertyValue('padding-top'),priority=ed.style.getPropertyPriority('padding-top');
+ const original=parseFloat(getComputedStyle(ed).paddingTop)||0;ed.style.setProperty('padding-top',(original+delta*96/25.4)+'px','important');
+ const remaining=overflowIssuesV642(ed);if(remaining.some(i=>i.edges.top>0)){ed.style.setProperty('padding-top',base,priority);return false;}
+ topPaddingV643.set(ed,{base,priority});return true;
+}

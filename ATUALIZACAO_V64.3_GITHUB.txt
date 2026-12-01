@@ -1,0 +1,6 @@
+MARKS CLASS STUDIO — V64.3 (64.3.0)
+Atualização incremental sobre V64.2. Substitua todos os arquivos do pacote, mantendo os demais arquivos do repositório.
+1. A4: pequenos excedentes superiores de texto (até 1,5 mm) são tratados com espaço real dentro da área de edição. O diagnóstico permanece no editor. O usuário pode confirmar a opção de ignorar o aviso para o documento nesta sessão; texto realmente excedente pode ser cortado. A prévia e o PDF não imprimem o aviso. Folha de recorte vazia continua bloqueada.
+2. Caixas de texto: seleção independente para a barra de formatação, fontes, tamanho, estilos, alinhamento, listas, espaçamento, recuos, pincel e histórico. HTML formatado permanece no objeto da atividade.
+3. Sincronização e demais módulos mantidos. Testar no ambiente publicado; pacote incremental não inclui todos os arquivos do projeto.
+4. Caixa de texto: botão Borda oferece preta, branca ou sem borda. A configuração é salva no objeto e permanece no backup.

@@ -598,3 +598,9 @@ body.mks-native-print #mksNativePrint :is(.object-controls,.resize-handle){displ
 @media print{.v642-overflow-action{display:none!important}.v642-focus{outline:none!important}}
 
 @media screen{.v642-locator{position:absolute;z-index:30;pointer-events:none;box-sizing:border-box;border:2px dashed #d97706;background:#f59e0b12;}}@media print{.v642-locator{display:none!important}}
+
+/* V64.3 — diagnostics are editor-only, never part of the printed paper. */
+.page.exporting.v52-overflow,.page.export-page.v52-overflow{outline:none!important}
+.page.exporting.v52-overflow::after,.page.export-page.v52-overflow::after{content:none!important;display:none!important}
+.page.exporting .v642-overflow-action,.page.export-page .v642-overflow-action,.page.exporting .v642-locator,.page.export-page .v642-locator{display:none!important}
+@media print{.v642-overflow-action,.v642-locator,.v52-saved-warning{display:none!important}.page.v52-overflow{outline:none!important}.page.v52-overflow::after{content:none!important;display:none!important}}
