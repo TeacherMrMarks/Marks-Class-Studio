@@ -513,3 +513,11 @@ body.mks-native-print #mksNativePrint :is(.object-controls,.resize-handle){displ
 
 /* V60.2 — invisible editing placeholders must not paint a blue number badge. */
 .mks-premium-v57 .qb-number:is(:empty,.mks-v602-empty-number){background:transparent!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;display:inline!important;}
+
+/* V61: compact live record counters, in the navigation only. */
+@media screen{
+ .top-chrome .topbar>#v45Nav>button:not([hidden]){gap:7px!important;}
+ .top-chrome .topbar>#v45Nav>button:not([hidden])>span:not(.mks-nav-count-v61){flex:1 1 auto;}
+ .top-chrome .topbar>#v45Nav>button:not([hidden])>.mks-nav-count-v61{flex:0 0 auto;min-width:22px;margin-left:auto;padding:2px 5px;border:1px solid #ffffff22;border-radius:5px;background:#ffffff13;color:inherit;font-size:10px;font-weight:600;text-align:center;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums;}
+ .top-chrome .topbar>#v45Nav>button[aria-current="page"]>.mks-nav-count-v61{background:#ffffff25;}
+}

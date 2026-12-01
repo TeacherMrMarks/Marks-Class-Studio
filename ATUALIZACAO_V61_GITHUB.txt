@@ -1,0 +1,16 @@
+MARKS CLASS STUDIO — V61 (61.0.0)
+Base: V60.2, incluindo a correção necessária para publicar.
+
+1. Corrigido TS7023 em src/page-flow-v602.ts: trimTailV602 agora declara retorno boolean. Sem mudança da lógica de paginação.
+2. Contadores discretos ao lado dos menus, calculados a partir dos registros locais ativos/mesclados pela sincronização já existente. Atualizam ao abrir o menu e a cada 1,5 s enquanto visível. Não fazem novas requisições nem alteram dados. Banco e montagem contam perguntas individuais, inclusive dentro de conjuntos. Gabarito soma registros manuais ativos e gabaritos automáticos disponíveis nas atividades salvas. Editor principal mostra páginas; Organizar questões mostra vínculos na atividade atual. Configurações não tem contador. Itens na lixeira não entram nos totais. Em caso de falha de leitura, o contador mostra um traço. Totais refletem os registros disponíveis no dispositivo e podem mudar após sincronização.
+3. Mantidos design, cabeçalho, régua, histórico, backup e sincronização. Nenhuma chave de armazenamento alterada.
+
+INSTALAÇÃO: exporte um backup; extraia e envie TODOS os arquivos respeitando as pastas src/ e netlify/functions/. Não apague os arquivos do repositório que não estiverem no ZIP. Novo módulo: src/nav-counts-v61.ts. Incluído src/page-flow-v602.ts corrigido.
+
+VALIDAÇÃO: TypeScript --strict para ambos os módulos aprovou sem erros. Comparação estrita de main.ts e suas dependências disponíveis: TS7023 removido, nenhum novo diagnóstico. Teste Chromium isolado: abertura do menu, alteração de contagens, conjuntos, cache, largura de 390px e ausência de contador em Configurações aprovados. Repositório integral não disponível: npm run build completo e integração com dados reais (inclusive gabaritos manuais) dependem da Netlify.
+
+Correções de paginação herdadas da V60.2:
+1. Corrigida a detecção de excesso na página: mede texto visível, imagens, tabelas, linhas de resposta e outros elementos imprimíveis. Espaços vazios e números sem conteúdo não bloqueiam o PDF por si sós. A proteção contra cortes reais permanece.
+2. Delete no final da página / Backspace no início da seguinte: remove espaços vazios no final da folha de destino e transfere o conteúdo que cabe. Blocos de questão comuns podem ser divididos em limites seguros, com HTML, estilos e vínculos preservados. Imagens ancoradas seguem seu marcador quando transferido. Tabelas e estruturas paralelas são mantidas inteiras quando não há divisão segura; objetos sem âncora permanecem na página original.
+3. Paginação automática: tenta dividir os blocos estruturados e mover imagens ancoradas sem perder conteúdo. Na exportação em modo manual, oferece reorganizar somente o excedente, preservando as quebras manuais. Se o excesso real persistir, informa os números das páginas afetadas.
+4. Preservados cabeçalho, design, histórico de edição da V60.1, sincronização e backup. Nenhuma chave de armazenamento alterada.

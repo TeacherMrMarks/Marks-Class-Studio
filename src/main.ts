@@ -1,3 +1,4 @@
+import {setupNavCountsV61,memoCountV61,uniqueCountV61,individualQuestionsV61} from './nav-counts-v61';
 import {printableV602,markEmptyNumbersV602,overflowContentV602,trimTailV602,anchorIdsV602,splitPrefixV602} from './page-flow-v602';
 import {plainParagraphV601,resetIndentV601,fullWidthV601,visualLeftV601} from './paragraph-flow-v601';
 import {answerLineAtV59,selectAnswerLineV59,answerRemovalTargetsV59,removeAnswerLinesV59} from './answer-removal-v59';
@@ -24,7 +25,7 @@ import { setupMemory, exportMemory, importMemory, type MemoryBackup } from './re
 import './style.css';
 import './professional-v45.css';
 import './notes-v53.css';
-import {setupNotes,orderNoteNavigation,readNotes,mergeNotes,noteRows,type StudioNote} from './notes-v53';
+import {setupNotes,orderNoteNavigation,readNotes,mergeNotes,noteRows,NOTES_KEY,type StudioNote} from './notes-v53';
 import {createWorkspaceSyncV55,type WorkspaceRecordV55} from './sync-v55';
 import {activityTypeV51,identityV51,identityAttributesV51,identityBadgesV51,identityTextV51,decorateV51,foldV51} from './identity-v51';
 import { changePassword, signOut, accountEmail } from './auth';
@@ -262,7 +263,7 @@ app.innerHTML = `
 <div class="app-shell">
   <div class="top-chrome"><header class="topbar">
     <button id="v45NavToggle" type="button" aria-label="Abrir navegação" aria-expanded="false" aria-controls="v45Nav"><span aria-hidden="true">☰</span><span class="v45-menu-label"> Menu</span></button>
-    <div class="brand"><span class="brand-mark">MKS</span><div><strong>MARKS CLASS STUDIO</strong><small>Professional Edition • V60.2 <button type="button" id="v55SyncStatus" class="v55-sync-dot" data-state="red" aria-label="Sincronização não confirmada" title="Sincronização não confirmada; clique para sincronizar."><span></span></button></small></div></div>
+    <div class="brand"><span class="brand-mark">MKS</span><div><strong>MARKS CLASS STUDIO</strong><small>Professional Edition • V61 <button type="button" id="v55SyncStatus" class="v55-sync-dot" data-state="red" aria-label="Sincronização não confirmada" title="Sincronização não confirmada; clique para sincronizar."><span></span></button></small></div></div>
     <nav id="v45Nav" class="side-menu top-library-menu" aria-label="Navegação da plataforma" hidden>
         
         <button id="v45Editor" type="button" aria-current="page"><svg class="ui-icon v471-nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 7h10M7 11h10M7 15h5"/></svg><span>Editor principal</span></button>
@@ -1905,3 +1906,20 @@ void syncAllV55(true);
 // Copies from another permalink/device are never applied over the current editor automatically.
 const recoveryButtonV55=document.createElement('button');recoveryButtonV55.type='button';recoveryButtonV55.textContent='Recuperar cópias de trabalho';$('backupImportBtn').after(recoveryButtonV55);
 recoveryButtonV55.onclick=async()=>{try{if(navigator.onLine)await syncAllV55(true);const rows=workspaceSyncV55.records().filter(r=>r.kind==='workspace').sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));const dialog=v31Dialog('Cópias de trabalho', '<p>Recupere rascunhos de outros dispositivos ou versões sem sobrescrever o editor atual.</p><div data-workspace-list></div>');const mount=dialog.querySelector('[data-workspace-list]')!;for(const r of rows){const data=r.data as {draft?:unknown;montage?:Question[]};const card=document.createElement('div');card.className='library-card';const label=document.createElement('div');const title=document.createElement('strong');let draft:Activity|null=null;try{draft=readBackupActivity(data.draft);}catch{}title.textContent=draft?.libraryName||draft?.title||'Cópia de trabalho';const date=document.createElement('small');date.textContent=new Date(r.updatedAt).toLocaleString('pt-BR')+' • '+(Array.isArray(data.montage)?data.montage.length:0)+' questão(ões) na montagem';label.append(title,date);card.append(label);const actions=document.createElement('div');actions.className='card-actions';if(draft){const b=document.createElement('button');b.textContent='Salvar rascunho como cópia';b.onclick=async()=>{try{const copy=cloneDocument(draft!,draft!.title+' — Recuperado');copy.libraryName=(draft!.libraryName||draft!.title)+' — Recuperado';upsertLocalLibrary(copy);markPending(copy.id,true);if(!await flushStorage())throw Error('Gravação local não confirmada.');void syncAllV55();toast('Cópia adicionada a Minhas Atividades.');}catch(e){toast(String(e));}};actions.append(b);}if(Array.isArray(data.montage)&&data.montage.length){const b=document.createElement('button');b.textContent='Recuperar montagem';b.onclick=()=>{if(v45Montage.length){toast('Finalize ou descarte a montagem atual antes de recuperar outra.');return;}for(const q of data.montage!)if(q&&typeof q.id==='string'&&typeof q.html==='string')v45Montage.push({...q,html:backupHtml(q.html)});saveMontageV55();dialog.close();toast('Montagem recuperada.');};actions.append(b);}card.append(actions);mount.append(card);}if(!rows.length)mount.textContent='Nenhuma cópia de trabalho disponível.';}catch(e){toast(String(e));}};
+
+// V61: totals for the visible menu, calculated from current local/merged records.
+const cachedMenuCountV61=(keys:string[],read:()=>number)=>memoCountV61(()=>keys.map(k=>dataStorage.getItem(k)),read);
+const activityTotalV61=cachedMenuCountV61([LIBRARY_KEY,deletedKey],()=>uniqueCountV61(getLibrary()));
+const automaticKeyTotalV61=cachedMenuCountV61([LIBRARY_KEY,deletedKey],()=>uniqueCountV61(eligibleKeys(getLibrary())));
+setupNavCountsV61($('v45Nav'),[
+ {id:'v53Notes',label:'anotações ativas',read:cachedMenuCountV61([NOTES_KEY],()=>uniqueCountV61(readNotes(dataStorage,backupHtml).filter(n=>!n.deletedAt)))},
+ {id:'bankTopBtn',label:'questões individuais (incluindo conjuntos)',read:cachedMenuCountV61(['marks-class-studio:question-cache:v10'],()=>{const rows=new Map(localQuestions().map(q=>[q.id,q]));return [...rows.values()].reduce((n,q)=>n+individualQuestionsV61(q),0);})},
+ {id:'v45Editor',label:'páginas do documento atual',read:()=>activity.pages.length},
+ {id:'answerKeyBtn',label:'gabaritos manuais e automáticos de atividades salvas',read:()=>automaticKeyTotalV61()+uniqueCountV61((manualKeys() as unknown as {id:string;deleted?:boolean;deletedAt?:string}[]).filter(k=>!k.deleted&&!k.deletedAt))},
+ {id:'curriculumBtn',label:'habilidades e competências ativas',read:cachedMenuCountV61(['mcs-curriculum-v16'],()=>uniqueCountV61(activeSkills()))},
+ {id:'imageBankBtn',label:'imagens do banco',read:cachedMenuCountV61([IMAGE_BANK_KEY,IMAGE_DELETED_KEY],()=>{const deleted=new Set(imageDeleted());return uniqueCountV61(getImageBank().filter(i=>!deleted.has(i.id)));})},
+ {id:'myActivitiesBtn',label:'documentos da lista Minhas atividades',read:activityTotalV61},
+ {id:'v45Mount',label:'questões individuais na montagem atual',read:()=>v45Montage.reduce((n,q)=>n+individualQuestionsV61(q),0)},
+ {id:'organizeQuestionsV39',label:'questões vinculadas no documento atual',read:()=>linkedQuestions().length},
+ {id:'lessonPlanBtn',label:'planos de aula ativos',read:cachedMenuCountV61(['mcs-curriculum-v16'],()=>uniqueCountV61(curriculumSnapshot().plans.filter(p=>!p.deleted)))},
+]);
