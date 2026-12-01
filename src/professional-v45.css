@@ -431,7 +431,7 @@ body.mks-native-print #mksNativePrint :is(.object-controls,.resize-handle){displ
 .mks-page-decor-v57{position:absolute;inset:0;overflow:hidden;pointer-events:none;user-select:none;z-index:0;}
 .mks-page-decor-v57 i{position:absolute;display:block;pointer-events:none;}
 .mks-page-decor-v57 .v57-top{top:3.5mm;left:4mm;right:4mm;height:var(--v57-top);background:linear-gradient(90deg,#07528a 0%,#0e68a6 55%,#80b7e4 100%);border-radius:2mm 2mm 0 0;}
-.mks-page-decor-v57 .v57-side{top:4mm;left:4mm;bottom:4mm;width:var(--v57-left);background:linear-gradient(155deg,#084e82 0%,#0f619e 20%,#599ed5 21%,#a4d0f0 28%,#0e5b92 29%,#1768a2 49%,#8cc1e8 50%,#d9ecfa 70%,#fff 82%);border-radius:2mm 0 0 2mm;}
+.mks-page-decor-v57 .v57-side{top:4mm;right:4mm;bottom:4mm;width:var(--v58-right);background:linear-gradient(205deg,#084e82 0%,#0f619e 20%,#599ed5 21%,#a4d0f0 28%,#0e5b92 29%,#1768a2 49%,#8cc1e8 50%,#d9ecfa 70%,#fff 82%);border-radius:0 2mm 2mm 0;}
 .mks-page-decor-v57 .v57-foot{bottom:3.5mm;left:4mm;right:4mm;height:var(--v57-bottom);background:linear-gradient(90deg,#0c6098 0%,#0c6098 78%,#89bce4 79%,#4b96cc 90%,#0a548b 91%);border-radius:1mm;}
 .mks-page-decor-v57 .v57-corner{top:3.5mm;right:4mm;width:20mm;height:var(--v57-top);background:linear-gradient(135deg,#0c568e 0%,#0c568e 35%,#fff 36%,#fff 40%,#5399ce 41%,#5399ce 68%,#fff 69%,#fff 73%,#92c1e6 74%);border-radius:0 2mm 0 2mm;}
 .mks-premium-v57 .qb-part-text,.mks-premium-v57 .mks-v57-context{border:1px solid #b4d1e6;border-radius:2.2mm;background:#f4f9fd;padding:2mm;box-sizing:border-box;box-decoration-break:clone;-webkit-box-decoration-break:clone;max-width:100%;}
@@ -449,3 +449,18 @@ body.mks-native-print #mksNativePrint :is(.object-controls,.resize-handle){displ
 .mks-premium-v57>.page-number{z-index:2;}
 .mks-v57-key-entry{margin:0 0 8pt;overflow-wrap:anywhere;}
 .mks-v57-key-entry>.mks-v57-key-why{margin-top:4pt;}
+
+/* V58: right-side identity, unobtrusive binding side, empty reading boxes. */
+.mks-page-decor-v57 .v58-binding{top:4mm;left:4mm;bottom:4mm;width:var(--v57-left);background:#81b6dd;border-radius:.5mm;}
+.mks-premium-v57 .school-head .logo,.mks-premium-v57 .v50-preview-school .school-head .logo{transform:scale(1.12);transform-origin:center center;}
+.mks-premium-v57 .mks-v58-empty-box{display:none!important;}
+.mks-premium-v57 .qb-part-text:empty,.mks-premium-v57 .mks-v57-context:empty{display:none!important;}
+
+/* V58 standalone question preview uses the same decorative A4, without a school header. */
+.qb-v58-paper{box-sizing:border-box!important;position:relative!important;isolation:isolate;flex:none!important;background:#fff!important;overflow:hidden!important;min-height:0!important;max-width:none!important;box-shadow:0 2px 10px #0002;}
+.qb-v58-paper>.editor{box-sizing:border-box!important;position:relative;z-index:1;width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;padding:0!important;margin:0!important;overflow:hidden!important;column-fill:auto!important;}
+.qb-v58-paper>.qb-v58-page-number{position:absolute!important;z-index:2;bottom:5mm;top:auto!important;right:12mm;left:auto!important;transform:none!important;font:10pt Arial,sans-serif;}
+.qb-v58-export{box-shadow:none!important;border:0!important;margin:0!important;zoom:1!important;transform:none!important;}
+#qbPreviewStatus{margin:4px 12px;color:inherit;font-size:.86rem;}
+#qbPreviewPdf{background:#2464d9;color:white;white-space:nowrap;}
+#qbPreviewPdf:disabled{opacity:.55;}
