@@ -679,3 +679,9 @@ dialog.modal.v65-skill-pdf[open]{display:flex!important;flex-direction:column;ov
 .mks-v68-points{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:12px;align-items:center;margin:6px 0;}
 @media print{.mks-v68-language,.mks-v68-question .qb-alt-letter{print-color-adjust:exact;-webkit-print-color-adjust:exact;}}
 .page .editor.mks-v68-document{font-family:Arial,sans-serif;font-size:13pt;text-align:justify;}
+/* V68.2: preserve manually arranged page geometry; paint only, no box-size changes. */
+.mks-v682-legacy .qb-alt-letter{background:#e5f0f8;color:#07528a;border-radius:1mm;print-color-adjust:exact;-webkit-print-color-adjust:exact;}
+.mks-v682-legacy .qb-part-command{box-shadow:inset 0 -1px 0 #d6e5f0;}
+.mks-v682-code{overflow-wrap:anywhere;word-break:break-word;font-size:.78rem;}
+.mks-v682-review-row{display:grid;gap:6px;border:1px solid #b4d1e6;border-radius:8px;padding:10px;margin:10px 0;}
+.mks-v682-review-row label{display:grid;gap:3px;}.mks-v682-review-row textarea{min-height:65px;resize:vertical;}
