@@ -1,3 +1,4 @@
+import {cloudJsonV57} from './cloud-json-v57';
 // V55: supplementary authenticated storage for notes and work-in-progress.
 // Existing activity/question/curriculum databases retain their original keys.
 import type {StudioNote} from './notes-v53';
@@ -9,7 +10,7 @@ const deviceKey='marks-class-studio:workspace-device:v55',archiveKey='marks-clas
 const valid=(x:unknown):x is WorkspaceRecordV55=>{if(!x||typeof x!=='object')return false;const r=x as WorkspaceRecordV55;return ['note','workspace'].includes(r.kind)&&typeof r.id==='string'&&/^[\w-]{1,100}$/.test(r.id)&&typeof r.updatedAt==='string'&&Number.isFinite(Date.parse(r.updatedAt))&&!!r.data&&typeof r.data==='object';};
 const key=(r:WorkspaceRecordV55)=>r.kind+'/'+r.id;
 const sig=(r:WorkspaceRecordV55)=>JSON.stringify(r.data);
-async function request(query='',body?:WorkspaceRecordV55){const r=await fetch(endpoint+query,body?{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(30000)}:{cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(30000)});const j=await r.json();if(!r.ok||!j.ok)throw Error(j.error||'Nuvem de anotações indisponível.');return j;}
+async function request(query='',body?:WorkspaceRecordV55){const r=await fetch(endpoint+query,body?{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(30000)}:{cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(30000)});return await cloudJsonV57(r,endpoint);}
 export function createWorkspaceSyncV55(d:Deps){
  let ack:Record<string,string>={};try{ack=JSON.parse(d.storage.getItem(ackKey)||'{}')||{};}catch{}const rememberAck=()=>d.storage.setItem(ackKey,JSON.stringify(ack));let device=d.storage.getItem(deviceKey);if(!device||!/^[-\w]{1,100}$/.test(device)){device=crypto.randomUUID();d.storage.setItem(deviceKey,device);}const id=device;
  const archive=new Map<string,WorkspaceRecordV55>();const remote=new Map<string,WorkspaceRecordV55>();const etags=new Map<string,string>();let lastPayload='',current:WorkspaceRecordV55|null=null;let initialized=false;let flight:Promise<boolean>|null=null;

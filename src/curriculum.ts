@@ -1,3 +1,4 @@
+import {cloudJsonV57} from './cloud-json-v57';
 import {compareV56,orderModeV56,orderOptionsV56,shortSkillV56,type ListOrderV56} from './list-order-v56';
 import {identityAttributesV51,identityBadgesV51,decorateV51} from './identity-v51';
 import {dataStorage,flushStorage} from './storage';
@@ -21,7 +22,7 @@ const merge=<T extends RecordItem>(a:T[],b:T[])=>{const m=new Map<string,T>();fo
 const write=(s:State)=>dataStorage.setItem(key,JSON.stringify(s));
 const endpoint='/.netlify/functions/curriculum';
 let flight:Promise<void>|null=null;
-async function request(body?:unknown){const r=await fetch(endpoint,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});const j=await r.json();if(!r.ok||!j.ok)throw Error(j.error||'Sincronização indisponível');return j;}
+async function request(body?:unknown){const r=await fetch(endpoint,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});return await cloudJsonV57(r,endpoint);}
 export function syncCurriculum(){if(flight)return flight;flight=(async()=>{
  const remote=await request();let s=state();s={skills:merge(s.skills,remote.skills||[]),plans:merge(s.plans,remote.plans||[])};write(s);
  const work=pending();for(const kind of ['skills','plans'] as const)for(const item of s[kind]){const r=(remote[kind]||[]).find((x:RecordItem)=>x.id===item.id);if((!r||(!r.deleted&&item.updatedAt>r.updatedAt)||kind==='skills'&&!r.deleted&&r.updatedAt===item.updatedAt&&r.updatedAt==='2026-01-01T00:00:00.000Z'&&r.action!==(item as Skill).action)&&!work.some(x=>x.kind===kind&&x.item.id===item.id))work.push({kind,item});}
