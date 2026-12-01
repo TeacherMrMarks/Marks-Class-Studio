@@ -667,3 +667,15 @@ dialog.modal.v65-skill-pdf[open]{display:flex!important;flex-direction:column;ov
 #curriculumDialog .curr-skill-card>.card-actions{flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;gap:4px;}
 #curriculumDialog .curr-skill-card .v65-skill-select{margin:0 3px 0 0!important;padding:0!important;width:auto!important;}
 @media(max-width:650px){#curriculumDialog .curr-skill-card{flex-wrap:wrap;}#curriculumDialog .curr-skill-card>div:first-child{flex:1 0 100%!important;}#curriculumDialog .curr-skill-card>.card-actions{flex:1 1 auto;flex-wrap:wrap;}}
+/* V68: new questions only; existing page geometry is not silently rewritten. */
+#questionsDialog .qb-rich{font-family:Arial,sans-serif;font-size:13pt;text-align:justify;}
+#questionsDialog .mks-v68-vocab-editor,.mks-v68-vocabulary{font-family:Arial,sans-serif;font-size:10pt;font-style:italic;text-align:justify;}
+.mks-v68-vocabulary{border-top:1px solid #b4d1e6;margin-top:1.5mm;padding-top:1mm;}
+.mks-v68-question .qb-part-command{border-bottom:1px solid #b4d1e6;padding-bottom:.6mm;margin-bottom:1mm;}
+.mks-v68-question .qb-alt-letter{background:#e5f0f8;color:#07528a;border-radius:1mm;padding:0 .7mm;white-space:nowrap;align-self:start;}
+.mks-v68-question .qb-alt-line{margin-bottom:.6mm;}
+.mks-v68-language{display:inline-block;font:700 9pt Arial,sans-serif;color:white;background:#07528a;border-radius:1mm;padding:.4mm 1.1mm;margin-right:1mm;vertical-align:baseline;white-space:nowrap;}
+.mks-v68-listening{background:#6d28d9}.mks-v68-writing{background:#16803c}.mks-v68-speaking{background:#c2410c}
+.mks-v68-points{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:12px;align-items:center;margin:6px 0;}
+@media print{.mks-v68-language,.mks-v68-question .qb-alt-letter{print-color-adjust:exact;-webkit-print-color-adjust:exact;}}
+.page .editor.mks-v68-document{font-family:Arial,sans-serif;font-size:13pt;text-align:justify;}
