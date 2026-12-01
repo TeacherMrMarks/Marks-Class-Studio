@@ -507,3 +507,6 @@ body.mks-native-print #mksNativePrint :is(.object-controls,.resize-handle){displ
 
 /* V59: response-line editing affordance; never rendered in PDF. */
 @media screen{[data-editor-page][contenteditable="true"] :is(.ped-answer-line,.mks-response-fill):hover{outline:1px dashed #7cadd2;outline-offset:1px;cursor:pointer;}}
+
+/* V60: image body can be dragged without native browser image drag. */
+@media screen{.floating-object.image>img{user-select:none;-webkit-user-drag:none;cursor:move}.floating-object.image.selected [data-drag]{cursor:move;touch-action:none}}
