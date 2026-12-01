@@ -609,3 +609,50 @@ body.mks-native-print #mksNativePrint :is(.object-controls,.resize-handle){displ
 dialog.modal.v645-compact[open]{width:min(420px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;height:fit-content!important;min-height:0!important;max-height:calc(100dvh - 24px)!important;position:fixed!important;inset:0!important;display:block!important;min-width:0!important;box-sizing:border-box!important;margin:auto!important;overflow:auto!important;}
 dialog.v645-compact>.v31-body{padding:14px!important;height:auto!important;min-height:0!important;flex:0 1 auto!important;}
 .v645-border-fields{display:grid;gap:12px;}.v645-border-fields label{display:flex;align-items:center;justify-content:space-between;gap:12px;}.v645-border-fields select{min-width:110px;}.v645-border-fields input[type=color]{width:46px;height:32px;padding:2px;}.v645-palette{display:flex;flex-wrap:wrap;gap:7px;}.v645-palette button{width:25px;height:25px;border:1px solid #9aabba;border-radius:5px;padding:0;}.v645-palette button[aria-pressed=true]{outline:2px solid #2464d9;outline-offset:2px;}.v645-border-preview{background:white;color:#182b43;padding:10px;text-align:center;box-sizing:border-box;margin:4px 0;}.v645-compact .modal-actions{margin-top:12px!important;}.v645-compact [data-apply-border]{background:#2464d9;color:white;}
+
+/* V65: true swatches, compact plan options and justified key fields. */
+dialog.modal.v645-compact .v645-palette button[data-border-swatch]{background:var(--v65-swatch)!important;background-color:var(--v65-swatch)!important;box-shadow:none!important;}
+.mks-v63-key-paper .key-title,.mks-v63-key-paper .key-meta{text-align:center!important;}
+.mks-v63-key-editor,.mks-v63-key-paper .key-content,.mks-v63-key-response,.question-modal .qb-v57-key-field{text-align:justify;}
+#curriculumDialog .plan-choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:5px 10px;}
+#curriculumDialog .v65-choice-row{display:flex;align-items:center;gap:5px;min-width:0;}
+#curriculumDialog .v65-choice-row .curr-check{display:flex;align-items:flex-start;flex:1;min-width:0;gap:7px;white-space:normal;overflow-wrap:anywhere;}
+#curriculumDialog .v65-choice-row .curr-check input{flex:none;margin-top:3px;}
+#curriculumDialog .v65-choice-row button[data-remove-choice]{flex:none;color:#a21b24!important;min-width:24px;padding:1px 5px!important;font-size:16px;line-height:1.1;}
+
+/* V65: skill editing and A4 export share the Professional identity. */
+#curriculumDialog .v65-skill-select{flex:0 0 auto;display:flex;align-items:center;justify-content:center;margin:0;padding:4px;}
+#curriculumDialog .v65-skill-select input{width:17px;height:17px;accent-color:#2464d9;}
+#curriculumDialog .mks-skill-form .plan-toolbar{flex:0 0 auto;}
+#curriculumDialog .v65-skill-edit{text-align:justify;min-height:42px;overflow-wrap:anywhere;}
+#curriculumDialog .v65-skill-edit.plan-long{min-height:95px;}
+#curriculumDialog .v65-skill-edit p{margin:0 0 3pt;}
+.v65-skill-sheet{margin:0 0 6mm;font:11pt/1.35 Arial,sans-serif;color:#182536;}
+.v65-skill-doc-code{background:#07528a;color:#fff;border-radius:3px;padding:2mm 3mm;text-align:center;font-size:14pt;font-weight:bold;}
+.v65-skill-doc-meta{text-align:center;color:#34516e;font-size:10pt;padding:2mm 0;border-bottom:1px solid #a9c9e1;margin-bottom:2mm;}
+.v65-skill-doc-field{margin:0 0 2.5mm;}
+.v65-skill-doc-label{font-weight:bold;font-size:10pt;color:#07528a;background:#edf5fa;border-left:2px solid #5296c7;padding:1mm 2mm;margin:0 0 1.5mm;}
+.v65-skill-doc-text{text-align:justify;overflow-wrap:anywhere;}
+.v65-skill-doc-text p{margin:0 0 2pt;}.v65-skill-doc-text img{max-width:100%;height:auto;}
+.v65-skill-doc-text ul,.v65-skill-doc-text ol{margin:1mm 0;padding-left:1.6em;}
+.v65-skill-doc-text table{max-width:100%;border-collapse:collapse;}.v65-skill-doc-text td,.v65-skill-doc-text th{border:1px solid #aac4d9;padding:2px;}
+dialog.modal.v65-skill-pdf[open]{display:flex!important;flex-direction:column;overflow:hidden!important;}
+.v65-skill-pdf-frame{flex:1 1 auto;min-height:0;min-width:0;width:100%;border:0;background:#e8edf4;}
+.v65-skill-pdf-status{padding:15px;}
+
+/* V66: compact curriculum filters and the plan skill picker. */
+#curriculumDialog .v66-plan-filters,.v66-pick-filters{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(4,minmax(0,1fr));gap:8px;padding:8px 12px;align-items:end;}
+#curriculumDialog .v66-plan-filters label,.v66-pick-filters label{min-width:0;display:flex;flex-direction:column;gap:4px;}
+#curriculumDialog .v66-plan-filters :is(input,select),.v66-pick-filters :is(input,select){width:100%;min-width:0;box-sizing:border-box;}
+#v66SelectPlanSkills{align-self:flex-start;margin-top:6px;}
+#v66PlanSkillPicker:not([hidden]){display:block;border:1px solid #a9c7df;border-radius:7px;background:#f6f9fc;padding:8px;}
+.v66-pick-filters{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,2fr);padding:0 0 8px;}
+#v66PlanSkillPicker [data-v66-skill-list]{max-height:250px;overflow:auto;display:flex;flex-direction:column;gap:4px;}
+.v66-skill-pick-row{display:flex!important;align-items:flex-start;gap:8px;padding:8px;border:1px solid #d5e0ec;border-radius:5px;background:white;color:#102640;font-size:13px;}
+.v66-skill-pick-row span{min-width:0;flex:1;overflow-wrap:anywhere;}.v66-skill-pick-row small{display:block;color:#526780;margin-top:4px;}
+#curriculumDialog .plan-edit.plan-long,#curriculumDialog .plan-edit[data-field="other"]{text-align:justify;}
+@media(max-width:720px){#curriculumDialog .v66-plan-filters,.v66-pick-filters{grid-template-columns:repeat(2,minmax(0,1fr));}#curriculumDialog .v66-plan-filters label:first-child{grid-column:1/-1;}}
+
+/* V66: readonly PDF staging outside the editor and dialogs, with physical paper sizes. */
+.v66-export-stage{position:absolute!important;left:-16000px!important;top:0!important;display:block!important;width:max-content!important;max-width:none!important;height:auto!important;overflow:visible!important;pointer-events:none;zoom:1!important;transform:none!important;}
+.v66-export-stage>.page{flex:none!important;zoom:1!important;transform:none!important;margin:0!important;box-shadow:none!important;}

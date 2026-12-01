@@ -8,7 +8,7 @@ export function linkedKeyHtmlV63(rows:readonly LinkedKeyV63[],mode:'simple'|'com
   let content=mode==='simple'&&letter?'<p><strong>'+letter+')</strong></p>':sanitize((mode==='simple'?q.answerHtml:q.commentedHtml)||plain(mode==='simple'?q.answer:q.commented));
   if(!content.trim())content=plain('Resposta não cadastrada.');
   // Put the answer label and first text paragraph on the same line, if possible.
-  const root=document.createElement('div');root.innerHTML=content;
+  const root=document.createElement('div');root.innerHTML=content;for(const block of root.querySelectorAll<HTMLElement>('p,div,li,blockquote'))if(!block.closest('table')){block.style.textAlign='justify';block.removeAttribute('align');}
   for(const why of root.querySelectorAll<HTMLElement>('.mks-v57-key-why')){const label=document.createElement('strong');label.className='mks-v63-why-label';label.textContent='Justificativa: ';const first=why.firstElementChild;if(first?.tagName==='P')first.prepend(label);else why.prepend(label);}
   const first=root.firstElementChild;if(first?.tagName==='STRONG'&&/^\s*[A-J]\)\s*$/i.test(first.textContent||'')){
    let next=first.nextSibling;while(next?.nodeType===Node.TEXT_NODE&&!next.textContent?.trim()){const n=next;next=next.nextSibling;n.remove();}
