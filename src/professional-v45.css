@@ -656,3 +656,14 @@ dialog.modal.v65-skill-pdf[open]{display:flex!important;flex-direction:column;ov
 /* V66: readonly PDF staging outside the editor and dialogs, with physical paper sizes. */
 .v66-export-stage{position:absolute!important;left:-16000px!important;top:0!important;display:block!important;width:max-content!important;max-width:none!important;height:auto!important;overflow:visible!important;pointer-events:none;zoom:1!important;transform:none!important;}
 .v66-export-stage>.page{flex:none!important;zoom:1!important;transform:none!important;margin:0!important;box-shadow:none!important;}
+
+/* V67: stable choice controls and left-aligned skill list. */
+#curriculumDialog .v65-choice-row{display:grid!important;grid-template-columns:minmax(0,1fr) 25px;align-items:start!important;gap:5px!important;min-width:0;}
+#curriculumDialog .v65-choice-row>.curr-check{display:grid!important;grid-template-columns:18px minmax(0,1fr);align-items:start!important;justify-content:start!important;gap:6px!important;min-width:0!important;width:100%!important;margin:0!important;padding:2px 0!important;}
+#curriculumDialog .v65-choice-row>.curr-check>span{min-width:0;white-space:normal;overflow-wrap:anywhere;}
+#curriculumDialog .v65-choice-row>button[data-remove-choice]{grid-column:2;grid-row:1;position:static!important;justify-self:end;align-self:start;margin:2px 0 0!important;width:23px!important;height:23px!important;min-width:23px!important;padding:0!important;display:grid!important;place-items:center;}
+#curriculumDialog .curr-skill-card{display:flex!important;justify-content:space-between!important;align-items:center;gap:10px;}
+#curriculumDialog .curr-skill-card>div:first-child{flex:1 1 0!important;min-width:0!important;text-align:left!important;margin:0!important;}
+#curriculumDialog .curr-skill-card>.card-actions{flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;gap:4px;}
+#curriculumDialog .curr-skill-card .v65-skill-select{margin:0 3px 0 0!important;padding:0!important;width:auto!important;}
+@media(max-width:650px){#curriculumDialog .curr-skill-card{flex-wrap:wrap;}#curriculumDialog .curr-skill-card>div:first-child{flex:1 0 100%!important;}#curriculumDialog .curr-skill-card>.card-actions{flex:1 1 auto;flex-wrap:wrap;}}
