@@ -532,3 +532,51 @@ body.mks-native-print #mksNativePrint :is(.object-controls,.resize-handle){displ
 .editor .mks-answer-sheet-v62 .mks-sheet-bubble-v62{display:block!important;box-sizing:border-box!important;width:3.8mm;height:3.8mm;line-height:3.3mm;border:1px solid #385b77;border-radius:50%;font:7pt/3.3mm Arial,sans-serif;background:#fff;color:#173b5b;margin:0 auto .65mm;text-align:center;text-indent:0;}
 .editor .mks-answer-sheet-v62 .mks-sheet-open-v62,.editor .mks-answer-sheet-v62 .mks-sheet-empty-v62{font:8pt/1.3 Arial,sans-serif;color:#385b77;padding:1mm .3mm;text-align:center;}
 @media print{.editor .mks-answer-sheet-v62 *{print-color-adjust:exact;-webkit-print-color-adjust:exact;}}
+
+/* V63: teacher answer keys — separate from student sheets and manual key module. */
+.mks-v63-key-editor{box-sizing:border-box;min-height:230px;max-height:55vh;overflow:auto;background:#fff;color:#172b43;padding:12px 16px;border:1px solid #d2deec;border-radius:8px;font:12pt/1.35 Arial,sans-serif;text-align:left;white-space:normal;overflow-wrap:anywhere;outline-offset:2px}
+.mks-v63-key-editor:focus{outline:2px solid #2464d9}
+.mks-v63-key-editor[aria-disabled="true"]{opacity:.6}
+.mks-v63-key-entry{display:block;position:relative;padding:2mm 0 2mm 9mm;margin:0 0 1.5mm;border-bottom:1px solid #d8e5ef;box-sizing:border-box;break-inside:avoid;overflow-wrap:anywhere;min-height:7mm}
+.mks-v63-key-number{position:absolute;top:2mm;left:0;min-width:6mm;text-align:center;color:#07528a;background:#e1eff9;border-radius:1mm;font-weight:bold;line-height:1.35;padding:0 .6mm;box-sizing:border-box}
+.mks-v63-key-response{min-width:0;line-height:1.35;text-align:left}
+.mks-v63-key-response p{margin:0 0 2pt;line-height:inherit}
+.mks-v63-key-response img,.mks-v63-key-paper .key-content img{max-width:100%;height:auto}
+.mks-v63-key-why-label{color:#31536d;font-weight:bold}
+.mks-v63-key-response .mks-v57-key-why{margin-top:1.2mm}
+.mks-v63-archive{margin:12px 9px;padding-top:8px;border-top:1px solid #cddce9;flex:none}
+.mks-v63-archive-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:3px 3px 7px;flex-wrap:wrap}
+.mks-v63-archive-head small,.mks-v63-empty{color:var(--mks-muted,#526780);font-size:.85rem}
+.mks-v63-archive-list{display:grid;gap:5px}
+.mks-v63-auto-card .activity-list-label{min-width:0;overflow-wrap:anywhere}
+.answer-key-page.mks-v63-key-paper{position:absolute!important;left:-12000px!important;top:0!important;width:210mm!important;height:297mm!important;min-height:297mm!important;max-height:297mm!important;box-sizing:border-box!important;margin:0!important;padding:16mm 16mm 18mm!important;background:#fff!important;color:#182536!important;box-shadow:none!important;overflow:hidden!important;zoom:1!important;transform:none!important;font:12pt/1.35 Arial,sans-serif!important}
+.mks-v63-key-paper>.page-flow{position:relative!important;inset:auto!important;width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;box-sizing:border-box!important;padding:0!important;margin:0!important;display:block!important;overflow:visible!important}
+.mks-v63-key-paper .key-title{font:700 15pt/1.2 Arial,sans-serif;color:#07528a;text-align:left;border-bottom:1px solid #80b7e4;padding:0 0 3mm;margin:0 0 2mm;overflow-wrap:anywhere}
+.mks-v63-key-paper .key-meta{font:10pt/1.2 Arial,sans-serif;color:#34516e;margin:0 0 4mm}
+.mks-v63-key-paper .key-content{font:12pt/1.35 Arial,sans-serif;overflow-wrap:anywhere;text-align:left}
+.mks-v63-key-page-number{position:absolute;bottom:7mm;right:16mm;color:#07528a;font:10pt Arial,sans-serif}
+.mks-v63-key-tools{display:flex;align-items:center;flex-wrap:wrap;gap:4px;padding:8px 6px;border:1px solid #d2deec;background:#f1f5fa;border-radius:7px 7px 0 0;margin:0 0 4px;flex:none}
+.mks-v63-key-tools button,.mks-v63-key-tools select{font:12px Arial,sans-serif;min-height:29px;padding:4px 7px;border:1px solid #c7d7e8;background:#fff;color:#183653;border-radius:4px;cursor:pointer}
+.mks-v63-key-tools button:hover{background:#e2effb}
+.mks-v63-key-tools label{display:inline-flex;align-items:center;gap:3px;font-size:11px;color:#183653}
+.mks-v63-key-tools input[type=color]{width:25px;height:27px;padding:1px;border:1px solid #c7d7e8;background:white}
+.mks-v63-key-editor p,.mks-v63-key-paper .key-content p{min-height:1em}
+.mks-v63-archive-list{max-height:45vh;overflow:auto;overscroll-behavior:contain}
+.mks-v63-key-editor,.mks-v63-key-paper .key-content{white-space:normal!important}
+.mks-v63-key-paper .key-content table{max-width:100%;border-collapse:collapse}
+
+/* V63.2 — student answer sheet: selected objective questions only. */
+.editor .mks-answer-sheet-v62 table.mks-sheet-table-v62{width:min(100%,var(--mks-sheet-width,100%))!important;margin:0 auto!important;}
+.mks-sheet-dialog-v632 .mks-sheet-settings-v632{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0;}
+.mks-sheet-dialog-v632 .mks-sheet-settings-v632[hidden]{display:none!important;}
+.mks-sheet-dialog-v632 .mks-sheet-settings-v632 label{display:flex;flex-direction:column;gap:5px;font-weight:600;min-width:0;}
+.mks-sheet-dialog-v632 .mks-sheet-settings-v632 :is(select,input){width:100%;box-sizing:border-box;min-width:0;padding:7px;}
+.mks-sheet-select-tools-v632{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 8px;}
+.mks-sheet-select-tools-v632 strong{margin-right:auto;}
+.mks-sheet-choices-v632{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:7px;max-height:220px;overflow:auto;padding:2px;}
+.mks-sheet-choices-v632 label{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 7px;padding:8px;border:1px solid #b9cee4;border-radius:7px;background:#fff;color:#16334f;cursor:pointer;font-size:13px;}
+.mks-sheet-choices-v632 label:has(input:checked){background:#e8f3fc;border-color:#75a9d5;}
+.mks-sheet-choices-v632 label small{grid-column:2;color:#526780;font-size:10px;}
+.mks-sheet-dialog-v632 .mks-sheet-preview-v632.editor{display:block!important;position:static!important;box-sizing:border-box!important;width:100%!important;min-height:0!important;height:auto!important;max-height:none!important;padding:8px!important;margin:6px 0!important;background:#fff;color:#172b43;overflow:visible!important;column-count:1!important;pointer-events:none;}
+.mks-sheet-dialog-v632 .mks-sheet-preview-v632:empty{display:none!important;}
+@media(max-width:650px){.mks-sheet-dialog-v632 .mks-sheet-settings-v632{grid-template-columns:1fr;}.mks-sheet-choices-v632{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));}}
