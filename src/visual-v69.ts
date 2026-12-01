@@ -2,6 +2,15 @@
 export function decorateLegacyV69(root:HTMLElement){
  const excluded='.qb-part-text,.mks-v57-context,.qb-part-images,.qb-part-lines,.mks-v68-vocabulary,.mks-answer-sheet-v62,.mks-cut-card-v641,table,ol,ul,.ped-answer-line,.mks-response-fill';
  const markers='.qb-number,.qb-alt-letter,.v69-legacy-number,.v69-legacy-letter';
+ // Only the marker itself may be painted. Strip styling classes from malformed
+ // wrappers, not their text or formatting. Never rewrite content-bearing nodes.
+ const normalize=()=>{for(const el of root.querySelectorAll<HTMLElement>(markers)){
+   if(!root.contains(el))continue;const numeric=el.matches('.qb-number,.v69-legacy-number');const text=el.textContent||'';const match=(numeric?/^(\s*)(\d+\s*[.)])(\s*)$/:/^(\s*)([A-J]\s*[.)])(\s*)$/).exec(text);
+   if(!text.trim()){el.classList.add('v74-marker-empty');el.classList.remove('v74-marker-clean');continue;}
+   if(!match||el.querySelector('img,table,svg,br,div,p,li,[data-q-link]')){el.classList.remove('qb-number','qb-alt-letter','v69-legacy-number','v69-legacy-letter','v74-marker-clean','v74-marker-empty','mks-v602-empty-number');continue;}
+   el.classList.remove('v74-marker-empty','mks-v602-empty-number');el.classList.add('v74-marker-clean');
+   if(el.childNodes.length!==1||el.firstChild?.nodeType!==Node.TEXT_NODE||match[1]||match[3]){if(match[1])el.before(document.createTextNode(match[1]));if(match[3])el.after(document.createTextNode(match[3]));el.textContent=match[2];}
+ }};normalize();
  for(const p of root.querySelectorAll<HTMLElement>('p,div,h1,h2,h3,h4,h5,h6')){
    if(!p.closest('.qb-question-block,.editor')||p.closest(excluded)||p.matches(markers)||p.querySelector('p,div,h1,h2,h3,h4,h5,h6'))continue;
    const text=p.textContent||'';const m=/^(\s*)(\d+\s*[.)]|[A-J][.)])(?=\s|$|[A-Za-zÀ-ÿ])/.exec(text);if(!m)continue;
@@ -12,6 +21,7 @@ export function decorateLegacyV69(root:HTMLElement){
    const range=document.createRange();range.setStart(first,a);range.setEnd(last,b);if(range.cloneContents().querySelector(markers))continue;
    const marker=document.createElement('span');marker.className=numeric?'v69-legacy-number':'v69-legacy-letter';marker.append(range.extractContents());range.insertNode(marker);
  }
+ normalize();
 }
 export function setupSettingsV69(dialog:HTMLDialogElement,recovery:HTMLButtonElement){
  const host=dialog.querySelector<HTMLElement>('.pdf-options');if(!host)return;host.classList.add('v69-settings-grid');

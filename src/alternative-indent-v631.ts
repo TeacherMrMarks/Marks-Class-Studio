@@ -1,7 +1,8 @@
+import {singleParagraphRowV73} from './ruler-selection-v641';
 // Alternative rows retain their semantic markup and hanging label. No reparenting.
 const pxmm=96/25.4;
 export function alternativeRowV631(el:HTMLElement):boolean{
- if(el.matches('.qb-alt-line'))return true;
+ if(el.matches('.qb-alt-line'))return singleParagraphRowV73(el)&&(!!el.querySelector(':scope > .qb-alt-letter')||/^\s*[A-J][).]\s*/i.test(el.textContent||''));
  return el.matches('p,div,blockquote')&&!el.querySelector('p,div,table,ol,ul,img,.image-placeholder,[data-q-link]')&&/^\s*[A-J][).]\s*/i.test(el.textContent||'');
 }
 function scaleOf(ed:HTMLElement){return ed.offsetWidth?ed.getBoundingClientRect().width/ed.offsetWidth:1;}

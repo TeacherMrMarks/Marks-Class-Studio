@@ -1,10 +1,15 @@
 import type {QuestionLinkV58} from './question-links-v58';
 import {documentSignatureV682,type ScannerCatalogV682} from './legacy-v682';
-export type VersionDocV72={id:string;pages:{html:string;id:string}[];objects?:unknown[];questionLinks?:Record<string,QuestionLinkV58>;scannerCatalogV682?:ScannerCatalogV682;answerKeyHtml:string;keyMode?:'simple'|'commented'|'manual';versionNumberV72?:number;versionArchiveV72?:{number:number;snapshot:VersionDocV72}[]};
+export type VersionDocV72={id:string;pages:{html:string;id:string}[];objects?:unknown[];questionLinks?:Record<string,QuestionLinkV58>;scannerCatalogV682?:ScannerCatalogV682;answerKeyHtml:string;keyMode?:'simple'|'commented'|'manual';versionNumberV72?:number;versionHighWaterV74?:number;versionArchiveV72?:{number:number;snapshot:VersionDocV72}[]};
 export const numberV72=(a:VersionDocV72)=>a.versionNumberV72||1;
 export function bareVersionV72<T extends VersionDocV72>(a:T):T{const {versionArchiveV72:_,...rest}=a;return structuredClone(rest) as T;}
 export function versionsV72<T extends VersionDocV72>(a:T):{number:number;snapshot:T}[]{return [...(a.versionArchiveV72||[]).filter(v=>v.number!==numberV72(a)).map(v=>({number:v.number,snapshot:v.snapshot as T})),{number:numberV72(a),snapshot:bareVersionV72(a)}].sort((x,y)=>x.number-y.number);}
-export function activateV72<T extends VersionDocV72>(a:T,n:number):T{const all=versionsV72(a);const hit=all.find(v=>v.number===n);if(!hit)throw Error('Versão não encontrada.');return {...bareVersionV72(hit.snapshot),id:a.id,versionNumberV72:n,versionArchiveV72:all.filter(v=>v.number!==n)};}
+export function activateV72<T extends VersionDocV72>(a:T,n:number):T{const all=versionsV72(a);const hit=all.find(v=>v.number===n);if(!hit)throw Error('Versão não encontrada.');return {...bareVersionV72(hit.snapshot),id:a.id,versionNumberV72:n,versionHighWaterV74:Math.max(a.versionHighWaterV74||1,...all.map(v=>v.number)),versionArchiveV72:all.filter(v=>v.number!==n)};}
+// Delete only an editable derived version; historical cloud print snapshots are untouched.
+export function removeVersionV74<T extends VersionDocV72>(a:T,n:number):T{
+ const all=versionsV72(a);if(n===1)throw Error('V1 é a versão original protegida.');if(!all.some(v=>v.number===n)||!all.some(v=>v.number===1))throw Error('Versão não encontrada ou original indisponível.');
+ const next=activateV72(a,numberV72(a)===n?1:numberV72(a));next.versionArchiveV72=(next.versionArchiveV72||[]).filter(v=>v.number!==n);return next;
+}
 const parse=(h:string)=>new DOMParser().parseFromString(h,'text/html').body;
 const plain=(e:Element)=>e.textContent?.replace(/\s+/g,' ').trim()||'';
 const esc=(s:string)=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');

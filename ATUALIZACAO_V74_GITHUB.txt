@@ -1,0 +1,9 @@
+MARKS CLASS STUDIO V74 — Atualização cumulativa da V73
+
+1. Menu de atividades/documentos: botões principais alinhados e Mais ações em janela flutuante independente do cartão, com layout responsivo. As ações existentes são reaproveitadas.
+2. Versões: selecione V2, V3 etc. e use Excluir versão selecionada. V1 não pode ser excluída isoladamente. Excluir atividade inteira é uma ação separada, com confirmação e lixeira já existente. Se excluir a versão ativa, retorna à V1. A numeração das versões não reutiliza números excluídos após a V74. Não remove os registros de impressão do scanner.
+3. Números/letras: normalização dos marcadores antigos, separação de espaços e estilos aninhados, prevenção de marcadores vazios/deformados; mantém conteúdo, pontuação textual e vínculos. Gabaritos mantidos como na V73.
+
+Instalação: extraia e sobreponha os arquivos ao repositório GitHub existente. Não apague os outros arquivos do repositório. Não há dados privados do backup neste ZIP. Faça backup antes de testar pelo Permalink.
+
+Testes: Chromium isolado com as 37 páginas do backup (215 marcadores, incluindo os existentes), preservação do texto/imagens/tabelas e idempotência; exclusão da versão ativa e inativa, proteção V1, contador de versões; menu sem mudança de dimensões do cartão e acionamento da ação original. Comparação TypeScript sem novos diagnósticos frente à V73. Build integral não executado: o ZIP de atualização não contém todos os arquivos/dependências do repositório. Testar o visual no ambiente real, sincronização e exclusão de versões com provas fictícias antes de uso definitivo.

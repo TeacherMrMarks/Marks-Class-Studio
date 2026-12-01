@@ -52,11 +52,50 @@ function materializeHost(host:HTMLElement,ed:HTMLElement,hits:Node[]){
  if(host.matches('p,h1,h2,h3,h4,h5,h6'))return [];
  const result:HTMLElement[]=[];for(const g of chosen){if(!safeTextRun(g)||g.some(n=>n instanceof Element&&n.querySelector('br')))continue;const p=document.createElement('p');p.style.margin='0';host.insertBefore(p,g[0]);p.append(...g);result.push(p);}return result;
 }
+// V73: a legacy .qb-alt-line is not necessarily one alternative. Older
+// imports and edits can put multiple alternatives AND the next prompt in it.
+const rowContentV73='.qb-alt-content';
+const rowLabelV73='.qb-alt-letter,.v69-legacy-letter';
+const protectedV73='[id],[data-q-link],[data-mks-bank-v58],[data-mks-key-v57],[data-anchor-id],[data-mks-anchor],img,table,svg,canvas,hr,.image-placeholder,[contenteditable=false],.ped-answer-line,.mks-response-fill';
+export function singleParagraphRowV73(row:HTMLElement):boolean{
+ if(!row.matches('.qb-alt-line')||row.querySelector(protectedV73))return false;
+ const content=row.querySelector<HTMLElement>(':scope > '+rowContentV73);if(!content)return false;
+ const labels=[...row.children].filter(e=>e.matches(rowLabelV73));if(labels.length>1||[...row.childNodes].some(n=>n!==content&&(n instanceof Element?!labels.includes(n):!!n.textContent?.trim())))return false;
+ // A hard line break can separate two alternatives or a following command.
+ if(content.querySelector('br'))return false;
+ const children=[...content.children].filter(e=>isBlock(e));
+ if(children.length>1||children.some(e=>e.querySelector(blockSelector)))return false;
+ if(children.length&&[...content.childNodes].some(n=>n!==children[0]&&!!n.textContent?.trim()))return false;
+ return true;
+}
+// Move actual selected paragraphs into independent copies of their formatting
+// wrapper, retaining the original unselected group and all semantic links.
+// Only split label-less, simple legacy rows; complex rows get leaf-only edits.
+function isolateLegacyRowsV73(ed:HTMLElement,blocks:HTMLElement[]):HTMLElement[]{
+ const selected=new Set(blocks);const rows=new Set<HTMLElement>();
+ for(const b of blocks){const row=b.closest<HTMLElement>('.qb-alt-line');if(row&&ed.contains(row)&&!singleParagraphRowV73(row))rows.add(row);}
+ const result=[...blocks];
+ for(const row of rows){
+  const content=row.querySelector<HTMLElement>(':scope > '+rowContentV73);
+  if(!content||row.children.length!==1||[...row.children].some(e=>e.matches(rowLabelV73))||row.matches(protectedV73)||content.matches(protectedV73)||row.querySelector(protectedV73)||[...row.childNodes].some(n=>n!==content&&!!n.textContent?.trim()))continue;
+  const nodes=[...content.childNodes];if(nodes.some(n=>n instanceof Element?!n.matches('p,div,h1,h2,h3,h4,h5,h6,blockquote')||!!n.querySelector(blockSelector):!!n.textContent?.trim()))continue;
+  const chosen=nodes.filter((n):n is HTMLElement=>n instanceof HTMLElement&&selected.has(n));if(!chosen.length||nodes.filter(n=>n instanceof Element).length<2)continue;
+  const chunks:{nodes:Node[];chosen:HTMLElement|null}[]=[];for(const n of nodes){if(n instanceof HTMLElement&&selected.has(n))chunks.push({nodes:[n],chosen:n});else{const last=chunks[chunks.length-1];if(last&&!last.chosen)last.nodes.push(n);else chunks.push({nodes:[n],chosen:null});}}
+  // Keep original nodes and attributes for the untouched text. Preserve the
+  // row's external top/bottom margins only once, as it was one row before.
+  const keep=Math.max(0,chunks.findIndex(c=>!c.chosen&&c.nodes.some(n=>n instanceof Element)));const top=getComputedStyle(row).marginTop,bottom=getComputedStyle(row).marginBottom;
+  const copies=chunks.map((c,i)=>{const r=i===keep?row:row.cloneNode(false) as HTMLElement;const body=i===keep?content:content.cloneNode(false) as HTMLElement;return {r,body,c};});
+  const marker=document.createComment('v73');row.before(marker);let previous:Node=marker;
+  copies.forEach(({r,body,c},i)=>{previous.parentNode!.insertBefore(r,previous.nextSibling);if(r!==row)r.append(body);body.replaceChildren(...c.nodes);r.style.marginTop=i===0?top:'0px';r.style.marginBottom=i===copies.length-1?bottom:'0px';if(c.chosen){const index=result.indexOf(c.chosen);if(index>=0)result[index]=r;}previous=r;});marker.remove();
+ }
+ return result;
+}
 export function rulerSelectionV641(ed:HTMLElement,r:Range,materialize:boolean):{blocks:HTMLElement[];range:Range}{
  if(!ed.contains(r.commonAncestorContainer))return {blocks:[],range:r};
  const collapsed=r.collapsed;const offsets=selectionOffsets(ed,r);const hit=selectedText(ed,r);if(collapsed){const h=owner(r.startContainer,ed);if(h){let n=r.startContainer;if(n instanceof Element){n=n.childNodes[r.startOffset]||n.childNodes[r.startOffset-1]||n;}hit.push({node:n as Text,start:0,end:0,host:h});}}
- const hosts=new Map<HTMLElement,Node[]>();for(const x of hit){const row=x.host.closest<HTMLElement>('.qb-alt-line');const host=row&&ed.contains(row)?row:x.host;const list=hosts.get(host)||[];list.push(x.node);hosts.set(host,list);}
- const blocks:HTMLElement[]=[];for(const [h,nodes] of hosts){if(h.matches('.qb-alt-line')){blocks.push(h);continue;}if(!materialize){blocks.push(h);continue;}blocks.push(...materializeHost(h,ed,nodes));}
- const distinct=[...new Set(blocks)].filter(b=>!blocks.some(x=>x!==b&&b.contains(x)));distinct.sort((a,b)=>a===b?0:a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1);
+ const hosts=new Map<HTMLElement,Node[]>();for(const x of hit){const row=x.host.closest<HTMLElement>('.qb-alt-line');const host=row&&ed.contains(row)&&singleParagraphRowV73(row)?row:x.host;const list=hosts.get(host)||[];list.push(x.node);hosts.set(host,list);}
+ const blocks:HTMLElement[]=[];for(const [h,nodes] of hosts){if(h.matches('.qb-alt-line')){if(singleParagraphRowV73(h))blocks.push(h);continue;}if(!materialize){blocks.push(h);continue;}blocks.push(...materializeHost(h,ed,nodes));}
+ const isolated=materialize?isolateLegacyRowsV73(ed,blocks):blocks;
+ const distinct=[...new Set(isolated)].filter(b=>!isolated.some(x=>x!==b&&b.contains(x)));distinct.sort((a,b)=>a===b?0:a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1);
  if(materialize&&distinct.length){if(!collapsed)return {blocks:distinct,range:restoreOffsets(ed,offsets.start,offsets.end)};const out=document.createRange();out.selectNodeContents(distinct[0]);out.collapse(true);return {blocks:distinct,range:out};}return {blocks:distinct,range:r};
 }
