@@ -7,7 +7,11 @@ const forbidden='[contenteditable=false],.image-placeholder,.mks-answer-sheet-v6
 const atomic='img,table,svg,canvas,hr,.image-placeholder,[contenteditable=false],[id],[data-q-link]';
 const isBlock=(n:Node):n is HTMLElement=>n instanceof HTMLElement&&(n.matches(blockSelector)||/^(block|flex|grid|table|list-item|flow-root)$/.test(getComputedStyle(n).display));
 function owner(t:Node,ed:HTMLElement):HTMLElement|null{const e=t instanceof Element?t:t.parentElement;if(!e||e.closest(forbidden))return null;const b=e.closest<HTMLElement>(blockSelector);return b&&ed.contains(b)?b:ed;}
-function selectedText(ed:HTMLElement,r:Range){const w=document.createTreeWalker(ed,NodeFilter.SHOW_TEXT);const hit:{node:Text;start:number;end:number;host:HTMLElement}[]=[];while(w.nextNode()){const t=w.currentNode as Text;if(!r.intersectsNode(t))continue;const start=t===r.startContainer?r.startOffset:0,end=t===r.endContainer?r.endOffset:t.length;if(end<=start||!t.data.slice(start,end).trim())continue;const host=owner(t,ed);if(host)hit.push({node:t,start,end,host});}return hit;}
+// Exact character overlap, including ranges ending at a sibling boundary.
+function selectionOffsets(ed:HTMLElement,r:Range){const a=document.createRange(),b=document.createRange();a.selectNodeContents(ed);b.selectNodeContents(ed);a.setEnd(r.startContainer,r.startOffset);b.setEnd(r.endContainer,r.endOffset);return {start:a.toString().length,end:b.toString().length};}
+function selectedText(ed:HTMLElement,r:Range){const {start,end}=selectionOffsets(ed,r),w=document.createTreeWalker(ed,NodeFilter.SHOW_TEXT);const hit:{node:Text;start:number;end:number;host:HTMLElement}[]=[];let offset=0;while(w.nextNode()){const t=w.currentNode as Text;const a=Math.max(0,start-offset),b=Math.min(t.length,end-offset);offset+=t.length;if(b<=a||!t.data.slice(a,b).trim())continue;const host=owner(t,ed);if(host)hit.push({node:t,start:a,end:b,host});}return hit;}
+function restoreOffsets(ed:HTMLElement,start:number,end:number){const w=document.createTreeWalker(ed,NodeFilter.SHOW_TEXT);let pos=0;let a:Text|null=null,b:Text|null=null,ao=0,bo=0;while(w.nextNode()){const t=w.currentNode as Text;if(!a&&start<pos+t.length){a=t;ao=Math.max(0,start-pos);}if(!b&&end<=pos+t.length){b=t;bo=Math.max(0,end-pos);}pos+=t.length;}const r=document.createRange();if(a&&b){r.setStart(a,ao);r.setEnd(b,bo);}else{r.selectNodeContents(ed);r.collapse(false);}return r;}
+
 function directChild(n:Node,host:HTMLElement){while(n.parentNode&&n.parentNode!==host)n=n.parentNode;return n;}
 function runs(host:HTMLElement){const out:Node[][]=[];let run:Node[]=[];const flush=()=>{if(run.length)out.push(run);run=[];};for(const n of [...host.childNodes]){if(n instanceof HTMLBRElement||isBlock(n)||n instanceof Element&&n.matches('img,.image-placeholder,[contenteditable=false]')){flush();continue;}run.push(n);}flush();return out;}
 function safeTextRun(nodes:Node[]){const protectedNodes=atomic.replace(',[id]','');return nodes.every(n=>!(n instanceof Element)||!n.matches(protectedNodes)&&!n.querySelector(protectedNodes));}
@@ -38,11 +42,11 @@ function materializeHost(host:HTMLElement,ed:HTMLElement,hits:Node[]){
  }
  // Nested BRs inside inline formatting are split by DOM ranges only if the
  // entire leaf is plain editable text (no image, ID or semantic object).
- if(leaf&&host.querySelector('br')&&!host.querySelector(atomic)){
+ if(leaf&&host.querySelector('br')&&!host.querySelector(atomic.replace(',[id]',''))){
   const marks=[...host.querySelectorAll('br')];const ranges:Range[]=[];let r=document.createRange();r.selectNodeContents(host);
   for(const br of marks){const tail=r.cloneRange();r.setEndBefore(br);ranges.push(r);tail.setStartAfter(br);r=tail;}ranges.push(r);
-  const picked=ranges.map(x=>hits.some(n=>x.intersectsNode(n)&&!!x.toString().trim()));
-  const fragments=ranges.map(x=>x.cloneContents());const top=getComputedStyle(host).marginTop,bottom=getComputedStyle(host).marginBottom;let prev=host;const out:HTMLElement[]=[];
+  const picked=ranges.map(x=>hits.some(n=>n instanceof Text&&x.intersectsNode(n)&&!!n.data.trim()&&x.comparePoint(n,0)!==1&&x.comparePoint(n,n.length)!==-1));
+  const fragments=ranges.map(x=>x.cloneContents());const ids=new Set<string>();for(const frag of fragments)for(const el of frag.querySelectorAll<HTMLElement>('[id]')){if(ids.has(el.id))return [];ids.add(el.id);}const top=getComputedStyle(host).marginTop,bottom=getComputedStyle(host).marginBottom;let prev=host;const out:HTMLElement[]=[];
   fragments.forEach((f,i)=>{const el=i?cloneLine(host):host;if(i)prev.after(el);el.replaceChildren(f);if(!el.childNodes.length)el.append(document.createElement('br'));el.style.marginTop=i?'0px':top;el.style.marginBottom=i===fragments.length-1?bottom:'0px';if(picked[i])out.push(el);prev=el;});return out;
  }
  if(host.matches('p,h1,h2,h3,h4,h5,h6'))return [];
@@ -50,9 +54,9 @@ function materializeHost(host:HTMLElement,ed:HTMLElement,hits:Node[]){
 }
 export function rulerSelectionV641(ed:HTMLElement,r:Range,materialize:boolean):{blocks:HTMLElement[];range:Range}{
  if(!ed.contains(r.commonAncestorContainer))return {blocks:[],range:r};
- const collapsed=r.collapsed;const hit=selectedText(ed,r);if(collapsed){const h=owner(r.startContainer,ed);if(h){let n=r.startContainer;if(n instanceof Element){n=n.childNodes[r.startOffset]||n.childNodes[r.startOffset-1]||n;}hit.push({node:n as Text,start:0,end:0,host:h});}}
+ const collapsed=r.collapsed;const offsets=selectionOffsets(ed,r);const hit=selectedText(ed,r);if(collapsed){const h=owner(r.startContainer,ed);if(h){let n=r.startContainer;if(n instanceof Element){n=n.childNodes[r.startOffset]||n.childNodes[r.startOffset-1]||n;}hit.push({node:n as Text,start:0,end:0,host:h});}}
  const hosts=new Map<HTMLElement,Node[]>();for(const x of hit){const row=x.host.closest<HTMLElement>('.qb-alt-line');const host=row&&ed.contains(row)?row:x.host;const list=hosts.get(host)||[];list.push(x.node);hosts.set(host,list);}
  const blocks:HTMLElement[]=[];for(const [h,nodes] of hosts){if(h.matches('.qb-alt-line')){blocks.push(h);continue;}if(!materialize){blocks.push(h);continue;}blocks.push(...materializeHost(h,ed,nodes));}
  const distinct=[...new Set(blocks)].filter(b=>!blocks.some(x=>x!==b&&b.contains(x)));distinct.sort((a,b)=>a===b?0:a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1);
- if(materialize&&distinct.length){const out=document.createRange();const first=hit[0],last=hit[hit.length-1];if(!collapsed&&first&&last&&ed.contains(first.node)&&ed.contains(last.node)&&first.node instanceof Text&&last.node instanceof Text){out.setStart(first.node,first.start);out.setEnd(last.node,last.end);}else if(!collapsed){out.setStartBefore(distinct[0]);out.setEndAfter(distinct[distinct.length-1]);}else{out.selectNodeContents(distinct[0]);out.collapse(true);}return {blocks:distinct,range:out};}return {blocks:distinct,range:r};
+ if(materialize&&distinct.length){if(!collapsed)return {blocks:distinct,range:restoreOffsets(ed,offsets.start,offsets.end)};const out=document.createRange();out.selectNodeContents(distinct[0]);out.collapse(true);return {blocks:distinct,range:out};}return {blocks:distinct,range:r};
 }
