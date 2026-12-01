@@ -468,15 +468,42 @@ body.mks-native-print #mksNativePrint :is(.object-controls,.resize-handle){displ
 
 /* V58.1: fine finish on the right band and richer premium header with date. */
 .mks-page-decor-v57 .v58-tail{right:4mm;bottom:3.5mm;width:var(--v58-right);height:7.5mm;background:linear-gradient(180deg,#78b5e2 0%,#0f5f97 55%,#084e82 100%);clip-path:polygon(0 0,100% 0,100% 100%,0 58%);border-radius:0 0 1.6mm 0;}
-.mks-premium-v57 .meta,.v50-preview-school .meta{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1.1mm 10mm;align-items:end;margin-top:1.6mm;padding:0 .4mm 0 0;}
-.mks-premium-v57 .meta > .full,.v50-preview-school .meta > .full{grid-column:1/-1;}
-.mks-premium-v57 .meta .teacher-row,.v50-preview-school .meta .teacher-row{padding-bottom:.6mm;}
-.mks-premium-v57 .meta .subject-row,.mks-premium-v57 .meta .grade-row,.mks-premium-v57 .meta .date-row,.v50-preview-school .meta .subject-row,.v50-preview-school .meta .grade-row,.v50-preview-school .meta .date-row{font-size:11.2pt;line-height:1.18;}
-.mks-premium-v57 .meta .meta-right,.v50-preview-school .meta .meta-right{justify-self:end;width:58mm;text-align:left;}
-.mks-premium-v57 .meta strong,.v50-preview-school .meta strong{font-weight:700;color:#1a2430;}
-.mks-premium-v57 .meta .grade-row strong,.mks-premium-v57 .meta .date-row strong,.v50-preview-school .meta .grade-row strong,.v50-preview-school .meta .date-row strong{display:inline-block;min-width:19mm;}
-.mks-premium-v57 .meta .student-row,.v50-preview-school .meta .student-row{display:flex;align-items:flex-end;gap:1.3mm;padding-top:.2mm;}
-.mks-premium-v57 .meta .student-line,.v50-preview-school .meta .student-line{display:inline-block;flex:1 1 auto;border-bottom:1px solid #5d6670;transform:translateY(-.5mm);min-height:4.5mm;}
-.mks-premium-v57 .meta .date-line,.v50-preview-school .meta .date-line{display:inline-block;min-width:34mm;border-bottom:1px solid #5d6670;line-height:1.1;padding-bottom:.2mm;letter-spacing:.2mm;white-space:nowrap;}
-.mks-premium-v57 .school-head,.v50-preview-school .school-head{margin-bottom:1.4mm;}
-.mks-premium-v57 .school-head .school-name,.v50-preview-school .school-head .school-name{letter-spacing:.15mm;}
+
+/* V59 institutional header. Physical dimensions, explicit rows and no absolute
+   text positioning: the same markup is measured in editor, preview and PDF. */
+.school-head.mks-head-v59{display:block!important;position:relative;box-sizing:border-box;width:100%;height:auto!important;min-height:0!important;max-height:none!important;flex:none!important;margin:0 0 1.3mm!important;padding:0!important;text-align:center;line-height:1.1;}
+.mks-head-v59 .v59-logo-line,.mks-head-v59 .v59-title-line{display:flex;justify-content:center;align-items:center;gap:2mm;width:100%;box-sizing:border-box;}
+.mks-head-v59 .v59-logo-line{gap:3mm;margin:0 0 .6mm;}
+.mks-head-v59 .v59-logo-line>span{display:block;width:18mm;height:.3mm;background:#62aada;flex:0 1 18mm;}
+.school-head.mks-head-v59 .v59-logo-line>.logo{display:block!important;position:static!important;float:none!important;width:auto!important;height:auto!important;max-width:34mm!important;max-height:9.5mm!important;min-height:0!important;margin:0!important;padding:0!important;transform:none!important;object-fit:contain;flex:0 0 auto;}
+.school-head.mks-head-v59 .school-name{display:block;width:100%;margin:0 0 1mm;padding:0;font-family:Arial,sans-serif;font-size:12pt;line-height:1.12;font-weight:700;color:#102f50;overflow-wrap:anywhere;}
+.mks-head-v59 .v59-title-line{gap:0;align-items:center;}
+.mks-head-v59 .v59-title-line>span{height:.35mm;flex:1 1 0;min-width:2mm;background:#4fa2d8;}
+.school-head.mks-head-v59 .header-title{display:block;position:relative;box-sizing:border-box;min-width:30mm;max-width:94%;width:auto;flex:0 1 auto;margin:0;padding:.9mm 5mm;border-radius:1.5mm;font:700 12pt/1.1 Arial,sans-serif;overflow-wrap:anywhere;text-align:center;color:#fff;background:#07528a;}
+.school-head.mks-head-v59 .header-title:empty::before{content:' ';white-space:pre;}
+.page .meta.mks-meta-v59,.v50-preview-school .meta.mks-meta-v59{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,40%)!important;grid-template-rows:auto auto auto!important;column-gap:3mm!important;row-gap:.55mm!important;align-items:center!important;box-sizing:border-box;width:100%;height:auto!important;min-height:0!important;margin:0 0 1.6mm!important;padding:0 0 1mm!important;border:0;border-bottom:.35mm solid #62aada;flex:none!important;font:10.5pt/1.15 Arial,sans-serif;color:#172b40;text-align:left;}
+.meta.mks-meta-v59>div{box-sizing:border-box;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:1.1mm!important;min-width:0;width:auto!important;max-width:none!important;margin:0!important;padding:0!important;text-align:left!important;line-height:1.15!important;font-size:10.5pt!important;white-space:normal!important;}
+.meta.mks-meta-v59>.teacher-row{grid-column:1!important;grid-row:1!important;}
+.meta.mks-meta-v59>.grade-row{grid-column:2!important;grid-row:1!important;}
+.meta.mks-meta-v59>.subject-row{grid-column:1!important;grid-row:2!important;}
+.meta.mks-meta-v59>.date-row{grid-column:2!important;grid-row:2!important;}
+.meta.mks-meta-v59>.student-row{grid-column:1/-1!important;grid-row:3!important;}
+.meta.mks-meta-v59>:is(.grade-row,.date-row){border-left:.25mm solid #9cc8e7;padding-left:2mm!important;justify-self:stretch!important;}
+.meta.mks-meta-v59 strong{display:inline!important;min-width:0!important;white-space:nowrap;font-weight:700;color:#103657;flex:0 0 auto;}
+.meta.mks-meta-v59 .v59-field{min-width:0;overflow-wrap:anywhere;}
+.meta.mks-meta-v59 .grade-row .v59-field{margin-left:auto;text-align:right;}
+.meta.mks-meta-v59 .v59-header-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 4.7mm;width:4.7mm;height:4.7mm;background:#dceef9;border-radius:1.1mm;}
+.meta.mks-meta-v59 .v59-header-icon svg{display:block;width:3.7mm;height:3.7mm;}
+.meta.mks-meta-v59 .student-line{display:block!important;flex:1 1 auto;align-self:end;height:3.4mm!important;min-height:0!important;width:auto!important;margin:0 0 .45mm!important;border:0!important;border-bottom:.25mm solid #243d54!important;transform:none!important;}
+.meta.mks-meta-v59 .v59-date-fields{display:flex;align-items:baseline;gap:.8mm;flex:1 1 0;min-width:23mm;white-space:nowrap;}
+.meta.mks-meta-v59 .v59-date-fields>:is(.v59-date-day,.v59-date-month,.v59-date-year){display:block;flex:1 1 0;height:3.3mm;border-bottom:.25mm solid #243d54;min-width:4mm;}
+.meta.mks-meta-v59 .v59-date-fields>.v59-date-year{flex:1.65 1 0;}
+/* Keep the classic white design available without blue ornaments. */
+.page:not(.mks-premium-v57)>.page-flow>.mks-head-v59 .v59-title-line>span,.v50-preview-sheet:not(.mks-premium-v57) .mks-head-v59 .v59-title-line>span,.page:not(.mks-premium-v57)>.page-flow>.mks-head-v59 .v59-logo-line>span,.v50-preview-sheet:not(.mks-premium-v57) .mks-head-v59 .v59-logo-line>span{background:transparent;}
+.page:not(.mks-premium-v57) .mks-head-v59 .header-title,.v50-preview-sheet:not(.mks-premium-v57) .mks-head-v59 .header-title{background:transparent;color:#111;}
+.page:not(.mks-premium-v57) .mks-meta-v59,.v50-preview-sheet:not(.mks-premium-v57) .mks-meta-v59{border-bottom-color:#999;}
+.page:not(.mks-premium-v57) .mks-meta-v59 .v59-header-icon,.v50-preview-sheet:not(.mks-premium-v57) .mks-meta-v59 .v59-header-icon{background:transparent;}
+@media print{.mks-head-v59,.mks-meta-v59{print-color-adjust:exact;-webkit-print-color-adjust:exact;}}
+
+/* V59: response-line editing affordance; never rendered in PDF. */
+@media screen{[data-editor-page][contenteditable="true"] :is(.ped-answer-line,.mks-response-fill):hover{outline:1px dashed #7cadd2;outline-offset:1px;cursor:pointer;}}
