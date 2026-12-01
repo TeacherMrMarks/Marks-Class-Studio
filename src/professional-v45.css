@@ -481,7 +481,7 @@ body.mks-native-print #mksNativePrint :is(.object-controls,.resize-handle){displ
 .mks-head-v59 .v59-title-line>span{height:.35mm;flex:1 1 0;min-width:2mm;background:#4fa2d8;}
 .school-head.mks-head-v59 .header-title{display:block;position:relative;box-sizing:border-box;min-width:30mm;max-width:94%;width:auto;flex:0 1 auto;margin:0;padding:.9mm 5mm;border-radius:1.5mm;font:700 12pt/1.1 Arial,sans-serif;overflow-wrap:anywhere;text-align:center;color:#fff;background:#07528a;}
 .school-head.mks-head-v59 .header-title:empty::before{content:' ';white-space:pre;}
-.page .meta.mks-meta-v59,.v50-preview-school .meta.mks-meta-v59{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,40%)!important;grid-template-rows:auto auto auto!important;column-gap:3mm!important;row-gap:.55mm!important;align-items:center!important;box-sizing:border-box;width:100%;height:auto!important;min-height:0!important;margin:0 0 1.6mm!important;padding:0 0 1mm!important;border:0;border-bottom:.35mm solid #62aada;flex:none!important;font:10.5pt/1.15 Arial,sans-serif;color:#172b40;text-align:left;}
+.page .meta.mks-meta-v59,.v50-preview-school .meta.mks-meta-v59{display:grid!important;grid-template-columns:minmax(0,1fr) fit-content(48%)!important;grid-template-rows:auto auto auto!important;column-gap:3mm!important;row-gap:.55mm!important;align-items:center!important;box-sizing:border-box;width:100%;height:auto!important;min-height:0!important;margin:0 0 1.6mm!important;padding:0 0 1mm!important;border:0;border-bottom:.35mm solid #62aada;flex:none!important;font:10.5pt/1.15 Arial,sans-serif;color:#172b40;text-align:left;}
 .meta.mks-meta-v59>div{box-sizing:border-box;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:1.1mm!important;min-width:0;width:auto!important;max-width:none!important;margin:0!important;padding:0!important;text-align:left!important;line-height:1.15!important;font-size:10.5pt!important;white-space:normal!important;}
 .meta.mks-meta-v59>.teacher-row{grid-column:1!important;grid-row:1!important;}
 .meta.mks-meta-v59>.grade-row{grid-column:2!important;grid-row:1!important;}
@@ -495,9 +495,9 @@ body.mks-native-print #mksNativePrint :is(.object-controls,.resize-handle){displ
 .meta.mks-meta-v59 .v59-header-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 4.7mm;width:4.7mm;height:4.7mm;background:#dceef9;border-radius:1.1mm;}
 .meta.mks-meta-v59 .v59-header-icon svg{display:block;width:3.7mm;height:3.7mm;}
 .meta.mks-meta-v59 .student-line{display:block!important;flex:1 1 auto;align-self:end;height:3.4mm!important;min-height:0!important;width:auto!important;margin:0 0 .45mm!important;border:0!important;border-bottom:.25mm solid #243d54!important;transform:none!important;}
-.meta.mks-meta-v59 .v59-date-fields{display:flex;align-items:baseline;gap:.8mm;flex:1 1 0;min-width:23mm;white-space:nowrap;}
-.meta.mks-meta-v59 .v59-date-fields>:is(.v59-date-day,.v59-date-month,.v59-date-year){display:block;flex:1 1 0;height:3.3mm;border-bottom:.25mm solid #243d54;min-width:4mm;}
-.meta.mks-meta-v59 .v59-date-fields>.v59-date-year{flex:1.65 1 0;}
+.meta.mks-meta-v59 .v59-date-fields{display:flex;align-items:baseline;gap:.65mm;flex:1 1 auto;min-width:28mm;max-width:33mm;margin-left:auto;white-space:nowrap;}
+.meta.mks-meta-v59 .v59-date-fields>:is(.v59-date-day,.v59-date-month,.v59-date-year){display:block;flex:1 1 0;height:3.3mm;border-bottom:.25mm solid #243d54;min-width:6.5mm;}
+.meta.mks-meta-v59 .v59-date-fields>.v59-date-year{flex:1.65 1 0;min-width:11mm;}
 /* Keep the classic white design available without blue ornaments. */
 .page:not(.mks-premium-v57)>.page-flow>.mks-head-v59 .v59-title-line>span,.v50-preview-sheet:not(.mks-premium-v57) .mks-head-v59 .v59-title-line>span,.page:not(.mks-premium-v57)>.page-flow>.mks-head-v59 .v59-logo-line>span,.v50-preview-sheet:not(.mks-premium-v57) .mks-head-v59 .v59-logo-line>span{background:transparent;}
 .page:not(.mks-premium-v57) .mks-head-v59 .header-title,.v50-preview-sheet:not(.mks-premium-v57) .mks-head-v59 .header-title{background:transparent;color:#111;}
