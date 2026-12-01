@@ -719,3 +719,14 @@ dialog.modal.v65-skill-pdf[open]{display:flex!important;flex-direction:column;ov
 .mks-cut-card-v641 .mks-cut-name-v641{min-height:11.5mm;padding-right:13mm;box-sizing:border-box;}
 
 .page .editor .v69-legacy-number{background:#174769!important;color:white!important;border-radius:2px;print-color-adjust:exact;-webkit-print-color-adjust:exact;}.page .editor .v69-legacy-letter{background:#edf4fa!important;color:#154568!important;border-radius:2px;box-shadow:inset 0 0 0 .6px #9bbbd2;print-color-adjust:exact;-webkit-print-color-adjust:exact;}
+
+/* V70 — rounded, compact question identity in both legacy and new questions. */
+:is(.page,.qb-question-block,.qb-v58-paper) :is(.qb-number:not(.mks-v602-empty-number):not(:empty),.v69-legacy-number){
+ display:inline-block!important;box-sizing:border-box!important;min-width:1.55em!important;width:auto!important;height:auto!important;line-height:1.15!important;padding:0 .28em!important;margin:0 .24em 0 0!important;vertical-align:baseline!important;text-indent:0!important;text-align:center!important;white-space:nowrap!important;font-family:Arial,sans-serif!important;font-size:.88em!important;font-weight:700!important;background:#174769!important;color:#fff!important;border-radius:.38em!important;border:0!important;box-shadow:none!important;print-color-adjust:exact;-webkit-print-color-adjust:exact;
+}
+:is(.page,.qb-question-block,.qb-v58-paper) :is(.qb-number:not(.mks-v602-empty-number),.v69-legacy-number) *{font-size:inherit!important;line-height:inherit!important;color:inherit!important;text-indent:0!important;}
+:is(.page,.qb-question-block,.qb-v58-paper) :is(.qb-alt-letter,.v69-legacy-letter){
+ display:inline-block!important;box-sizing:border-box!important;width:1.46em!important;min-width:1.46em!important;height:1.46em!important;line-height:1.28!important;padding:0!important;margin:0 .22em 0 0!important;vertical-align:baseline!important;text-indent:0!important;text-align:center!important;white-space:nowrap!important;font-family:Arial,sans-serif!important;font-size:.83em!important;font-weight:700!important;background:#f5f9fc!important;color:#154568!important;border-radius:50%!important;border:.8px solid #91b0c7!important;box-shadow:none!important;print-color-adjust:exact;-webkit-print-color-adjust:exact;flex-shrink:0!important;
+}
+:is(.page,.qb-question-block,.qb-v58-paper) :is(.qb-alt-letter,.v69-legacy-letter) *{font-size:inherit!important;line-height:inherit!important;color:inherit!important;text-indent:0!important;}
+.v70-qr-options{display:grid;gap:9px;margin:8px 0;padding:12px;border:1px solid #cbdbe9;border-radius:10px;background:#f8fbfd;color:#193b57;text-align:left;}.v70-qr-options legend{font-weight:700;padding:0 4px;}.v70-qr-options label{display:flex!important;align-items:start!important;gap:8px;justify-content:start!important;text-align:left!important;}.v70-qr-options input{width:auto!important;flex:none;}.v70-qr-options small{color:#61778a;line-height:1.4;}

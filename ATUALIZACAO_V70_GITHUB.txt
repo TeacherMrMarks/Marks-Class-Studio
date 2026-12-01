@@ -1,0 +1,18 @@
+MARKS CLASS STUDIO • V70 — atualização cumulativa sobre V69
+
+INSTALAÇÃO
+1. Exporte um backup completo atual. Mantenha a V69 estável.
+2. Extraia o ZIP e envie package.json, src/ e netlify/ às pastas correspondentes no GitHub. Substitua arquivos homônimos; não apague arquivos do repositório que não estejam no pacote. Este é o pacote cumulativo de atualização, não um repositório independente.
+3. Teste o deploy pelo Permalink. Não importe novamente o backup se o acervo estiver correto.
+
+V70
+- Números arredondados em azul-marinho e alternativas com contorno circular, em questões novas e marcadores antigos reconhecidos. Mantém conteúdo, fonte e posicionamentos salvos; a largura dos marcadores pode mudar ligeiramente a quebra de linhas. A ferramenta de verificação A4 permanece ativa.
+- Gerar PDF, tanto no editor quanto na lista de atividades: QR da página marcado por padrão, QR individuais opcionais e PDF comum sem QR quando desmarcado. Os códigos de página e questão ficam no rodapé, em área branca e dentro das margens, nunca na faixa lateral. Tamanho de 11 mm incluindo margem branca. Nos recortes existentes, a identificação fica na área reservada, se livre.
+- O QR de questão usa o mesmo formato da V69. Os códigos da página identificam versão e página; o scanner usa também a numeração/conteúdo para reconhecer cada questão. QR não contém respostas nem dados pessoais. Verificação de pixels evita sobrepor conteúdo. Quando não houver área livre, o sistema informa a omissão. Para identificar a prova, gere o PDF online com margem inferior de pelo menos 17 mm e confira o rodapé.
+- Preparar correção continua sendo o cadastro de referência, com gabarito, valores e confirmação. A versão impressa é registrada na nuvem ao exportar, não no editor. Não há QR antecipado no editor nesta edição. Não há alteração retroativa dos PDFs já gerados.
+- Preserva a compatibilidade com os links do scanner, banco e backups. IA ainda requer OPENAI_API_KEY e MKS_SCANNER_MODEL no servidor, conforme V69.
+
+TESTES
+- Chromium: 37 páginas do backup, 79 marcadores antigos reconhecidos; texto, imagens e tabelas mantidos; migração idempotente. CSS computado: números arredondados, alternativas com largura/altura iguais e borda circular.
+- Teste de posição com raster das quatro folhas do PDF enviado, removendo o antigo código de rodapé na amostra: todos os espaços testados livres. Simulação do desenho dos QR (encoder Python, interface jsPDF simulada): 4 QR de página e 10 individuais de 11 mm decodificados por OpenCV a 300 dpi em recortes digitais. Teste de rodapé ocupado bloqueou códigos; opção sem QR também testada. Não equivale a teste em papel nem ao fluxo completo da aplicação.
+- TypeScript estrito isolado dos módulos modificados com declarações de dependências; comparação de diagnósticos do main.ts com V69 sem novos erros. O pacote não contém o repositório completo nem dependências instaladas; build completo na Netlify, paginação física de exportação, câmera Safari e IA real ainda pendentes.
