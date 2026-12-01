@@ -1,0 +1,9 @@
+MARKS CLASS STUDIO — V64.2 (64.2.0)
+Base: V64.1. Pacote incremental, não exclua os outros arquivos do repositório.
+
+1. Inserir > Paginação A4 > Verificar / corrigir A4, e aviso amarelo clicável no rodapé da página. O diagnóstico indica tipo, trecho, direção e distância aproximada (mm) do excedente, com Localizar.
+2. Corrigir espaços e repaginar: mediante confirmação, apenas nas páginas sinalizadas, remove espaços finais vazios e âncoras vazias sem objeto correspondente no documento; reduz offsets de âncoras existentes somente se a medição melhorar sem novos elementos excedentes. Redistribui o excedente pelos mecanismos existentes. Use Ctrl+Z para desfazer. Não altera o tamanho das imagens. Documentos com layout original são preservados.
+3. Detecção ignora bordas transparentes e elementos invisíveis, mantendo a medição de âncoras de imagem, linhas de resposta e conteúdo real. Problemas exclusivamente horizontais em coluna única não causam repaginação interminável. Exportação continua bloqueada se excedente real permanecer; diagnóstico aberto para localizar. Não é uma opção de exportar cortado.
+4. Sincronização V64, gabaritos, régua V64.1, cabeçalho e backup preservados.
+
+Testes: módulo de paginação compilado com strict; comparação do main.ts com V64.1 sem novos diagnósticos no pacote incremental; Chromium isolado (texto real, espaços vazios, borda transparente, invisibilidade, linha de resposta, imagem lateral, âncora invisível, remoção de âncora órfã, ajuste de âncora e colunas). Não foi possível testar o documento real ou compilar o repositório integral. Faça backup antes de atualizar. Envie todos os arquivos, incluindo netlify/functions, e confirme o build e o PDF na Netlify.

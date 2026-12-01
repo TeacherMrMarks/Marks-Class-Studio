@@ -1,12 +1,12 @@
 // Student answer sheet; intentionally independent of the teacher's answer key.
-export type AnswerSheetV62={position:'start'|'end';mode:'auto'|'manual';count:number;alternatives:number;open:number[];selected?:number[]};
+export type AnswerSheetV62={position:'start'|'end'|'cut';mode:'auto'|'manual';count:number;alternatives:number;open:number[];selected?:number[]};
 type Link={number?:number;numbered?:boolean};
 type SheetDocument={pages:{html:string}[];answerSheetV62?:AnswerSheetV62;questionLinks?:Record<string,Link>};
 export type SheetQuestionV62={label:string;letters:string[]};
 const rowSelector='.mks-answer-sheet-v62';
 const numeric=(v:unknown,min:number,max:number,fallback:number)=>{const n=Number(v);return Number.isInteger(n)&&n>=min&&n<=max?n:fallback;};
 export function normalizeSheetV62(value:unknown):AnswerSheetV62|undefined{
- if(!value||typeof value!=='object')return undefined;const v=value as Partial<AnswerSheetV62>;if(v.position!=='start'&&v.position!=='end')return undefined;
+ if(!value||typeof value!=='object')return undefined;const v=value as Partial<AnswerSheetV62>;if(v.position!=='start'&&v.position!=='end'&&v.position!=='cut')return undefined;
  const count=numeric(v.count,1,300,10);const mode=v.mode==='manual'?'manual':'auto';return {position:v.position,mode,count,alternatives:numeric(v.alternatives,2,10,5),open:Array.isArray(v.open)?[...new Set(v.open.filter(n=>Number.isInteger(n)&&n>=1&&n<=count))]:[],selected:Array.isArray(v.selected)?[...new Set(v.selected.filter(n=>Number.isInteger(n)&&n>=1&&n<=(mode==='manual'?count:9999)))].sort((a,b)=>a-b):undefined};
 }
 function plain(e:Element){return (e.textContent||'').replace(/[\u200b\ufeff]/g,'').trim();}
@@ -57,7 +57,7 @@ function meaningful(n:Node):boolean{if(n instanceof Element)return !!plain(n)||n
 // the sheet is no longer at the selected document boundary. No student content is replaced.
 export function reconcileSheetV62(roots:HTMLElement[],raw:unknown,links:Record<string,Link>={}):boolean{
  if(!roots.length)return false;const config=normalizeSheetV62(raw);const old=roots.flatMap(r=>[...r.querySelectorAll<HTMLElement>(rowSelector)]);let changed=false;
- if(!config){for(const row of old){row.remove();changed=true;}return changed;}
+ if(!config||config.position==='cut'){for(const row of old){row.remove();changed=true;}return changed;}
  const desired=createSheetRowsV632(sheetQuestionsV62(config,roots,links));
  if(!desired.length){old.forEach(r=>r.remove());return old.length>0;}
  const flat=roots.flatMap(r=>[...r.childNodes]).filter(n=>n instanceof Element&&n.matches(rowSelector)||meaningful(n));
@@ -72,4 +72,13 @@ export function refreshSheetDocumentV62(doc:SheetDocument):boolean{
  if(!doc.answerSheetV62&&!doc.pages.some(p=>p.html.includes('mks-answer-sheet-v62')))return false;
  const roots=doc.pages.map(p=>{const el=document.createElement('div');el.innerHTML=p.html;return el;});const changed=reconcileSheetV62(roots,doc.answerSheetV62,doc.questionLinks);
  if(changed)doc.pages.forEach((p,i)=>{p.html=roots[i].innerHTML||'<p><br></p>';});return changed;
+}
+
+// Separate printable copies: derived from the saved configuration, not editable
+// exam content. Measure complete cards before adding them, never split a card.
+export function fillCutSheetV641(host:HTMLElement,questions:SheetQuestionV62[]):number{
+ host.replaceChildren();if(!questions.length)return 0;
+ const make=()=>{const card=document.createElement('div');card.className='mks-cut-card-v641';const name=document.createElement('div');name.className='mks-cut-name-v641';name.textContent='Nome: ______________________________________  Turma: __________';card.append(name,...createSheetRowsV632(questions));return card;};
+ let count=0;for(let i=0;i<40;i++){const card=make();host.append(card);const r=card.getBoundingClientRect(),h=host.getBoundingClientRect();if(r.bottom>h.bottom-2||r.right>h.right+1||card.scrollWidth>card.clientWidth+2){card.remove();break;}count++;}
+ return count;
 }

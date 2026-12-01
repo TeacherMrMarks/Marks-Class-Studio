@@ -580,3 +580,21 @@ body.mks-native-print #mksNativePrint :is(.object-controls,.resize-handle){displ
 .mks-sheet-dialog-v632 .mks-sheet-preview-v632.editor{display:block!important;position:static!important;box-sizing:border-box!important;width:100%!important;min-height:0!important;height:auto!important;max-height:none!important;padding:8px!important;margin:6px 0!important;background:#fff;color:#172b43;overflow:visible!important;column-count:1!important;pointer-events:none;}
 .mks-sheet-dialog-v632 .mks-sheet-preview-v632:empty{display:none!important;}
 @media(max-width:650px){.mks-sheet-dialog-v632 .mks-sheet-settings-v632{grid-template-columns:1fr;}.mks-sheet-choices-v632{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));}}
+
+/* V64.1 — one A4 appendix, repeated complete answer cards with cutting guides. */
+.page.mks-cut-page-v641{position:relative!important;box-sizing:border-box!important;width:210mm!important;height:297mm!important;min-height:297mm!important;max-height:297mm!important;overflow:hidden!important;isolation:isolate;background:#fff;}
+.mks-cut-page-v641>.mks-cut-flow-v641.editor{position:absolute!important;inset:12mm!important;width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;max-width:none!important;display:block!important;column-count:1!important;padding:0!important;margin:0!important;overflow:hidden!important;z-index:1;color:#172b43;pointer-events:none;}
+.mks-cut-card-v641{box-sizing:border-box;display:flow-root;break-inside:avoid;position:relative;margin:0!important;padding:1.5mm 0 2mm!important;border-bottom:1px dashed #8192a3;}
+.mks-cut-card-v641:last-child{border-bottom:0;}
+.mks-cut-name-v641{font:9pt/1.25 Arial,sans-serif;color:#173b5b;margin:0 0 1mm;text-align:left;white-space:normal;}
+.editor .mks-cut-card-v641 .mks-answer-sheet-v62{margin:0 0 1mm!important;padding-bottom:.6mm!important;}
+.editor .mks-cut-card-v641 .mks-sheet-title-v62{padding:.7mm .4mm;margin-bottom:.6mm;}
+.editor .mks-cut-card-v641 .mks-sheet-number-v62{padding:.3mm 0;margin-bottom:.4mm;}
+.editor .mks-cut-card-v641 .mks-sheet-bubble-v62{margin-bottom:.35mm;}
+.mks-cut-warning-v641{font:11pt Arial,sans-serif;color:#9a3412;}
+
+/* V64.2: clickable page warning, diagnostic rows and temporary locator. */
+@media screen{#pagesMount .page.v52-overflow:has(>.v642-overflow-action)::after{display:none}#pagesMount .v642-overflow-action{position:absolute;bottom:0;left:0;right:0;width:100%;z-index:20;border:0;border-radius:0;background:#fff3d6;color:#8a4305;padding:4px 6px;text-align:center;font:11px Arial,sans-serif;cursor:pointer;pointer-events:auto}.v642-overflow-action:hover{background:#ffe6ad}.v642-issue{display:flex;align-items:center;gap:10px;padding:7px;border-bottom:1px solid #d4dfed}.v642-issue span{flex:1;min-width:0;overflow-wrap:anywhere}.v642-focus{outline:2px dashed #d97706!important;outline-offset:2px!important}}
+@media print{.v642-overflow-action{display:none!important}.v642-focus{outline:none!important}}
+
+@media screen{.v642-locator{position:absolute;z-index:30;pointer-events:none;box-sizing:border-box;border:2px dashed #d97706;background:#f59e0b12;}}@media print{.v642-locator{display:none!important}}
