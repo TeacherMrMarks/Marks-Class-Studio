@@ -752,7 +752,9 @@ dialog.modal.v65-skill-pdf[open]{display:flex!important;flex-direction:column;ov
 .school-head.mks-head-v59 .school-name,.school-head.mks-head-v59 .header-title{text-align:center!important;}
 .mks-head-v59 .v59-title-line>span{flex:1 1 0!important;}
 .v75-page-code{font:normal 5.5pt Arial,sans-serif;display:inline-block;margin-left:1mm;vertical-align:baseline;color:inherit;opacity:.85;}
-.v75-question-points{float:right;font:normal 9pt Arial,sans-serif;color:#303030;margin-left:2mm;white-space:nowrap;}
+.v75-question-points{display:inline!important;float:none!important;position:static!important;font:normal 10pt Arial,sans-serif!important;color:#303030!important;margin:0 1.3mm 0 .5mm!important;padding:0!important;white-space:nowrap!important;vertical-align:baseline!important;}
+.editor[contenteditable="true"] .v75-question-points{cursor:pointer;}
+@media screen{.editor[contenteditable="true"] .v75-question-points:hover{outline:1px dashed #4382ae;outline-offset:2px;}}
 .v75-points-field{max-width:230px;}
 .v72-manager-dialog.modal{width:min(760px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;height:auto!important;min-height:0!important;max-height:90dvh!important;}
 .v72-manager-dialog .v31-body{min-height:0!important;height:auto!important;padding:16px!important;}

@@ -1,0 +1,6 @@
+MARKS CLASS STUDIO V78.0.0
+Pontuação inline depois da numeração (sem float).
+Migração de atividades e versões vinculadas usando o fluxo V77.
+Clique no valor no editor para editar o cadastro e a impressão.
+Após editar, gere novo PDF para registrar a revisão no Scanner; registros impressos anteriores são preservados.
+Questões sem vínculo ou numeração inequívoca exigem revisão.
