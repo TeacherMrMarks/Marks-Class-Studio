@@ -1,3 +1,4 @@
+import {pointLabelV75} from './points-v75';
 import {questionCodeV68,languageSkillsV68} from './education-v68';
 import {expandQuestions,questionMarkup,questionAnswer,questionAnswerHtmlV57,type Question} from './question-bank';
 export type QuestionLinkV58={pointsV68?:number;questionCodeV68?:string;languageSkillsV68?:string[];correctV68?:string;expectedV68?:string;justificationV68?:string;component?:string;grade?:string;series?:string[];groupId?:string;curriculumIds?:string[];curriculumObjects?:string[];name:string;skill:string;topic:string;answer:string;commented:string;answerHtml?:string;commentedHtml?:string;numbered:boolean;number:number;includeKey:boolean;bankIdV58?:string;bankIndexV58?:number;bankCountV58?:number;bankUpdatedV58?:string;contextV58?:boolean};
@@ -27,7 +28,7 @@ export function refreshQuestionLinksV58(source:Doc,bank:Question[],sanitize:(s:s
  // Anchored images are separate floating objects. Do not orphan them or destroy nested structures.
  if(ids.some(id=>slots.get(id)!.some(b=>b.querySelector('.image-placeholder,[data-q-link]')||!b.matches('.qb-question-block')))){result.skipped++;continue;}
  const replacements=expanded.map((part,i)=>{const l=ls[i],blocks=slots.get(ids[i])!;const context=l.contextV58??blocks.some(b=>!!b.querySelector('.mks-v57-context'));const live=blocks.map(b=>b.querySelector('.qb-number')?.textContent?.match(/\d+/)?.[0]).find(Boolean);const number=live?Number(live):l.number;const output=parse(questionMarkup([part],number,context,l.numbered,sanitize)).firstElementChild as HTMLElement|null;if(output)output.dataset.qLink=ids[i];return {output,context,number,part,blocks};});if(replacements.some(r=>!r.output)){result.skipped++;continue;}
- replacements.forEach((r,i)=>{r.blocks[0].replaceWith(r.output!);r.blocks.slice(1).forEach(b=>b.remove());Object.assign(ls[i],linkFieldsV58(r.part,sanitize),{number:r.number,bankIdV58:q.id,bankIndexV58:i,bankCountV58:ls.length,bankUpdatedV58:q.updatedAt,contextV58:r.context});stampBankV58(r.output!,ls[i]);result.updated++;});
+ replacements.forEach((r,i)=>{const oldPoints=r.blocks.map(b=>b.querySelector('.v75-question-points')?.textContent).find(v=>v!==undefined);const marker=r.output!.querySelector('.v75-question-points');if(marker)marker.textContent=oldPoints??pointLabelV75(ls[i].pointsV68);r.blocks[0].replaceWith(r.output!);r.blocks.slice(1).forEach(b=>b.remove());Object.assign(ls[i],linkFieldsV58(r.part,sanitize),{number:r.number,bankIdV58:q.id,bankIndexV58:i,bankCountV58:ls.length,bankUpdatedV58:q.updatedAt,contextV58:r.context});stampBankV58(r.output!,ls[i]);result.updated++;});
  }
  if(result.updated||result.bound)bodies.forEach((body,i)=>{source.pages[i].html=body.innerHTML||'<p><br></p>';});return result;
 }

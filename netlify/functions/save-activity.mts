@@ -11,7 +11,8 @@ const handler = async (req: Request) => {
     const tombstones=getStore({name:'marks-class-activity-deletions',consistency:'strong'});
     if(await tombstones.get(id,{type:'json'}))return Response.json({ok:false,error:'Atividade excluída'}, {status:410});
     const old=await store.get(id,{type:'json'});
-    if(!old||String(old.updatedAt||'')<=String(body.updatedAt||''))await store.setJSON(id, body);
+    if(old&&String(old.updatedAt||'')>String(body.updatedAt||''))return Response.json({ok:false,error:'Existe uma versão mais recente na nuvem. A cópia local continua pendente.'},{status:409});
+    await store.setJSON(id, body);
     return Response.json({ ok: true, id });
   } catch (error) {
     return Response.json({ ok: false, error: String(error) }, { status: 500 });

@@ -746,3 +746,23 @@ dialog.modal.v65-skill-pdf[open]{display:flex!important;flex-direction:column;ov
 :is(.page,.qb-question-block,.qb-v58-paper) :is(.qb-number,.v69-legacy-number,.qb-alt-letter,.v69-legacy-letter).v74-marker-clean{float:none!important;position:static!important;transform:none!important;letter-spacing:normal!important;word-spacing:normal!important;font-style:normal!important;text-decoration:none!important;overflow:visible!important;vertical-align:baseline!important;}
 :is(.page,.qb-question-block,.qb-v58-paper) :is(.qb-alt-letter,.v69-legacy-letter).v74-marker-clean{width:auto!important;min-width:1.52em!important;height:auto!important;min-height:1.52em!important;line-height:1.4!important;padding:0 .12em!important;}
 :is(.page,.qb-question-block,.qb-v58-paper) :is(.qb-number,.v69-legacy-number,.qb-alt-letter,.v69-legacy-letter).v74-marker-empty{display:inline!important;background:none!important;border:0!important;box-shadow:none!important;min-width:0!important;width:auto!important;height:auto!important;padding:0!important;margin:0!important;}
+
+/* V75 — centered header, discreet print identification and compact version manager. */
+.school-head.mks-head-v59{width:100%!important;box-sizing:border-box!important;padding-left:0!important;padding-right:0!important;text-align:center!important;}
+.school-head.mks-head-v59 .school-name,.school-head.mks-head-v59 .header-title{text-align:center!important;}
+.mks-head-v59 .v59-title-line>span{flex:1 1 0!important;}
+.v75-page-code{font:normal 5.5pt Arial,sans-serif;display:inline-block;margin-left:1mm;vertical-align:baseline;color:inherit;opacity:.85;}
+.v75-question-points{float:right;font:normal 9pt Arial,sans-serif;color:#303030;margin-left:2mm;white-space:nowrap;}
+.v75-points-field{max-width:230px;}
+.v72-manager-dialog.modal{width:min(760px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;height:auto!important;min-height:0!important;max-height:90dvh!important;}
+.v72-manager-dialog .v31-body{min-height:0!important;height:auto!important;padding:16px!important;}
+.v75-version-list{display:grid;gap:5px;max-height:260px;overflow:auto;}
+.v75-version-list>button{display:grid;grid-template-columns:1fr 1fr auto;align-items:center;gap:8px;text-align:left;padding:10px 12px;border:1px solid #bdcddd;border-radius:8px;background:var(--panel2,#f4f8fc);color:inherit;}
+.v75-version-list>button[aria-pressed=true]{outline:2px solid #397bd2;outline-offset:-2px;}
+.v75-version-list small{font-size:11px;}
+.v72-manager-dialog .v72-manager-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+.v72-manager-dialog .v72-manager-actions button{min-height:36px;border-radius:8px;white-space:normal;}
+@media(max-width:480px){.v72-manager-dialog .v72-manager-actions{grid-template-columns:1fr;}.v75-version-list>button{grid-template-columns:1fr auto;}.v75-version-list small{grid-column:1/-1;}}
+#v55SyncStatus[data-state=busy]{background:#d49b35!important;animation:v75-sync-pulse 1.2s ease-in-out infinite alternate;}
+@keyframes v75-sync-pulse{to{opacity:.55;}}
+@media(prefers-reduced-motion:reduce){#v55SyncStatus[data-state=busy]{animation:none;}}
