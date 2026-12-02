@@ -1,0 +1,2 @@
+V85.0.0 — Base V84
+Menus compactos, marca completa, laterais aproveitam os espaços livres sem redimensionar a folha. Compartilhar em Arquivo; Limpar atividade nas ferramentas; Mais e recolher retirados da lateral. Backup local disponibilizado antes de consultar a nuvem, links junto aos botões e limites de espera. Sincronização e Scanner preservados.
