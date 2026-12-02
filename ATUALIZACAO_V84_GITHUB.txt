@@ -1,0 +1,12 @@
+MARKS CLASS STUDIO — V84.0.0
+Base: Marks-Class-Studio-V83(1).zip
+
+- Interface do editor: marca, régua fixa alinhada à folha, indicador de sincronização no mesmo topo; menus verticais à esquerda; formatação em grupos de quatro à direita, sem segunda barra horizontal.
+- Mantém os controles originais, eventos, tamanho físico A4, estilos de cabeçalho e dados. Painéis sobrepostos em telas estreitas; em celulares pequenos a régua fica em uma linha de largura integral para não cortar as extremidades. Recolher painéis continua disponível.
+- Fontes clássicas e decorativas adicionais. Fontes decorativas via Google Fonts; dependem da disponibilidade de internet e podem usar substituição quando indisponíveis. Contorno (via sombras CSS em oito direções), preenchimento, sombra e realce para texto selecionado no corpo do documento.
+- Prévia: preserva a montagem da página, limita a logo no fallback, usa a rotina de renderização da impressão e impede que salvamentos automáticos reiniciem a prévia durante o processamento.
+- Sincronização: indicador textual, automática; intervalos de 5, 10, 15, 20, 30, 45 e 60 segundos, 2, 3, 5 e 10 minutos. Mantém gravação local rápida e consultas completas periódicas. Intervalo não é prazo garantido de conclusão: depende das filas e da rede.
+- Scanner: somente atualização de identificação V84. Motor óptico V83, funções de correção e seus arquivos preservados.
+- Preserva chaves de armazenamento, banco, gabaritos, versões e layouts da V83. Nenhuma migração destrutiva.
+
+VALIDAÇÃO: TypeScript comparado à V83 (mesmos erros de dependência ausente: @netlify/identity e qrcode). Sintaxe JavaScript do Scanner conferida. Build integral, teste da interface em navegador com dependências reais, fontes externas, impressão, Netlify e Scanner físico ainda precisam de validação. O ambiente bloqueou a navegação local de teste. Faça backup local antes de publicar e teste via Deploy Preview.

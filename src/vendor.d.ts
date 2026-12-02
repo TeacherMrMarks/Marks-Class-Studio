@@ -6,6 +6,9 @@ declare module 'jspdf' {
   export class jsPDF {
     constructor(orientation?: string, unit?: string, format?: string);
     addImage(imageData: string, format: string, x: number, y: number, width: number, height: number): void;
+    setPage(page:number):jsPDF;
+    setFillColor(r:number,g:number,b:number):jsPDF;
+    rect(x:number,y:number,w:number,h:number,style:string):jsPDF;
     addPage(format?: string, orientation?: string): void;
     setFontSize(size:number):jsPDF;
     text(text:string,x:number,y:number,options?:{align?:'left'|'center'|'right'|'justify'}):jsPDF;

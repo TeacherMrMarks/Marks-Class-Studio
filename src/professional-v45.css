@@ -776,3 +776,7 @@ dialog.modal.v65-skill-pdf[open]{display:flex!important;flex-direction:column;ov
 /* V80 — retain V70/V78 navy question number; points are a separate, unpainted inline marker. */
 :is(.page,.qb-question-block,.qb-v58-paper) .v75-question-points{display:inline-block!important;background:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline:none!important;text-decoration:none!important;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;}
 .v75-question-points::selection,.v75-question-points *::selection{background:transparent;color:#303030;}
+/* V83: preserve the existing answer-sheet table, reserve a small identification strip. */
+.editor .mks-answer-sheet-v62{padding-left:4mm!important;padding-right:4mm!important;padding-bottom:21mm!important;}
+.editor .mks-cut-card-v641 .mks-answer-sheet-v62{padding-bottom:21mm!important;}
+.page.mks-v83-conventional .editor .mks-answer-sheet-v62{padding:0 0 1.2mm!important;}
