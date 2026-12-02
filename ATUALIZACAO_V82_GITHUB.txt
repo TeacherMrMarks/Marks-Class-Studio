@@ -1,0 +1,4 @@
+MARKS CLASS STUDIO V82.0.0
+Embaralhamento de atividades, avaliações e quizzes: compara ordem das alternativas por questão com versões existentes; prioriza ordem inédita, mudança da letra correta, menor uso histórico e distribuição das letras; favorece movimentação de todos os itens. Exibe quantidade de letras corretas alteradas e alerta sobre repetições ou questões mantidas por segurança.
+V1, versões anteriores, questões abertas, pontuação e códigos existentes preservados. Gabarito e catálogo da nova versão acompanham a permutação. Questões sem vínculo seguro, alternativas duplicadas ou dependentes da ordem não são embaralhadas. A diversidade é limitada pelo número de alternativas.
+Validação: 100 rodadas de testes unitários do algoritmo passaram; TypeScript reportou somente dependências ausentes (@netlify/identity e qrcode). Teste Chromium não concluído e build integral pendente. Verificar na Netlify antes de publicar.
