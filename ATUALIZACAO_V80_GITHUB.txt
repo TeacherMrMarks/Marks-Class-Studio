@@ -1,0 +1,6 @@
+MARKS CLASS STUDIO V80.0.0
+- Restaura o desenho azul-escuro arredondado dos números de questão da V78.
+- Pontuação em marcador separado, sem fundo, contorno ou seleção azul; limpa a seleção ao clicar para editar.
+- Mantém a edição de valores fracionados, a propagação entre versões e os registros de correção da V79.
+- Atualiza a identificação da central e do Scanner para V80.
+- Nenhuma alteração nas chaves, no armazenamento ou na lógica do corretor.

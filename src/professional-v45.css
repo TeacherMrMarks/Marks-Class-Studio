@@ -754,7 +754,7 @@ dialog.modal.v65-skill-pdf[open]{display:flex!important;flex-direction:column;ov
 .v75-page-code{font:normal 5.5pt Arial,sans-serif;display:inline-block;margin-left:1mm;vertical-align:baseline;color:inherit;opacity:.85;}
 .v75-question-points{display:inline!important;float:none!important;position:static!important;font:normal 10pt Arial,sans-serif!important;color:#303030!important;margin:0 1.3mm 0 .5mm!important;padding:0!important;white-space:nowrap!important;vertical-align:baseline!important;}
 .editor[contenteditable="true"] .v75-question-points{cursor:pointer;}
-@media screen{.editor[contenteditable="true"] .v75-question-points:hover{outline:1px dashed #4382ae;outline-offset:2px;}}
+
 .v75-points-field{max-width:230px;}
 .v72-manager-dialog.modal{width:min(760px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;height:auto!important;min-height:0!important;max-height:90dvh!important;}
 .v72-manager-dialog .v31-body{min-height:0!important;height:auto!important;padding:16px!important;}
@@ -773,5 +773,6 @@ dialog.modal.v65-skill-pdf[open]{display:flex!important;flex-direction:column;ov
 .mks-page-decor-v57 .v57-side{box-shadow:inset -0.55mm 0 #084e82;border-right:.55mm solid #084e82;box-sizing:border-box;print-color-adjust:exact;-webkit-print-color-adjust:exact;}
 .mks-page-decor-v57 .v58-tail{border-right:.55mm solid #084e82;box-sizing:border-box;}
 
-/* V79 — regular black question numerals, in editor and printed/exported pages. */
-:is(.page,.qb-question-block,.qb-v58-paper) :is(.qb-number:not(.mks-v602-empty-number):not(:empty),.v69-legacy-number){display:inline!important;background:transparent!important;color:#111!important;border:0!important;border-radius:0!important;box-shadow:none!important;min-width:0!important;width:auto!important;height:auto!important;padding:0!important;margin:0 .24em 0 0!important;font-size:1em!important;font-weight:700!important;text-align:left!important;line-height:inherit!important;}
+/* V80 — retain V70/V78 navy question number; points are a separate, unpainted inline marker. */
+:is(.page,.qb-question-block,.qb-v58-paper) .v75-question-points{display:inline-block!important;background:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline:none!important;text-decoration:none!important;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;}
+.v75-question-points::selection,.v75-question-points *::selection{background:transparent;color:#303030;}
