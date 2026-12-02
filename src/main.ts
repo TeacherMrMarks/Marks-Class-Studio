@@ -19,7 +19,7 @@ import {compareV56,orderModeV56,orderOptionsV56,type ListOrderV56} from './list-
 import {trashRows,mergeTrash,archiveLocal,trashRequest,pullTrash,type TrashRecord} from './trash-v33';
 import {recoverySeedsV33} from './recovery-seed-v33';
 import {smartImportMarkup,pdfImagesForImport} from './smart-import-v33';
-import {pointLabelV75,parsePointsV75,placePointsV78,numberAnchorV78} from './points-v75';
+import {pointLabelV75,parsePointsV75,placePointsV78,numberAnchorV78,scoreAnchorsV88,pointAtV88,writePointV88,typedPointV88,recoverAnchorsV88} from './points-v75';
 import {ordinal,pageNumberOptions,materializeLists,configureCounter,refreshListCounters,listModes,bullets,shapeGroups,shapeImage,type ShapeSpec,type PageNumberOptions} from './editor-v31';
 import {alignManualLines,appendResponseLine} from './answer-lines';
 import {setupAppearance} from './appearance';
@@ -189,7 +189,7 @@ const blankActivity = (component: ComponentKind = 'english'): Activity => ({
   id: newId(),
   component,
   school: 'ESCOLA ESTADUAL IONE SILVEIRA MENDES',
-  teacher: 'Adeilson Marks',
+  teacher: 'Adeilson Marques',
   subject: profileDefaults[component].subject,
   grade: profileDefaults[component].grade,
   title: profileDefaults[component].title,
@@ -231,6 +231,7 @@ const normalizeActivity = (raw: Partial<Activity>): Activity => {
     ...raw,
     ...(migrated?{originalLayout:false,manualPagination:false,showPageNumbers:true,title:raw.title===seedName?base.title:raw.title||base.title}:{}),
     component,
+    teacher: teacherNameV88(raw.teacher||base.teacher),
     collection: raw.collection || (raw.sourceName ? "both" : "activity"),
     folderV66: raw.folderV66==='documents'?'documents':undefined,
     noComponentV67: raw.noComponentV67===true,
@@ -301,7 +302,7 @@ app.innerHTML = `
 <div class="app-shell">
   <div class="top-chrome"><header class="topbar">
     <button id="v45NavToggle" type="button" aria-label="Abrir navegação" aria-expanded="false" aria-controls="v45Nav"><span aria-hidden="true">☰</span><span class="v45-menu-label"> Menu</span></button>
-    <div class="brand"><span class="brand-mark">MKS</span><div><strong>Marks Class Studio</strong><small>Professional Edition • V87 <button type="button" id="v55SyncStatus" class="v55-sync-dot" data-state="red" aria-label="Sincronização não confirmada" title="Sincronização não confirmada; clique para sincronizar."><span></span></button></small></div></div>
+    <div class="brand"><span class="brand-mark">MKS</span><div><strong>Marks Class Studio</strong><small>Professional Edition • V88 <button type="button" id="v55SyncStatus" class="v55-sync-dot" data-state="red" aria-label="Sincronização não confirmada" title="Sincronização não confirmada; clique para sincronizar."><span></span></button></small></div></div>
     <nav id="v45Nav" class="side-menu top-library-menu" aria-label="Navegação da plataforma" hidden>
         
         <button id="v45Editor" type="button" aria-current="page"><svg class="ui-icon v471-nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 7h10M7 11h10M7 15h5"/></svg><span>Editor principal</span></button>
@@ -500,12 +501,13 @@ const headerIconV59=(name:'teacher'|'subject'|'grade'|'date'|'student')=>{
  const paths={teacher:'<path d="M2 8l10-5 10 5-10 5L2 8z"/><path d="M6 10v6c4 3 8 3 12 0v-6M22 8v7"/>',subject:'<path d="M12 5v15M12 6C8 3 4 4 2 5v14c4-2 7-1 10 1 3-2 6-3 10-1V5c-2-1-6-2-10 1z"/>',grade:'<path d="M2 7l10-5 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5"/>',date:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6M17 2v6M3 10h18M7 14h2m4 0h2m-8 3h2m4 0h2"/>',student:'<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2z"/>'};
  return `<span class="v59-header-icon" aria-hidden="true" contenteditable="false"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d4d7c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${paths[name]}</svg></span>`;
 };
+function teacherNameV88(name:string){return /^Adeilson\s+(?:Marks|Marques)(?:\s*\(Mr\.?\s*(?:Marks|Marcos)\))?$/i.test(name.trim())?'Adeilson Marques':name;}
 const headerHtml = (source:Activity=activity) => {
  if(source.blankDocumentV66)return '';
  const labels=profileLabels(source),dateLabel=source.component==='english'?'Date:':'Data:';
- const field=(key:'teacher'|'subject'|'grade')=>`<span class="editable-header v59-field" data-header="${key}" contenteditable="true">${escapeHtml(source[key])}</span>`;
+ const field=(key:'teacher'|'subject'|'grade')=>`<span class="editable-header v59-field" data-header="${key}" contenteditable="true">${escapeHtml(key==='teacher'?teacherNameV88(source[key]):source[key])}</span>`;
  return `<div class="school-head mks-head-v59"><div class="v59-logo-line"><span></span><img class="logo" src="${source.logoDataUrl || defaultSchoolLogo}" alt="Logo da escola"><span></span></div><div class="school-name editable-header" data-header="school" style="${headerStyleAttr('school',source)}" contenteditable="true">${escapeHtml(source.school)}</div><div class="v59-title-line"><span></span><div class="header-title editable-header" data-header="title" style="${headerStyleAttr('title',source)}" contenteditable="true">${escapeHtml(source.title)}</div><span></span></div></div>
- <div class="meta mks-meta-v59${source.showScoreV86&&source.totalPointsV86!==undefined?' v86-score-meta':''}"><div class="teacher-row">${headerIconV59('teacher')}<strong>${labels.teacher}</strong>${field('teacher')}</div>${source.grade.trim()?`<div class="grade-row">${headerIconV59('grade')}<strong>${labels.grade}</strong>${field('grade')}</div>`:''}${!source.noComponentV67?`<div class="subject-row">${headerIconV59('subject')}<strong>${labels.subject}</strong>${field('subject')}</div>`:''}<div class="date-row">${headerIconV59('date')}<strong>${dateLabel}</strong><span class="v59-date-fields" aria-label="Dia, mês e ano"><span class="v59-date-day"></span><span>/</span><span class="v59-date-month"></span><span>/</span><span class="v59-date-year"></span></span></div>${source.showScoreV86&&source.totalPointsV86!==undefined?`<div class="v86-value-row"><strong>Valor:</strong><span>${escapeHtml(String(source.totalPointsV86).replace('.',','))} pt</span></div><div class="v86-grade-row"><strong>Nota:</strong><span class="v86-grade-line"></span></div>`:''}<div class="student-row">${headerIconV59('student')}<strong>${labels.student}</strong><span class="student-line"></span></div></div>`;
+ <div class="meta mks-meta-v59${source.showScoreV86&&source.totalPointsV86!==undefined?' v86-score-meta':''}"><div class="teacher-row">${headerIconV59('teacher')}<strong>${labels.teacher}</strong>${field('teacher')}</div>${source.grade.trim()?`<div class="grade-row">${headerIconV59('grade')}<strong>${labels.grade}</strong>${field('grade')}</div>`:''}${!source.noComponentV67?`<div class="subject-row">${headerIconV59('subject')}<strong>${labels.subject}</strong>${field('subject')}</div>`:''}<div class="date-row">${headerIconV59('date')}<strong>${dateLabel}</strong><span class="v59-date-fields" aria-label="Dia, mês e ano"><span class="v59-date-day"></span><span>/</span><span class="v59-date-month"></span><span>/</span><span class="v59-date-year"></span></span></div>${source.showScoreV86&&source.totalPointsV86!==undefined?`<div class="v86-value-row"><strong>Valor da atividade</strong><span>${escapeHtml(source.totalPointsV86.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:2}))} pts</span></div><div class="v86-grade-row"><strong>Nota obtida</strong><span class="v86-grade-line"></span></div>`:''}<div class="student-row">${headerIconV59('student')}<strong>${labels.student}</strong><span class="student-line"></span></div></div>`;
 };
 
 // V7.3: rich clipboard normalization, with a safe subset of HTML.
@@ -665,7 +667,8 @@ const renderPages = () => {
     const editor = page.querySelector<HTMLDivElement>('[data-editor-page]')!;editor.addEventListener('scroll',()=>{editor.scrollTop=0;editor.scrollLeft=0;syncWrappedObjects(page);},{passive:true});editor.addEventListener('load',()=>queueFlowV52(),true);stabilizeAnswerLines(editor);editor.addEventListener('focusout',e=>{if(!editor.isConnected||(e.relatedTarget instanceof Element&&e.relatedTarget.closest('.top-chrome')))return;if(alignManualLines(editor)){p.html=editor.innerHTML;scheduleSave();}});editor.addEventListener('keyup',e=>{if(e.key==='Enter'&&alignManualLines(editor)){p.html=editor.innerHTML;scheduleSave();}});
     editor.addEventListener('pointerdown',e=>{const img=(e.target as Element).closest<HTMLImageElement>('img');if(e.button!==0||!img||!editor.contains(img)||(img.closest('table')&&!e.altKey))return;e.preventDefault();e.stopPropagation();selectInlineImage(img,editor,p,page);const obj=activity.objects.find(o=>o.id===selectedObjectId&&o.pageId===p.id);if(obj&&e.pointerType!=='touch'){const d=pageDims(p.orientation);startObjectDrag(e,obj.id,page,d.width,d.height);}});
     editor.addEventListener('focus', () => { savedHeader=null; activePageId = p.id; selectObject(null); });
-    editor.addEventListener('input', () => { markEmptyNumbersV602(editor);p.html = editor.innerHTML; if(insertingClipboard||formattingCommand)return; if(activity.objects.some(o=>o.pageId===p.id&&o.anchorId&&o.wrapMode))fitEditorHeights(); scheduleSave('typing'); if(!activity.manualPagination&&!formattingCommand)window.setTimeout(() => {if(pageEditor(p.id)===editor&&pageOverflow(editor,p))rebalanceOverflow(p.id,true,true,false);}, 0); });
+    editor.addEventListener('beforeinput', e=>{if(e.data!=='('||e.isComposing)return;const sel=getSelection();if(!sel?.isCollapsed||!sel.rangeCount)return;const anchor=(sel.anchorNode instanceof Element?sel.anchorNode:sel.anchorNode?.parentElement)?.closest<HTMLElement>('.qb-number,.v69-legacy-number');if(!anchor||!scoreAnchorsV88(editor).includes(anchor))return;const tail=anchor.ownerDocument.createRange();tail.selectNodeContents(anchor);tail.setStart(sel.anchorNode!,sel.anchorOffset);if(tail.toString().trim())return;const r=anchor.ownerDocument.createRange();r.setStartAfter(anchor);r.collapse(true);sel.removeAllRanges();sel.addRange(r);});
+    editor.addEventListener('input', (event) => { markEmptyNumbersV602(editor);p.html = editor.innerHTML; if(insertingClipboard||formattingCommand)return;if(event instanceof InputEvent&&!event.isComposing&&event.data?.endsWith(')')&&captureTypedScoreV88(editor,p.id))return; if(activity.objects.some(o=>o.pageId===p.id&&o.anchorId&&o.wrapMode))fitEditorHeights(); scheduleSave('typing'); if(!activity.manualPagination&&!formattingCommand)window.setTimeout(() => {if(pageEditor(p.id)===editor&&pageOverflow(editor,p))rebalanceOverflow(p.id,true,true,false);}, 0); });
     editor.addEventListener('pointerdown',event=>{const marker=(event.target as Element).closest<HTMLElement>('.v75-question-points');if(marker&&event.button===0){event.preventDefault();getSelection()?.removeAllRanges();}});editor.addEventListener('click',event=>{const marker=(event.target as Element).closest<HTMLElement>('.v75-question-points');if(marker){event.preventDefault();event.stopPropagation();getSelection()?.removeAllRanges();editInlinePointsV78(marker);return;}if(event.shiftKey||event.ctrlKey||event.metaKey||event.altKey||!getSelection()?.isCollapsed)return;const line=answerLineAtV59(editor,event.target);if(line&&selectAnswerLineV59(editor,line))captureRange();});
     editor.addEventListener('keydown',event=>{
       if(['Backspace','Delete'].includes(event.key)&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&!event.shiftKey&&!event.isComposing){const sel=getSelection();if(sel?.rangeCount&&deleteAnswerSelectionV59(editor,p,sel.getRangeAt(0),event.key as 'Backspace'|'Delete')){event.preventDefault();return;}}
@@ -1531,28 +1534,24 @@ $('printBtn').addEventListener('click',printCurrentActivityV472);
 
 // Metadados privados das questões: nunca exibidos no corpo impresso.
 // V87: the visible numbered question is authoritative; pagination fragments are not questions.
-function printedQuestionsV87(source:Activity){
- const result:{number:string;id?:string;points?:number}[]=[];
- for(const page of source.pages){const root=new DOMParser().parseFromString(page.html,'text/html').body;
-  for(const anchor of root.querySelectorAll<HTMLElement>('.qb-number,.v69-legacy-number')){
-   if(anchor.closest('.qb-part-text,.mks-v57-context,.qb-part-alternatives,.qb-part-lines,.mks-answer-sheet-v62'))continue;
-   const match=(anchor.textContent||'').match(/^\s*(\d+)\s*[.)]\s*$/);if(!match)continue;
-   const id=anchor.closest<HTMLElement>('[data-q-link]')?.dataset.qLink;const marker=anchor.nextElementSibling;
-   const points=marker?.classList.contains('v75-question-points')?parsePointsV75((marker.textContent||'').replace(/[^0-9,.]/g,'')):undefined;
-   result.push({number:String(Number(match[1])),id:id&&source.questionLinks?.[id]?id:undefined,points});
-  }
- }return result;
+function scoreSlotsV88(source:Activity,roots=source.pages.map(p=>new DOMParser().parseFromString(p.html,'text/html').body)){
+ const out:{number:string;id?:string;points?:number;anchor:HTMLElement}[]=[];
+ for(const root of roots)decorateQuestionPageV58(root,source.questionLinks||{});
+ recoverAnchorsV88(roots,source.questionLinks||{});
+ for(const root of roots)for(const anchor of scoreAnchorsV88(root)){
+  const number=String(Number((anchor.textContent||'').match(/\d+/)![0]));
+  const key=anchor.closest<HTMLElement>('[data-q-link]')?.dataset.qLink;
+  out.push({number,id:key&&source.questionLinks?.[key]?key:undefined,points:pointAtV88(anchor),anchor});
+ }
+ return out;
 }
+function printedQuestionsV87(source:Activity){return scoreSlotsV88(source).map(({anchor,...q})=>q);}
 function linkedQuestions(source:Activity=activity){
- const out:Array<QuestionLinkV58 & {label:string;linkIdV68:string}>=[];const seen=new Map<string,typeof out[number]>();
- const printed=printedQuestionsV87(source);const anchored=new Map(printed.filter(x=>x.id).map(x=>[x.id!,x.number]));const printedNums=new Set(printed.map(x=>x.number));
+ const printed=printedQuestionsV87(source),out:Array<QuestionLinkV58 & {label:string;linkIdV68:string}>=[],seen=new Set<string>();
+ for(const q of printed){if(!q.id||seen.has(q.id))continue;const l=source.questionLinks?.[q.id];if(!l)continue;seen.add(q.id);out.push({...l,linkIdV68:q.id,label:q.number,pointsV68:q.points??l.pointsV68});}
+ // Unnumbered links are intentionally supported. Never count a detached numbered fragment as another item.
  for(const page of source.pages){const root=new DOMParser().parseFromString(page.html,'text/html').body;
-  for(const block of root.querySelectorAll<HTMLElement>('[data-q-link]')){const id=block.dataset.qLink||'',q=source.questionLinks?.[id];if(!q||seen.has(id)||(!block.textContent?.trim()&&!block.querySelector('img,table')))continue;
-   const actual=anchored.get(id);const fallback=String(q.number||out.length+1);const prefix=(block.textContent||'').trim().match(/^(\d+)\s*[.)](?:\s|$)/)?.[1];
-   // A repeated link without a visible number is a continuation, not another scored item.
-   if(q.numbered&&printed.length&&!actual&&(!prefix||printedNums.has(String(Number(prefix)))))continue;
-   const row={...q,linkIdV68:id,label:actual||(prefix?String(Number(prefix)):fallback)};seen.set(id,row);out.push(row);
-  }
+  for(const block of root.querySelectorAll<HTMLElement>('[data-q-link]')){const id=block.dataset.qLink||'',q=source.questionLinks?.[id];if(!q||seen.has(id)||q.numbered&&printed.length||(!block.textContent?.trim()&&!block.querySelector('img,table')))continue;seen.add(id);out.push({...q,linkIdV68:id,label:String(q.number||out.length+1)});}
  }return out;
 }
 
@@ -2189,9 +2188,9 @@ function scoreFieldsV87(source:Activity){
  const printed=printedQuestionsV87(source),linked=linkedQuestions(source),catalog=source.scannerCatalogV682?.rows||[];
  const rows:{target:ScoreTargetV79;name:string;points?:number;initial?:number}[]=[];const seen=new Set<string>();let ambiguous=new Set(printed.filter(q=>q.id).map(q=>q.id)).size!==printed.filter(q=>q.id).length;
  if(printed.length){for(const q of printed){if(seen.has(q.number)){ambiguous=true;continue;}seen.add(q.number);const link=q.id?source.questionLinks?.[q.id]:undefined;const cr=catalogRowV79(source,q.id,q.number);const points=q.points??link?.pointsV68??cr?.points??undefined;
-  rows.push({target:{id:q.id,number:q.number,rowId:cr?.id},name:link?.name||cr?.name||'Questão '+q.number,points,initial:link?link.pointsV68:cr?.points??q.points});}}
+  rows.push({target:{id:q.id,number:q.number,rowId:link?.questionCodeV68||cr?.id,bankId:link?.bankIdV58,bankIndex:link?.bankIndexV58},name:link?.name||cr?.name||'Questão '+q.number,points,initial:q.points===undefined?undefined:link&&link.pointsV68!==q.points?link.pointsV68:cr&&cr.points!==q.points?cr.points??undefined:q.points});}}
  else {for(const q of linked){if(seen.has(q.label)){ambiguous=true;continue;}seen.add(q.label);rows.push({target:{id:q.linkIdV68,number:q.label},name:q.name,points:q.pointsV68,initial:q.pointsV68});}}
- return {rows,ambiguous,ignored:catalog.filter(r=>!seen.has(String(Number(r.number)))).length};
+ const numbers=rows.map(r=>Number(r.target.number)).sort((a,b)=>a-b);const gaps=numbers.some((n,i)=>i>0&&n!==numbers[i-1]+1);return {rows,ambiguous,gaps,ignored:catalog.filter(r=>!seen.has(String(Number(r.number)))).length};
 }
 // Remove only exact redundant catalog rows and stale numbers that are not printed, with review required.
 function reconcileCatalogV87(source:Activity){
@@ -2215,18 +2214,18 @@ function reconcileCatalogV87(source:Activity){
 }
 
 function openPointsV68(focusNumber?:string){
- const sourceId=activity.id,sourceVersion=numberV72(activity),sourceSignature=documentSignatureV682(activity);const scoreSource=structuredClone(activity);reconcileCatalogV87(scoreSource);const model=scoreFieldsV87(scoreSource);
+ const sourceId=activity.id,sourceVersion=numberV72(activity),sourceSignature=documentSignatureV682(activity);const originalSlots=printedQuestionsV87(activity);const scoreSource=structuredClone(activity);normalizePointLayoutV78(scoreSource);reconcileCatalogV87(scoreSource);const model=scoreFieldsV87(scoreSource);for(const row of model.rows){const old=originalSlots.find(q=>q.number===row.target.number);if(old?.points!==row.points)row.initial=old?.points;}
  const d=v31Dialog('Pontuação da atividade',`<div class="v86-score-summary"><label>Valor da atividade (pt)<input data-goal inputmode="decimal" placeholder="Ex.: 12" value="${activity.totalPointsV86??''}"></label><div><small>Total das questões</small><strong data-total></strong></div><label class="v86-check"><input data-show type="checkbox" ${activity.showScoreV86!==false?'checked':''}> Mostrar Valor e Nota no cabeçalho</label><small data-warning role="status"></small></div><div class="v87-point-grid" data-point-rows></div><small class="v87-score-note">Os valores serão compartilhados com todas as versões.</small><div class="modal-actions"><button data-cancel>Cancelar</button><button data-apply class="primary">Salvar valores</button></div>`,'v86-points-dialog v87-score-dialog');
  const host=d.querySelector<HTMLElement>('[data-point-rows]')!,total=d.querySelector<HTMLElement>('[data-total]')!;const fields:{target:ScoreTargetV79;input:HTMLInputElement;initial:number|undefined}[]=[];
  const goal=d.querySelector<HTMLInputElement>('[data-goal]')!,warning=d.querySelector<HTMLElement>('[data-warning]')!;
- function update(){const vals=fields.map(x=>parsePointsV75(x.input.value));const sum=Math.round(vals.reduce<number>((a,b)=>a+(b??0),0)*100)/100;const target=parsePointsV75(goal.value),missing=vals.filter(x=>x===undefined).length;total.textContent=sum.toLocaleString('pt-BR')+' pt';const delta=target===undefined?0:Math.round((sum-target)*100)/100;warning.textContent=model.ambiguous?'Há números realmente repetidos no documento. Confira antes de salvar.':(missing?missing+' sem valor. ':'')+(target===undefined?'Defina o valor previsto.':delta===0?'Pontuação conferida — '+fields.length+' questões.':delta>0?'Excedente: '+delta.toLocaleString('pt-BR')+' pt':'Faltam '+(-delta).toLocaleString('pt-BR')+' pt');warning.dataset.ok=String(!model.ambiguous&&!missing&&target!==undefined&&delta===0);}
+ function update(){const vals=fields.map(x=>parsePointsV75(x.input.value));const sum=Math.round(vals.reduce<number>((a,b)=>a+(b??0),0)*100)/100;const target=parsePointsV75(goal.value),missing=vals.filter(x=>x===undefined).length;total.textContent=sum.toLocaleString('pt-BR')+' pt';const delta=target===undefined?0:Math.round((sum-target)*100)/100;warning.textContent=model.ambiguous?'Há números realmente repetidos no documento. Confira antes de salvar.':(missing?missing+' sem valor. ':'')+(target===undefined?'Defina o valor previsto.':delta===0?(model.gaps?'Soma correta, mas há lacunas na numeração. Confira a atividade.':'Pontuação conferida — '+fields.length+' questões.'):delta>0?'Excedente: '+delta.toLocaleString('pt-BR')+' pt':'Faltam '+(-delta).toLocaleString('pt-BR')+' pt');warning.dataset.ok=String(!model.ambiguous&&!model.gaps&&!missing&&target!==undefined&&delta===0);}
  goal.oninput=update;
  for(const q of model.rows){const card=document.createElement('label');card.className='v87-point-card';card.title=q.name;const text=document.createElement('span');text.textContent='Questão '+q.target.number;const input=document.createElement('input');input.type='text';input.inputMode='decimal';input.placeholder='Sem valor';input.value=q.points===undefined?'':String(q.points).replace('.',',');input.setAttribute('aria-label','Valor da questão '+q.target.number);input.oninput=update;fields.push({target:q.target,input,initial:q.initial});card.append(text,input);host.append(card);if(q.target.number===focusNumber)card.classList.add('v87-point-focus');}
  if(!fields.length)host.textContent='Nenhuma questão identificada. Use Preparar correção para conferir o cadastro.';update();
  const apply=d.querySelector<HTMLButtonElement>('[data-apply]')!;apply.disabled=model.ambiguous;
  d.querySelector<HTMLButtonElement>('[data-cancel]')!.onclick=()=>d.close();
  apply.onclick=()=>{if(sourceId!==activity.id||sourceVersion!==numberV72(activity)||sourceSignature!==documentSignatureV682(activity)){toast('Documento alterado. Abra a pontuação novamente.');return d.close();}if(fields.some(f=>f.input.value.trim()&&parsePointsV75(f.input.value)===undefined)){toast('Confira os valores.');return;}try{const changes=fields.filter(f=>parsePointsV75(f.input.value)!==f.initial).map(f=>({target:f.target,value:parsePointsV75(f.input.value)}));const target=parsePointsV75(goal.value);if(goal.value.trim()&&target===undefined){toast('Confira o valor da atividade.');return;}const sum=Math.round(fields.reduce((a,f)=>a+(parsePointsV75(f.input.value)??0),0)*100)/100;if(target!==undefined&&sum!==target&&!confirm('A soma ('+sum+' pt) difere do valor previsto ('+target+' pt). Salvar mesmo assim?'))return;
- const base=structuredClone(activity);for(const a of [base,...(base.versionArchiveV72||[]).map(v=>v.snapshot as Activity)])reconcileCatalogV87(a);
+ const base=structuredClone(activity);for(const a of [base,...(base.versionArchiveV72||[]).map(v=>v.snapshot as Activity)]){normalizePointLayoutV78(a);reconcileCatalogV87(a);}
  const next=sharedScoresV79(base,changes);for(const a of [next,...(next.versionArchiveV72||[]).map(v=>v.snapshot as Activity)]){a.totalPointsV86=target;a.showScoreV86=!!d.querySelector<HTMLInputElement>('[data-show]')?.checked;}d.close();saveSharedScoresV79(next);}catch(e){toast(String(e));}};
  const focused=host.querySelector<HTMLInputElement>('.v87-point-focus input');if(focused){focused.focus();focused.select();focused.scrollIntoView({block:'nearest'});}
 }
@@ -2299,7 +2298,7 @@ let migratingV77=false;async function migrateActivitiesV77(){if(migratingV77||di
 window.addEventListener('mks-v77-bank-ready',()=>{void migrateActivitiesV77().catch(e=>toast('Atualização de pontos pendente: '+String(e)));});
 
 // V79: resolve the stable link first; a printed number is only a fallback.
-type ScoreTargetV79={id?:string;number:string;rowId?:string};
+type ScoreTargetV79={id?:string;number:string;rowId?:string;bankId?:string;bankIndex?:number;manual?:boolean};
 function catalogRowV79(source:Activity,id:string|undefined,n:string,rowId?:string){
  const rows=source.scannerCatalogV682?.rows||[],link=id?source.questionLinks?.[id]:undefined;
  const code=rowId||link?.questionCodeV68||(link?.bankIdV58?questionCodeV68(link.bankIdV58+'-part-'+(link.bankIndexV58||0)):undefined);
@@ -2309,21 +2308,22 @@ function catalogRowV79(source:Activity,id:string|undefined,n:string,rowId?:strin
 }
 function applyScoreV79(source:Activity,target:ScoreTargetV79,value:number|undefined){
  const roots=source.pages.map(p=>new DOMParser().parseFromString(p.html,'text/html').body);
- const all=linkedQuestions(source);let id=target.id&&source.questionLinks?.[target.id]&&all.some(q=>q.linkIdV68===target.id)?target.id:undefined;
- if(target.id&&!id)throw Error('V'+numberV72(source)+': vínculo da questão '+target.number+' não encontrado. Nenhuma versão foi alterada.');
- const n=(id?all.find(q=>q.linkIdV68===id)?.label:undefined)||target.number;
- const row=catalogRowV79(source,id,n,target.rowId);const catalog=source.scannerCatalogV682;
- const confirmed=!!catalog?.confirmed&&catalog.signature===documentSignatureV682(source);
- const blocks=id?roots.flatMap(root=>[...root.querySelectorAll<HTMLElement>('[data-q-link]')].filter(b=>b.dataset.qLink===id&&!b.parentElement?.closest('[data-q-link]'))):[];
- if(id){if(!blocks.some(numberAnchorV78))throw Error('V'+numberV72(source)+': número da questão '+n+' não encontrado.');placePointsV78(blocks,value);source.questionLinks![id].pointsV68=value;}
- else{const anchors=roots.flatMap(root=>[...root.querySelectorAll<HTMLElement>('.qb-number,.v69-legacy-number')]).filter(a=>!a.closest('[data-q-link],.qb-part-text,.mks-v57-context,.qb-part-alternatives,.mks-answer-sheet-v62')&&(a.textContent||'').match(/^\s*(\d+)\s*[.)]\s*$/)?.[1]===n);
- if(anchors.length!==1||!anchors[0].parentElement)throw Error('V'+numberV72(source)+': não foi possível identificar com segurança a questão '+n+'.');
- const anchor=anchors[0];let marker=anchor.nextElementSibling as HTMLElement|null;if(!marker?.classList.contains('v75-question-points')){marker=anchor.ownerDocument.createElement('span');marker.className='v75-question-points';anchor.after(marker);}marker.contentEditable='false';marker.textContent=pointLabelV75(value);}
+ const slots=scoreSlotsV88(source,roots);const stable=target.id?slots.filter(q=>q.id===target.id):[];
+ const sameCode=target.rowId?slots.filter(q=>q.id&&source.questionLinks?.[q.id]?.questionCodeV68===target.rowId):[];
+ const numbered=slots.filter(q=>q.number===target.number);
+ const sameBank=target.bankId?slots.filter(q=>q.id&&source.questionLinks?.[q.id]?.bankIdV58===target.bankId&&(source.questionLinks?.[q.id]?.bankIndexV58||0)===(target.bankIndex||0)):[];
+ const hits=stable.length?stable:sameCode.length===1?sameCode:sameBank.length===1?sameBank:numbered;
+ if(hits.length!==1)throw Error('V'+numberV72(source)+': questão '+target.number+' sem vínculo único. Confira a numeração da versão. Nenhuma alteração aplicada.');
+ const slot=hits[0],id=slot.id,n=slot.number,link=id?source.questionLinks?.[id]:undefined;
+ if(!stable.length&&!sameCode.length&&!sameBank.length&&target.id&&id&&id!==target.id)throw Error('V'+numberV72(source)+': questão '+n+' corresponde a outro item. Confira a versão.');
+ const catalog=source.scannerCatalogV682,confirmed=!!catalog?.confirmed&&catalog.signature===documentSignatureV682(source);
+ const row=catalogRowV79(source,id,n);if(target.manual){const typed=typedPointV88(slot.anchor);if(typed&&typed.value===value)typed.range.deleteContents();}writePointV88(slot.anchor,value);if(link)link.pointsV68=value;
  if(row)row.points=value??null;
  source.pages.forEach((p,i)=>p.html=roots[i].innerHTML);source.content=source.pages.map(p=>p.html).join('<hr class="soft-break">');
  if(catalog){if(confirmed&&row&&value!==undefined)catalog.signature=documentSignatureV682(source);else if(!row||value===undefined)catalog.confirmed=false;if(source.versionNumberV72)source.answerKeyHtml=versionKeyHtmlV72(source);}
  else refreshLinkedKey(source);
 }
+
 function sharedScoresV79(source:Activity,changes:{target:ScoreTargetV79;value:number|undefined}[]):Activity{
  const next=structuredClone(source);for(const change of changes){applyScoreV79(next,change.target,change.value);for(const v of next.versionArchiveV72||[])applyScoreV79(v.snapshot,change.target,change.value);}return next;
 }
@@ -2334,17 +2334,40 @@ async function publishScoresV79(source:Activity){
  try{const r=await fetch('/.netlify/functions/scanner-v68',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({action:'update-scores-v79',documentCode:documentCodeV68(source.id),versions:snapshots})});const j=await r.json();return r.ok&&j.ok&&j.updated===snapshots.length;}catch{return false;}
 }
 function saveSharedScoresV79(next:Activity){recordEdit();activity=next;renderPages();scheduleSave();renderPreview();const snapshot=structuredClone(activity);void persist().then(async()=>{const ok=activity.id===snapshot.id&&documentSignatureV682(activity)===documentSignatureV682(snapshot)&&await publishScoresV79(snapshot);toast(ok?'Pontuação compartilhada e registros de correção atualizados. Atualize a lista no celular.':'Pontuação compartilhada salva no documento. Gere novo PDF para atualizar os registros de correção pendentes.');}).catch(e=>toast('Confira o salvamento: '+String(e)));}
+// Explicit typing beside a known question number; no trigger for parentheses elsewhere.
+function captureTypedScoreV88(editor:HTMLElement,pageId:string):boolean{
+ const sel=getSelection();if(!sel?.isCollapsed||!sel.rangeCount)return false;const caret=sel.getRangeAt(0);
+ for(const anchor of scoreAnchorsV88(editor)){const typed=typedPointV88(anchor);if(!typed||typed.range.endContainer!==caret.endContainer||typed.range.endOffset!==caret.endOffset)continue;
+  const number=String(Number((anchor.textContent||'').match(/\d+/)![0]));const slots=printedQuestionsV87(activity).filter(q=>q.number===number);if(slots.length!==1){toast('Questão '+number+' repetida. Confira a numeração.');return false;}
+  const id=slots[0].id,link=id?activity.questionLinks?.[id]:undefined;const cr=catalogRowV79(activity,id,number);
+  try{const base=structuredClone(activity);for(const v of base.versionArchiveV72||[])normalizePointLayoutV78(v.snapshot as Activity);const next=sharedScoresV79(base,[{target:{id,number,rowId:link?.questionCodeV68||cr?.id,bankId:link?.bankIdV58,bankIndex:link?.bankIndexV58,manual:true},value:typed.value}]);saveSharedScoresV79(next);const newEditor=pageEditor(pageId);const marker=newEditor&&scoreAnchorsV88(newEditor).find(a=>String(Number(a.textContent?.match(/\d+/)?.[0]))===number)?.nextElementSibling;if(newEditor&&marker){newEditor.focus();const r=document.createRange();r.setStartAfter(marker);r.collapse(true);getSelection()?.removeAllRanges();getSelection()?.addRange(r);captureRange();}openPointsV68(number);return true;}catch(e){toast(String(e));return false;}
+ }return false;
+}
+
 function editInlinePointsV78(marker:HTMLElement){
  const previous=marker.previousElementSibling;const n=previous?.matches('.qb-number,.v69-legacy-number')?previous.textContent?.match(/^\s*(\d+)/)?.[1]:undefined;
  const id=marker.closest<HTMLElement>('[data-q-link]')?.dataset.qLink;openPointsV68(n?String(Number(n)):linkedQuestions().find(q=>q.linkIdV68===id)?.label);
 }
 
 function normalizePointLayoutV78(source:Activity){
- if(source.collection==='reference'||source.folderV66==='documents'||source.blankDocumentV66)return;
- const catalog=source.scannerCatalogV682,wasConfirmed=!!catalog?.confirmed&&catalog.signature===documentSignatureV682(source);const roots=source.pages.map(p=>new DOMParser().parseFromString(p.html,'text/html').body);const groups=new Map<string,HTMLElement[]>();
- for(const root of roots)for(const block of root.querySelectorAll<HTMLElement>('[data-q-link]')){const id=block.dataset.qLink||'';if(!source.questionLinks?.[id]||block.parentElement?.closest('[data-q-link]'))continue;const a=groups.get(id)||[];a.push(block);groups.set(id,a);}
- let changed=false;const rows=linkedQuestions(source);for(const [id,blocks] of groups){const link=source.questionLinks![id];const n=rows.find(r=>r.linkIdV68===id)?.label;const cr=catalogRowV79(source,id,n||'');const value=link.pointsV68??cr?.points??undefined;if(placePointsV78(blocks,value))changed=true;}
- if(changed){source.pages.forEach((p,i)=>p.html=roots[i].innerHTML);source.content=source.pages.map(p=>p.html).join('<hr class="soft-break">');if(catalog&&wasConfirmed)catalog.signature=documentSignatureV682(source);}
+ if(source.collection==='reference'||source.folderV66==='documents'||source.blankDocumentV66||source.originalLayout)return;
+ source.teacher=teacherNameV88(source.teacher);
+ const catalog=source.scannerCatalogV682,wasConfirmed=!!catalog?.confirmed&&catalog.signature===documentSignatureV682(source);
+ const roots=source.pages.map(p=>new DOMParser().parseFromString(p.html,'text/html').body);
+ const bank=new Map(localQuestions().map(q=>[q.id,q]));const before=roots.map(r=>r.innerHTML);const slots=scoreSlotsV88(source,roots);let changed=roots.some((r,i)=>r.innerHTML!==before[i]),review=false;
+ for(const slot of slots){
+  if(slots.filter(q=>q.number===slot.number).length!==1)continue;
+  const link=slot.id?source.questionLinks?.[slot.id]:undefined;
+  const cr=catalogRowV79(source,slot.id,slot.number);
+  const item=link?.bankIdV58?bank.get(link.bankIdV58):undefined;const part=item?expandQuestions([item])[link?.bankIndexV58||0]:undefined;
+  const typed=typedPointV88(slot.anchor);const value=typed?.value??slot.points??link?.pointsV68??cr?.points??part?.pointsV68??(part?defaultPointsV77(part):undefined)??(link?.correctV68?1:undefined);
+  if(link){if(link.pointsV68!==value){link.pointsV68=value;changed=true;}if(link.number!==Number(slot.number)){link.number=Number(slot.number);changed=true;}}
+  if(cr&&cr.points===null&&value!==undefined){cr.points=value;changed=true;}
+  if(cr&&value!==undefined&&cr.points!==value)review=true;
+  if(typed){typed.range.deleteContents();changed=true;}if(writePointV88(slot.anchor,value))changed=true;
+ }
+ if(changed){source.pages.forEach((p,i)=>p.html=roots[i].innerHTML);source.content=source.pages.map(p=>p.html).join('<hr class="soft-break">');}
+ if(catalog){if(review)catalog.confirmed=false;else if(changed&&wasConfirmed)catalog.signature=documentSignatureV682(source);}
 }
 
 // V84 — move the existing controls, retaining their identity, handlers and undo history.

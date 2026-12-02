@@ -1,0 +1,9 @@
+V88.0.0 — base V87
+- Identificação de números explícitos mesmo dentro de blocos de texto/tabelas; recuperação conservadora de prefixos antigos.
+- Digite (1) ou (0,5) imediatamente após um número de questão reconhecido para converter em pontuação vinculada. Outros parênteses permanecem texto.
+- Pontuação compartilhada por vínculo interno entre versões; conflito real exige revisão.
+- Recuperação por vínculos existentes, catálogo e banco; cabeçalho com campos centrais compactos e nome Adeilson Marques.
+- Preservados scanner óptico, dados, sincronização e demais ferramentas.
+- Testar dados reais, impressão e atualização de registros no celular.
+
+- Ao concluir a digitação de uma pontuação reconhecida, abre o gerenciador já focalizado na questão.

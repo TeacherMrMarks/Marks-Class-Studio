@@ -1,3 +1,7 @@
+# V88.0.0 — Pontuação vinculada e cabeçalho
+
+Consulte `ATUALIZACAO_V88_GITHUB.txt` para alterações e ressalvas.
+
 # V87.0.0 — Banco de questões e pontuação compacta
 
 Consulte `ATUALIZACAO_V87_GITHUB.txt` para as mudanças e ressalvas desta versão.
