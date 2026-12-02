@@ -780,3 +780,16 @@ dialog.modal.v65-skill-pdf[open]{display:flex!important;flex-direction:column;ov
 .editor .mks-answer-sheet-v62{padding-left:4mm!important;padding-right:4mm!important;padding-bottom:21mm!important;}
 .editor .mks-cut-card-v641 .mks-answer-sheet-v62{padding-bottom:21mm!important;}
 .page.mks-v83-conventional .editor .mks-answer-sheet-v62{padding:0 0 1.2mm!important;}
+
+/* Header: a small middle column, full-width Student row preserved. */
+.page .meta.mks-meta-v59.v86-score-meta,.v50-preview-school .meta.mks-meta-v59.v86-score-meta{grid-template-columns:minmax(0,1fr) minmax(20mm,auto) fit-content(42%)!important;column-gap:2mm!important;}
+.meta.mks-meta-v59.v86-score-meta>:is(.grade-row,.date-row){grid-column:3!important;}
+.meta.mks-meta-v59.v86-score-meta>.v86-value-row{grid-column:2!important;grid-row:1!important;}
+.meta.mks-meta-v59.v86-score-meta>.v86-grade-row{grid-column:2!important;grid-row:2!important;}
+.meta.mks-meta-v59.v86-score-meta>:is(.v86-value-row,.v86-grade-row){justify-content:center!important;white-space:nowrap!important;font-size:9pt!important;border:0!important;gap:1mm!important;}
+.v86-grade-line{display:inline-block;border-bottom:.25mm solid #243d54;min-width:10mm;height:3.1mm;align-self:end;}
+
+/* V86: the only colored badge is the number itself, not the points or stale wrappers. */
+:is(.page,.qb-question-block,.qb-v58-paper) .v75-question-points{background:transparent!important;background-image:none!important;box-shadow:none!important;text-shadow:none!important;}
+:is(.page,.qb-question-block,.qb-v58-paper) :is(span,font,b,strong,mark):not(.qb-number):not(.v69-legacy-number):has(>.v75-question-points):has(>.qb-number,>.v69-legacy-number){background:transparent!important;background-image:none!important;box-shadow:none!important;}
+:is(.qb-number,.v69-legacy-number)::selection{background:#174769;color:white;}

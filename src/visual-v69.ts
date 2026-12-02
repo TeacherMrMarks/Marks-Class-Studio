@@ -22,6 +22,14 @@ export function decorateLegacyV69(root:HTMLElement){
    const marker=document.createElement('span');marker.className=numeric?'v69-legacy-number':'v69-legacy-letter';marker.append(range.extractContents());range.insertNode(marker);
  }
  normalize();
+ // V86: legacy pasted inline highlights sometimes wrap both the number and score.
+ // Remove only pale blue prefix wrappers, not the reading-box background.
+ for(const point of root.querySelectorAll<HTMLElement>('.v75-question-points')){
+   point.style.removeProperty('background');point.style.removeProperty('background-color');
+   for(let parent=point.parentElement;parent&&parent!==root&&/^(SPAN|FONT|B|STRONG|MARK|EM|U)$/.test(parent.tagName);parent=parent.parentElement){
+     const bg=parent.style.backgroundColor;const rgb=bg.match(/rgba?\(\s*(\d+)[, ]+\s*(\d+)[, ]+\s*(\d+)/i);if(rgb){const [r,g,b]=rgb.slice(1).map(Number);if(b>=185&&g>=150&&b-r>=12&&b>=g-4&&r>=120){parent.style.removeProperty('background');parent.style.removeProperty('background-color');}}
+   }
+ }
 }
 export function setupSettingsV69(dialog:HTMLDialogElement,recovery:HTMLButtonElement){
  const host=dialog.querySelector<HTMLElement>('.pdf-options');if(!host)return;host.classList.add('v69-settings-grid');

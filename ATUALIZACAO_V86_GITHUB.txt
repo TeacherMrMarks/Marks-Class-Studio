@@ -1,0 +1,12 @@
+MARKS CLASS STUDIO — V86.0.0
+Base: V85.0.0. Alterações limitadas às ferramentas, pontuação, cabeçalho e operações locais.
+- Colagem inteligente retirada do seletor (tratamento interno preservado para Ctrl+V); marcas de parágrafo ocultadas.
+- Limpar formatação junto ao pincel: Arial 13, justificado; remove moldura e sombra de objetos de imagem sem alterar o arquivo original.
+- Galeria de 16 estilos de texto e cores personalizáveis; contornos, sombras, brilho, realces e relevo visual.
+- Parágrafo: diálogo compacto com alinhamento, recuos e espaçamento.
+- Configurar página: centímetros (0,5 a 3,5 cm), orientação atual ou geral, padrão local para novos documentos (2 cm). Margens existentes mantidas.
+- Pontuação: valor previsto, soma, aviso de divergência, valores fracionados, compartilhamento entre versões; campos Valor e Nota opcionais no centro do cabeçalho, linha Student integral. Atividades sem vínculos seguros precisam de cadastro/revisão.
+- Numeração azul-escura mantida; limpeza de realces azul-claros legados nos marcadores.
+- Gerenciador de versões menor; exclusão salva localmente antes da fila de nuvem; proteção V1 preservada.
+- Aviso ao fechar depende de pendências, não somente de consulta remota. Backup e corretor óptico preservados.
+- Verificações: TypeScript apresenta os mesmos erros TS2307 da V85 (dependências @netlify/identity e qrcode ausentes no ambiente); sintaxe do módulo mobile verificada. Build e testes reais no navegador, PDF e Netlify pendentes.

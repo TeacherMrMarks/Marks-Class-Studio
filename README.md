@@ -1,3 +1,7 @@
+# V86.0.0 — Formatação, pontuação e acabamento
+
+Consulte `ATUALIZACAO_V86_GITHUB.txt` para as mudanças e ressalvas desta versão.
+
 # V12.1 — Interface compacta e gabaritos por atividade
 
 Filtros e seleção de editores recolhíveis; menu Pedagógico removido (modelos no menu Modelos e padronização em Arquivo); ações centralizadas; barra de formatação em uma linha com rolagem horizontal em telas estreitas. O painel Gabarito seleciona a atividade atual ou uma atividade salva, sem substituir o documento aberto. A prévia A4 utiliza o PDF do gabarito selecionado. Os gabaritos permanecem no registro da atividade, com a sincronização e backup existentes. Faça backup antes de publicar.
