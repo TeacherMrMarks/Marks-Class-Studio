@@ -1,0 +1,6 @@
+MARKS CLASS STUDIO V81.0.0
+Scanner: teste real de autenticação da IA antes de enviar fotos; diagnóstico HTTP; fotos temporárias mantidas em caso de erro.
+Sincronização: salvamento local rápido, fila incremental, consultas completas menos frequentes e tentativa de gravações IndexedDB pendentes.
+Backup: local independente da nuvem e links persistentes para download; falhas parciais identificadas.
+A chave OPENAI_API_KEY precisa ser válida no ambiente Functions da Netlify. Teste o acesso após publicar.
+Validação: build integral não executado (dependências indisponíveis); teste real da nuvem e iPhone pendente.
