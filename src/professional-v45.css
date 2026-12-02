@@ -766,3 +766,7 @@ dialog.modal.v65-skill-pdf[open]{display:flex!important;flex-direction:column;ov
 #v55SyncStatus[data-state=busy]{background:#d49b35!important;animation:v75-sync-pulse 1.2s ease-in-out infinite alternate;}
 @keyframes v75-sync-pulse{to{opacity:.55;}}
 @media(prefers-reduced-motion:reduce){#v55SyncStatus[data-state=busy]{animation:none;}}
+
+/* V77: continuous dark blue edge across the pale section; keep inside printable border. */
+.mks-page-decor-v57 .v57-side{box-shadow:inset -0.55mm 0 #084e82;border-right:.55mm solid #084e82;box-sizing:border-box;print-color-adjust:exact;-webkit-print-color-adjust:exact;}
+.mks-page-decor-v57 .v58-tail{border-right:.55mm solid #084e82;box-sizing:border-box;}

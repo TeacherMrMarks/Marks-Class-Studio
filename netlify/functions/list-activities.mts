@@ -7,7 +7,7 @@ const handler = async (req: Request) => {
     const store = getStore({name:'marks-class-activities',consistency:'strong'});
     const result = await store.list();
     const deletedIds=(await getStore({name:'marks-class-activity-deletions',consistency:'strong'}).list()).blobs.map(b=>b.key);
-    const deleted=new Set(deletedIds);
+    const deleted=new Set(deletedIds);const url=new URL(req.url);if(url.searchParams.has('cursor')){const cursor=url.searchParams.get('cursor')||'';const keys=result.blobs.map(b=>b.key).filter(k=>k>cursor&&!deleted.has(k)).sort();const data:unknown[]=[];let next=cursor,size=0;for(const k of keys.slice(0,12)){const row=await store.get(k,{type:'json'});const bytes=row?new TextEncoder().encode(JSON.stringify(row)).length:0;if(data.length&&size+bytes>2500000)break;if(row)data.push(row);size+=bytes;next=k;}return Response.json({ok:true,data,deletedIds,next:keys.some(k=>k>next)?next:null});}
     const items = await Promise.all(
       result.blobs.filter(b=>!deleted.has(b.key)).map(async (blob) => {
         const data = await store.get(blob.key, { type: 'json' });

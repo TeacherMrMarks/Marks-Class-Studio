@@ -7,6 +7,8 @@ declare module 'jspdf' {
     constructor(orientation?: string, unit?: string, format?: string);
     addImage(imageData: string, format: string, x: number, y: number, width: number, height: number): void;
     addPage(format?: string, orientation?: string): void;
+    setFontSize(size:number):jsPDF;
+    text(text:string,x:number,y:number,options?:{align?:'left'|'center'|'right'|'justify'}):jsPDF;
     output(type: 'blob'): Blob;
   }
 }
