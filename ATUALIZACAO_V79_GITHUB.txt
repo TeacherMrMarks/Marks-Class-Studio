@@ -1,0 +1,8 @@
+MARKS CLASS STUDIO V79.0.0
+- Numeração de questões preta, sem fundo azul, no editor e PDF.
+- Pontuação ao lado do número, edição decimal e propagação por vínculo estável em todas as versões, inclusive V1.
+- Edição em lote pelo gerenciador de pontos e cadastro de correção.
+- Novos registros de pontuação na central para impressões compatíveis já registradas. QR e resultados históricos preservados; gerar PDF novamente para registros pendentes ou novos.
+- Scanner V79, indicação de total e revisão de pontos. Nenhuma alteração no armazenamento temporário das fotos.
+Antes de publicar: backup do desktop. Verifique o gabarito e teste no Deploy Preview.
+Variáveis existentes: MCS_OWNER_EMAIL, OPENAI_API_KEY, MKS_SCANNER_MODEL (opcional; padrão gpt-4.1-mini, salvo OPENAI_MODEL).
