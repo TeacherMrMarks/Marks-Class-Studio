@@ -1,0 +1,9 @@
+MARKS CLASS STUDIO — V87.0.0
+Base: V86.0.0.
+- Banco de Questões: contagem e mensagens permanentes ocultadas; inserção, renumeração e ordenação em terceira seção expansível. Alertas de falhas e conclusão da IA mantidos em notificações.
+- Pontuação: uma janela compacta com cartões (cinco colunas em tela ampla), foco na questão clicada, valor previsto, soma, aviso de divergência e exibição opcional de Valor/Nota no cabeçalho.
+- Contagem baseada em números efetivamente impressos, sem contar fragmentos de paginação ou linhas antigas do catálogo. Duplicatas equivalentes podem ser consolidadas; gabaritos divergentes e vínculos ambíguos exigem revisão. Não altera questões, respostas nem alternativas deliberadamente.
+- Gabaritos e registro do Scanner: validação de correspondência de números, sem publicar registros duplicados ou incompatíveis. Registros históricos preservados. A pontuação continua compartilhada entre versões.
+- Impressão nativa: título temporário baseado no nome da atividade, para sugerir esse nome ao salvar como PDF. Download direto mantém nome editável. Exportação por versões preservada.
+- Layout principal, cabeçalhos, armazenamento, backup e corretor óptico da V86 mantidos.
+- Teste isolado com DOM simulado: 10 questões, 12 pontos, fragmentos ignorados, duplicata equivalente removida e divergência marcada para revisão. Sintaxe do Scanner validada. TypeScript: três erros TS2307 por dependências ausentes (@netlify/identity e qrcode). Build integral, teste visual real e integração com Netlify pendentes; o Chromium não completou o teste neste ambiente. O acervo real não foi alterado nesta entrega.

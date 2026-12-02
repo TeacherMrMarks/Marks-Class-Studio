@@ -1,6 +1,6 @@
-# V86.0.0 — Formatação, pontuação e acabamento
+# V87.0.0 — Banco de questões e pontuação compacta
 
-Consulte `ATUALIZACAO_V86_GITHUB.txt` para as mudanças e ressalvas desta versão.
+Consulte `ATUALIZACAO_V87_GITHUB.txt` para as mudanças e ressalvas desta versão.
 
 # V12.1 — Interface compacta e gabaritos por atividade
 
