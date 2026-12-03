@@ -1,33 +1,24 @@
 import type {jsPDF} from 'jspdf';
-import {drawOpticalV83,type OpticalPlacementV83} from './optical-v83';
+import type {OpticalPlacementV83} from './optical-v83';
+import {qrImageV83} from './scanner-v68';
 export type CardQuestionV90={label:string;letters:string[]};
 export type CardInfoV90={title:string;school:string;grade:string;code:string;open:string[];total?:number};
 // Fixed millimetre coordinates. Geometry is relative to the four marker centres,
 // independent of the card's position on the A4 sheet.
 export function chunksV90(rows:CardQuestionV90[]):CardQuestionV90[][]{
- const chunks:CardQuestionV90[][]=[];let chunk:CardQuestionV90[]=[],count=0;
- for(const q of rows){if(chunk.length>=20||count+q.letters.length>100){chunks.push(chunk);chunk=[];count=0;}chunk.push(q);count+=q.letters.length;}if(chunk.length)chunks.push(chunk);return chunks;
+ const chunks:CardQuestionV90[][]=[];let chunk:CardQuestionV90[]=[];for(const q of rows){if(chunk.length>=10){chunks.push(chunk);chunk=[];}chunk.push(q);}if(chunk.length)chunks.push(chunk);return chunks;
 }
-export function cardGeometryV90(rows:CardQuestionV90[],index:number,page=1,top=10):OpticalPlacementV83{
- const left=13,y=top+5,width=184,height=124,markerSize=2.8,qrSize=21,qrLeft=left+155,qrTop=y+95;
- const bubbles=rows.flatMap((q,i)=>q.letters.map((letter,j)=>({number:q.label,letter,x:(15+Math.floor(i/10)*73+j*6)/width,y:(35+i%10*7.1)/height,rx:2.25/width,ry:2.25/height})));
- return {page,left,top:y,width,height,markerSize,qrLeft,qrTop,qrSize,geometry:{index,copy:0,marker:{rx:markerSize/2/width,ry:markerSize/2/height},qr:{x:(qrLeft-left)/width,y:(qrTop-y)/height,w:qrSize/width,h:qrSize/height},bubbles}};
+export function cardGeometryV90(rows:CardQuestionV90[],index:number,page=1,top=10,left=7):OpticalPlacementV83{
+ const y=top,width=94,height=132,markerSize=0.7,qrSize=18,qrLeft=left+72,qrTop=y+110;
+ const bubbles=rows.flatMap((q,i)=>q.letters.map((letter,j)=>({number:q.label,letter,x:(15+j*7.3)/width,y:(35+i*7.1)/height,rx:2.5/width,ry:2.5/height})));
+ return {page,left,top:y,width,height,markerSize,qrLeft,qrTop,qrSize,geometry:{layout:'v97',index,copy:0,marker:{rx:markerSize/2/width,ry:markerSize/2/height},qr:{x:(qrLeft-left)/width,y:(qrTop-y)/height,w:qrSize/width,h:qrSize/height},bubbles}};
 }
-export async function drawCardV90(pdf:jsPDF,rows:CardQuestionV90[],info:CardInfoV90,id:string,index:number,blocks:number,page:number,top:number){
- const p=cardGeometryV90(rows,index,page,top),x=p.left,y=p.top;
- pdf.setPage(page);pdf.setDrawColor(176,190,201);pdf.setLineWidth(.25);pdf.roundedRect(x-4,y-4,p.width+8,p.height+8,2,2);
- pdf.setFont('helvetica','bold');pdf.setFontSize(11);pdf.setTextColor(23,71,105);pdf.text('CARTÃO-RESPOSTA',105,y+5,{align:'center'});
- pdf.setFontSize(8);pdf.text(pdf.splitTextToSize(info.school,165).slice(0,1),105,y+10,{align:'center'});
- pdf.setFont('helvetica','normal');pdf.setTextColor(30,40,50);pdf.text(pdf.splitTextToSize(info.title+' · '+info.grade,165).slice(0,2),105,y+15,{align:'center'});
- pdf.text('Aluno:',x+6,y+24);pdf.line(x+17,y+24.5,x+177,y+24.5);
- pdf.setFontSize(7.5);pdf.text('Preencha completamente UMA alternativa por questão.',x+6,y+29);
- pdf.setFontSize(9);pdf.setDrawColor(30,40,50);pdf.setLineWidth(.25);
- for(const [i,q] of rows.entries()){const bx=x+15+Math.floor(i/10)*73,by=y+35+i%10*7.1;pdf.setFont('helvetica','bold');pdf.setFontSize(9);pdf.text(q.label,bx-5,by+1,{align:'right'});pdf.setFont('helvetica','normal');for(const [j,l] of q.letters.entries()){const cx=bx+j*6;pdf.circle(cx,by,2.25);pdf.setFontSize(6);pdf.text(l,cx,by+.8,{align:'center'});}}
- pdf.setFontSize(7);pdf.text('Código '+info.code+(blocks>1?' · bloco '+(index+1)+'/'+blocks:''),x+6,y+112);
- const open=info.open.length?'Abertas: '+info.open.join(', ')+' — responder na prova.':'Responda às questões na prova.';pdf.text(pdf.splitTextToSize(open,140).slice(0,2),x+6,y+117);
- await drawOpticalV83(pdf,id,[p]);
+export async function drawCardV90(pdf:jsPDF,rows:CardQuestionV90[],info:CardInfoV90,id:string,index:number,blocks:number,page:number,top:number,left=7){
+ const p=cardGeometryV90(rows,index,page,top,left),x=p.left,y=p.top;pdf.setPage(page);pdf.setDrawColor(0);pdf.setLineWidth(.65);pdf.rect(x,y,p.width,p.height,'S');pdf.setTextColor(0);pdf.setFont('helvetica','bold');pdf.setFontSize(10);pdf.text('CARTÃO-RESPOSTA',x+47,y+6,{align:'center'});pdf.setFontSize(7);pdf.text(pdf.splitTextToSize(info.title+' · '+info.grade,86).slice(0,2),x+47,y+11,{align:'center'});pdf.setFont('helvetica','normal');pdf.text('Aluno: __________________________________',x+4,y+22);pdf.text('Preencha uma bolinha por questão.',x+4,y+27);
+ const letters=Array.from({length:Math.max(...rows.map(q=>q.letters.length))},(_,j)=>String.fromCharCode(65+j));pdf.setFontSize(7);for(const [j,l] of letters.entries())pdf.text(l,x+15+j*7.3,y+31,{align:'center'});pdf.setLineWidth(.3);for(const [i,q] of rows.entries()){const by=y+35+i*7.1;pdf.text(q.label,x+9,by+1,{align:'right'});for(const [j,l] of q.letters.entries()){const cx=x+15+j*7.3;pdf.circle(cx,by,2.5);if(l!==letters[j])pdf.text(l,cx,by-3,{align:'center'});}}
+ pdf.setFontSize(8);pdf.setFont('helvetica','bold');pdf.text('Código '+info.code,x+4,y+112);pdf.setFont('helvetica','normal');pdf.setFontSize(7);pdf.text('Bloco '+(index+1)+'/'+blocks,x+4,y+117);pdf.text(pdf.splitTextToSize(info.open.length?'Abertas: '+info.open.join(', ')+' — na prova.':'Questões abertas: na prova.',62).slice(0,2),x+4,y+122);
+ const qr=await qrImageV83('MCS83:'+id.slice(0,24)+':'+index,{errorCorrectionLevel:'M',margin:0,width:512});pdf.addImage(qr,'PNG',p.qrLeft,p.qrTop,p.qrSize,p.qrSize);
 }
-
 // V92: match the printed questions with the exact version's own answer key.
 // A number alone is not evidence of a correct answer in an older, edited version.
 import type {ScannerRowV682} from './legacy-v682';

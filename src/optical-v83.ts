@@ -1,7 +1,7 @@
 import {qrImageV83 as toDataURL} from './scanner-v68';
 import type {jsPDF} from 'jspdf';
 export type OpticalBubbleV83={number:string;letter:string;x:number;y:number;rx:number;ry:number};
-export type OpticalSheetV83={index:number;copy:number;qr:{x:number;y:number;w:number;h:number};marker:{rx:number;ry:number};bubbles:OpticalBubbleV83[]};
+export type OpticalSheetV83={layout?:'v97';index:number;copy:number;qr:{x:number;y:number;w:number;h:number};marker:{rx:number;ry:number};bubbles:OpticalBubbleV83[]};
 export type OpticalPlacementV83={page:number;geometry:OpticalSheetV83;left:number;top:number;width:number;height:number;markerSize:number;qrLeft:number;qrTop:number;qrSize:number};
 const round=(n:number)=>Math.round(n*1000000)/1000000;
 // Measure the actual export DOM, after pagination, zoom normalization and print protection.
