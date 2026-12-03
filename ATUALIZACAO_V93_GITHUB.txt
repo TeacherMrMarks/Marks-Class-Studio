@@ -1,0 +1,16 @@
+MARKS CLASS STUDIO V93.0.0 — Scanner rápido
+Base: V92. Alterações restritas ao Scanner e identificação da versão.
+
+- Correção óptica inicia após SCAN ou foto da câmera nativa; identifica registro original pelo QR.
+- Quando a captura não é reconhecida, solicita nova fotografia; não apresenta automaticamente a prova inteira para preenchimento manual.
+- Cartões com vários blocos exigem captura de todos os blocos da mesma cópia.
+- Tela compacta: nota/subtotal, acertos, erros, parciais, pendências, detalhes opcionais, refotografar e próximo aluno.
+- Discursivas e marcações duvidosas: revisão assistida, sem presumir erro. OCR e comparação textual gratuitos mantidos; IA opcional preservada.
+- Próximo aluno limpa fotos e resultado em memória. Sem campo de nome, sem histórico móvel, sem envio de notas. Servidor V93 recusa mobile-save. Registros anteriores não são apagados.
+- Leitura óptica: alternativa de alinhamento afim para fotos quase frontais, verificada pelos quatro marcadores e QR; marcação em branco conservadora.
+- Nenhuma alteração no registro de gabaritos, no formato do QR, no gerador de cartões, nos dados da atividade ou na sincronização V92.
+
+TESTE: abra a V93, gere o acesso móvel pelo endereço V93 se estiver em Permalink. Use um cartão da V92 já registrado e fotografe UM cartão inteiro com os quatro marcadores e QR. Preencha completamente as bolinhas. Confira a nota e as alternativas. Se houver abertas, atribua os pontos ou use a sugestão textual com revisão. Próximo aluno apaga a sessão anterior.
+
+Validação local: sintaxe JS e teste Chromium com imagem de cartão sintético de geometria V92, QR e servidor simulados. Teste conferiu nota 2,5/5, discursiva pendente, 4,5/5 após atribuição de 2 pontos, limpeza ao avançar e ausência de chamadas de gravação/histórico. Não valida o decodificador QR real, Safari/iPhone, OCR, Netlify em produção ou precisão de fotos físicas.
+- Último recurso: depois de falha óptica, botão de cartão manual com bolinhas, confirmação explícita do registro/código quando necessário. Revisão opcional de marcações preserva as já reconhecidas; questões em branco e duplas exigem seleção. Nota é recalculada imediatamente; não salva resultados. Teste Chromium simulou QR não reconhecido, seleção da versão, marcação manual, nota e descarte. QR/servidor simulados; iPhone real não testado.

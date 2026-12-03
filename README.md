@@ -1,6 +1,10 @@
+# V93.0.0 — Scanner rápido e temporário
+
+Consulte `ATUALIZACAO_V93_GITHUB.txt`. A sincronização segmentada e a geração de cartões da V92 permanecem inalteradas.
+
 # V92.0.0 — Estabilidade da sincronização e cartões-resposta
 
-Consulte `ATUALIZACAO_V92_GITHUB.txt` para detalhes, teste e ressalvas.
+Registro histórico da V92.
 
 # V91 — Pontuação manual e versões
 
