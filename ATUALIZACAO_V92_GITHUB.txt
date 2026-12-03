@@ -1,0 +1,20 @@
+MARKS CLASS STUDIO V92.0.0 — Estabilidade e cartões-resposta
+Base: V91.0.0. Editor, cabeçalhos, pontuação manual, numeração de versões, leitor óptico e IA opcional preservados.
+
+Sincronização:
+- Envio segmentado para atividades grandes, com SHA-256, reaproveitamento de partes idênticas da última cópia e retomada após falha. Confirmação por leitura no servidor da gravação integral, sem baixar novamente toda a atividade para conferir cada versão.
+- A estrutura antiga do acervo em Netlify Blobs permanece compatível; não é necessário apagar dados ou migrar o banco manualmente. Partes temporárias concluídas são removidas. Conflitos, falhas HTTP e autenticação são informados e não confirmam o envio.
+- Consulta paginada e recuperação em partes de atividades grandes. Erros antigos de filas já recuperadas não ficam congelados no indicador.
+
+Cartões-resposta:
+- Validação automática dos números, alternativas, gabarito e pontos da própria versão, incluindo questões em tabelas e continuações. Gabaritos válidos são registrados antes de gerar o PDF, sem exigir preparação manual redundante.
+- Se faltarem dados confiáveis, informe a versão e a questão para revisão em Preparar correção. Não adivinhe respostas nem imprima QR sem registro confirmado. Cadastro de correção inclui questões visíveis ainda sem vínculo.
+- Sessão pode ser renovada ao receber 401/403; QR e gabaritos antigos preservados. Correção gratuita e IA opcional mantidas.
+
+TESTE RECOMENDADO
+1. No endereço atual, faça backup local antes de abrir outro Permalink. Não limpe dados do navegador. Um novo endereço tem armazenamento local separado: se houver pendências na V91, restaure o backup no endereço de teste conforme necessário.
+2. Entre na V92 pelo Permalink e crie versões de uma avaliação de teste. Aguarde o indicador verde e confira se aparecem após reabrir o endereço.
+3. Minhas atividades > Versões > Gerar cartões-resposta separados. Se houver erro, confira a mensagem específica da versão/questão, selecione essa versão e revise Preparar correção.
+4. Imprima em tamanho real, gere acesso móvel no mesmo endereço e teste o QR pelo Scanner V92.
+
+VALIDAÇÃO: testes simulados do cliente e funções com armazenamento em memória (envio interrompido, retomada, reaproveitamento, leitura, conflito, 401, validação de gabarito e registro óptico) passaram. TypeScript sem erros novos, apenas as dependências @netlify/identity e qrcode indisponíveis neste ambiente. Build integral, deploy, sincronização real e leitura no iPhone não validados. Sem acesso aos dados reais da conta.

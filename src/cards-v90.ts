@@ -27,3 +27,31 @@ export async function drawCardV90(pdf:jsPDF,rows:CardQuestionV90[],info:CardInfo
  const open=info.open.length?'Abertas: '+info.open.join(', ')+' — responder na prova.':'Responda às questões na prova.';pdf.text(pdf.splitTextToSize(open,140).slice(0,2),x+6,y+117);
  await drawOpticalV83(pdf,id,[p]);
 }
+
+// V92: match the printed questions with the exact version's own answer key.
+// A number alone is not evidence of a correct answer in an older, edited version.
+import type {ScannerRowV682} from './legacy-v682';
+type VisibleV92={number:string;points?:number};
+export function validatedCardRowsV92(visible:VisibleV92[],linked:ScannerRowV682[],catalog:ScannerRowV682[],catalogCurrent:boolean,catalogConfirmed:boolean,choices:CardQuestionV90[]):ScannerRowV682[]{
+ const nums=visible.map(q=>q.number),errors:string[]=[],result:ScannerRowV682[]=[];
+ if(!nums.length)throw Error('Nenhuma questão numerada reconhecida na prova.');
+ if(new Set(nums).size!==nums.length)throw Error('Numeração repetida: '+nums.filter((n,i)=>nums.indexOf(n)!==i).join(', ')+'.');
+ const normalize=(s:string)=>s.trim().replace(/\s+/g,' ');
+ for(const q of visible){const n=q.number,letters=choices.find(c=>c.label===n)?.letters||[];const l=linked.filter(r=>String(Number(r.number))===n),c=catalog.filter(r=>String(Number(r.number))===n);const issue=(msg:string)=>errors.push('Q'+n+': '+msg);
+  if(l.length>1||c.length>1){issue('gabarito duplicado');continue;}
+  const link=l[0],saved=c[0];
+  // A confirmed current catalog is the teacher's explicit answer key. Otherwise
+  // trust the current linked question only, and refuse conflicting letters.
+  if(!(catalogCurrent&&catalogConfirmed)&&link&&saved&&link.correct!==saved.correct){issue('gabarito divergente; confira a letra correta');continue;}
+  const row=catalogCurrent&&catalogConfirmed&&saved?saved:link;
+  if(!row){issue('resposta sem vínculo confirmado');continue;}
+  const points=q.points??row.points;
+  if(points===null||points===undefined||!Number.isFinite(points)||points<0||points>10000){issue('pontuação ausente ou inválida');continue;}
+  if(letters.length>=2){if(!row.correct||!letters.includes(row.correct)){issue('letra correta não corresponde às alternativas impressas');continue;}}
+  else if(row.correct){issue('alternativas não reconhecidas no documento');continue;}
+  else if(!normalize(row.expected)||/resposta não cadastrada/i.test(row.expected)){issue('resposta esperada ausente');continue;}
+  result.push({...row,number:n,points});
+ }
+ if(errors.length)throw Error(errors.join(' • ')+'. Abra Preparar correção nesta versão para revisar os itens indicados.');
+ return result;
+}

@@ -1,3 +1,7 @@
+# V92.0.0 — Estabilidade da sincronização e cartões-resposta
+
+Consulte `ATUALIZACAO_V92_GITHUB.txt` para detalhes, teste e ressalvas.
+
 # V91 — Pontuação manual e versões
 
 V91 — pontuação manual e numeração das versões

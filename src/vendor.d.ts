@@ -44,3 +44,5 @@ declare module '@netlify/blobs' {
   export function getStore(name:string|{name:string;consistency:'strong'}):Store;
 }
 declare const process:{env:Record<string,string|undefined>};
+// Native Node SHA-256 in Netlify functions (also available without @types/node).
+declare module 'node:crypto' {export function createHash(algorithm:string):{update(data:string,encoding?:string):{digest(encoding:'hex'):string}};}
