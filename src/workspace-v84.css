@@ -166,3 +166,5 @@ dialog.v87-score-dialog[open]>.v31-body{display:block!important;flex:0 1 auto!im
 .v87-score-dialog .modal-actions button{padding:7px 13px!important;min-height:32px!important;border-radius:7px!important}
 @media(max-width:600px){.v87-score-dialog [data-point-rows]{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:350px){.v87-score-dialog [data-point-rows]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.v90-card-dialog{max-width:min(620px,95vw)!important;width:min(620px,95vw)!important}.v90-card-list{max-height:42vh;overflow:auto;display:grid;gap:5px;margin:10px 0}.v90-card-row{display:flex;justify-content:space-between;align-items:center;padding:6px 9px;border:1px solid var(--line);border-radius:7px}.v90-card-row input{width:85px}.v90-card-actions{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0}.v90-card-dialog [data-download]{display:block;margin:8px 0}.v90-card-dialog [data-download][hidden]{display:none}.v90-session-dialog{width:min(440px,95vw)!important}

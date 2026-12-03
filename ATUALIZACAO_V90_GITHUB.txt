@@ -1,0 +1,6 @@
+V90.0.0 — baseada na V89
+Cartões-resposta separados por versão: PDF A4, 1 ou 2 por página, quantidade por versão, QR e registro de gabarito.
+Correção gratuita: leitura óptica + comparação textual assistida, OCR local experimental Tesseract em português/inglês. Confirmação do professor obrigatória.
+Sessão: verificação e renovação com senha sem fechar editor; 401/403 não removem dados.
+Teste via Permalink: autentique-se no mesmo endereço e gere o link privado por Correções. Não use dados reais em testes.
+Não há arquivamento de fotografias. O motor OCR é empacotado durante o build npm.

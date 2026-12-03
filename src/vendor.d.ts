@@ -12,6 +12,16 @@ declare module 'jspdf' {
     addPage(format?: string, orientation?: string): void;
     setFontSize(size:number):jsPDF;
     text(text:string,x:number,y:number,options?:{align?:'left'|'center'|'right'|'justify'}):jsPDF;
+    setDrawColor(r:number,g?:number,b?:number):jsPDF;
+    setTextColor(r:number,g?:number,b?:number):jsPDF;
+    setLineWidth(w:number):jsPDF;
+    setLineDashPattern(pattern:number[],phase:number):jsPDF;
+    roundedRect(x:number,y:number,w:number,h:number,rx:number,ry:number,style?:string):jsPDF;
+    setFont(font:string,style?:string):jsPDF;
+    splitTextToSize(text:string,maxWidth:number):string[];
+    line(x1:number,y1:number,x2:number,y2:number):jsPDF;
+    circle(x:number,y:number,r:number,style?:string):jsPDF;
+    text(text:string[],x:number,y:number,options?:{align?:'left'|'center'|'right'|'justify'}):jsPDF;
     output(type: 'blob'): Blob;
   }
 }

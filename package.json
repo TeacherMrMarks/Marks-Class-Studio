@@ -1,11 +1,11 @@
 {
   "name": "marks-class-studio",
   "private": true,
-  "version": "88.0.0",
+  "version": "90.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build && node -e \"require('node:fs').copyFileSync('node_modules/jsqr/dist/jsQR.js','dist/scanner-qr-v69.js')\"",
+    "build": "tsc && vite build && node scripts/copy-scanner-assets.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -16,7 +16,11 @@
     "pdfjs-dist": "^4.10.38",
     "@netlify/identity": "2.0.1",
     "qrcode": "^1.5.4",
-    "jsqr": "^1.4.0"
+    "jsqr": "^1.4.0",
+    "tesseract.js": "6.0.1",
+    "tesseract.js-core": "6.0.0",
+    "@tesseract.js-data/eng": "1.0.0",
+    "@tesseract.js-data/por": "1.0.0"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

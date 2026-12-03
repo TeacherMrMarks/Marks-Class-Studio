@@ -1,6 +1,10 @@
+# V89.0.0 — Reconhecimento de pontuação e novas tentativas de sincronização
+
+Consulte `ATUALIZACAO_V89_GITHUB.txt` para alterações e ressalvas.
+
 # V88.0.0 — Pontuação vinculada e cabeçalho
 
-Consulte `ATUALIZACAO_V88_GITHUB.txt` para alterações e ressalvas.
+Registro histórico da V88.
 
 # V87.0.0 — Banco de questões e pontuação compacta
 
@@ -306,3 +310,7 @@ TypeScript: passou com declaração temporária do SDK Netlify Identity (não in
 
 ## V37
 Abas no Banco de Questões, régua fixa, ferramentas adicionais e controles Aa/A–Z no editor principal. Consulte ATUALIZACAO_V37_GITHUB.txt para as limitações de validação.
+
+
+### V90 — cartões-resposta e correção gratuita
+Em Versões da atividade, abra Gerar cartões-resposta separados, selecione as quantidades e imprima em tamanho real. Registros de correção devem estar completos. No Scanner, leia o QR e as marcas do cartão, e avalie as questões abertas com transcrição manual, ditado ou OCR local experimental, seguido de comparação textual e confirmação. As imagens não são arquivadas. O reconhecimento manuscrito e os arquivos do OCR precisam ser validados em um deploy real. Para testar pelo Permalink, entre e gere o acesso móvel nesse mesmo domínio. A sessão pode ser renovada pelo indicador de sincronização quando houver erro de autorização. Não limpe os dados locais.
