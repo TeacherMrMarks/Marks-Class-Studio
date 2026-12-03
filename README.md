@@ -1,3 +1,13 @@
+# V91 — Pontuação manual e versões
+
+V91 — pontuação manual e numeração das versões
+• Ferramentas de edição > Inserir pontuação da questão (calculadora): posicione o cursor junto ao número. Quando necessário, confirme o número; o gerenciador abre na questão correspondente. O campo é inserido ao salvar os valores.
+• Botão direito no selo numérico > Definir pontuação. A confirmação manual recupera também prefixos numéricos únicos em tabelas e outros blocos.
+• Pontuação compartilhada com as demais versões, sem inventar vínculos de gabarito; números ausentes ou ambíguos exigem revisão.
+• V1 protegida. Novas versões ocupam o menor número livre a partir de V2. Códigos de identificação novos não reutilizam o serial de versões apagadas.
+• PDF de versão: nome da atividade - Vn - código.pdf.
+• V90 preservada, incluindo cartões separados, Scanner óptico e IA opcional.
+
 # V89.0.0 — Reconhecimento de pontuação e novas tentativas de sincronização
 
 Consulte `ATUALIZACAO_V89_GITHUB.txt` para alterações e ressalvas.

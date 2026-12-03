@@ -4,7 +4,11 @@ const scoreSelector='.qb-number,.v69-legacy-number';
 const forbidden='.qb-part-alternatives,.qb-part-lines,.qb-part-generated,.mks-answer-sheet-v62,.mks-cut-card-v641,.mks-v68-vocabulary,.ped-answer-line,.qb-alt-content,.mks-response-fill';
 // Explicit question badges are valid even in detached fragments, tables or text boxes.
 // Do not infer scores from arbitrary numbers in prose or alternatives.
-export function scoreAnchorsV88(root:ParentNode):HTMLElement[]{return [...root.querySelectorAll<HTMLElement>(scoreSelector)].filter(a=>/^\s*\d+\s*[.)]\s*$/.test(a.textContent||'')&&!a.closest(forbidden)&&!a.parentElement?.closest(scoreSelector));}
+// Explicitly confirmed badges are allowed even inside legacy layout wrappers.
+// The override is stored as a class, which survives the document sanitizer.
+export function badgeNumberV91(a:Element):string|undefined{const m=/^\s*(\d+)\s*[.)]\s*$/.exec((a.textContent||'').replace(/[\u200b\ufeff]/g,''));return m&&Number(m[1])>0?String(Number(m[1])):undefined;}
+export function rawScoreAnchorsV91(root:ParentNode):HTMLElement[]{return [...root.querySelectorAll<HTMLElement>(scoreSelector)].filter(a=>badgeNumberV91(a)!==undefined&&!a.parentElement?.closest(scoreSelector)&&!a.closest('.mks-answer-sheet-v62,.mks-cut-card-v641,.mks-response-fill,.ped-answer-line'));}
+export function scoreAnchorsV88(root:ParentNode):HTMLElement[]{return rawScoreAnchorsV91(root).filter(a=>a.classList.contains('mks-v91-confirmed-question')||!a.closest(forbidden));}
 const inlineTags='span,b,strong,i,em,font,u,mark,s,small,sub,sup,a';
 // Walk across inline wrappers but never across a paragraph/cell boundary.
 function* followingInline(anchor:HTMLElement):Generator<Node>{let cursor:Node=anchor;while(true){if(cursor.nextSibling){cursor=cursor.nextSibling;yield cursor;continue;}const parent=cursor.parentElement;if(!parent||!parent.matches(inlineTags))return;cursor=parent;}}
