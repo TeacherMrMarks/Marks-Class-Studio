@@ -1,0 +1,26 @@
+MARKS CLASS STUDIO — V100 NETLIFY EDITION
+Base: ZIP Marks-Class-Studio-main (Github.zip), versão 97.0.0.
+Referência: Marks-Class-Studio-V99-Cloudflare-Optimized(1).zip.
+
+COMPARAÇÃO
+O código do GitHub já contém o aplicativo, a biblioteca e os gabaritos ativos, cartões V97 com moldura contínua e leitura óptica local. Os arquivos de geometria, leitor e ferramentas de edição são iguais aos da V99. As diferenças da V99 são predominantemente de infraestrutura, autenticação, armazenamento e sincronização Cloudflare. Não foram incorporadas. Não há nova técnica de leitura óptica nesta edição.
+
+ALTERAÇÕES
+- Botão Aplicativo diretamente no menu lateral, acima de Arquivo (com fallback no Menu original).
+- Identificação V100 na central, login (somente texto), aplicativo, prévia e resposta de versão da API do scanner. Mantido o motor e a geometria V97, sem alterar os cartões existentes.
+- Mensagem de orientação aponta para Biblioteca de Gabaritos.
+- Dependências, Netlify Identity, Netlify Blobs, filas de sincronização, backups, rotas e chaves de armazenamento preservados. Nenhum serviço Cloudflare ou Google Drive adicionado. Nenhuma credencial incluída.
+
+PUBLICAÇÃO
+1. Antes de publicar, exporte um backup da central Netlify e preserve o código anterior. Não apague dados do navegador ou do Netlify.
+2. Use o ZIP incremental (7 arquivos de código + este guia). Extraia e copie os arquivos para o repositório existente, mantendo caminhos e substituindo os homônimos. Não exclua os demais arquivos. O ZIP completo é uma alternativa e contém todos os arquivos operacionais; os antigos ATUALIZACAO_* foram omitidos apenas do pacote completo para reduzir a quantidade de arquivos. Mantenha-os no GitHub, se desejar.
+3. Preferencialmente use branch de teste / Deploy Preview antes de publicar na branch principal. O preview pode consumir créditos e compartilhar armazenamento conforme contexto Netlify; não exclua registros reais.
+4. Confira V100 no login e central, sincronização e recuperação em janela anônima. Abra Aplicativo, Biblioteca e Ativos. Gere cartão de demonstração e teste leitura no iPhone com novo link do endereço que está testando. Não há garantia de correção automática para toda fotografia.
+
+VALIDAÇÃO REALIZADA
+- Comparação integral dos dois ZIPs e conferência dos arquivos preservados.
+- Sintaxe JavaScript do scanner e scripts embutidos na página móvel: aprovada.
+- Versão V100 da API alinhada à versão esperada no cliente; motor V97 mantido.
+- TypeScript comparativo: mesmos três erros de módulos ausentes (Netlify Identity em dois locais e qrcode) na base e no resultado; não há novos diagnósticos nessa verificação.
+- Build completo e npm audit não executados: registry.npmjs.org indisponível neste ambiente (EAI_AGAIN). Dependências da base mantidas; revisão de segurança de dependências fica separada desta atualização.
+- Deploy real, sincronização remota e teste físico da câmera não realizados nesta edição. A publicação permanece sob seu controle.
