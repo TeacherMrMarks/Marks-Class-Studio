@@ -42,9 +42,13 @@ export function sheetQuestionsV62(config:AnswerSheetV62,roots:ParentNode[],links
  return candidates.filter(q=>q.letters.length>=2&&(!selected||selected.has(Number(q.label))));
 }
 export function createSheetRowsV632(questions:SheetQuestionV62[]){
- const rows:HTMLElement[]=[];const chunks=Array.from({length:Math.ceil(questions.length/10)},(_,i)=>questions.slice(i*10,i*10+10));
+ const rows:HTMLElement[]=[];const chunks:SheetQuestionV62[][]=[];
+ // Up to fifteen columns; retain the existing optical API limit of 100 bubbles per block.
+ let chunk:SheetQuestionV62[]=[],bubbleCount=0;
+ for(const q of questions){if(chunk.length&&(chunk.length>=15||bubbleCount+q.letters.length>100)){chunks.push(chunk);chunk=[];bubbleCount=0;}chunk.push(q);bubbleCount+=q.letters.length;}
+ if(chunk.length)chunks.push(chunk);
  for(const [index,chunk] of chunks.entries()){
-  const row=document.createElement('div');row.className='mks-answer-sheet-v62';row.contentEditable='false';
+  const row=document.createElement('div');row.className='mks-answer-sheet-v62 mks-sheet-compact-v108';row.contentEditable='false';
   const title=document.createElement('div');title.className='mks-sheet-title-v62';title.textContent=index===0?'GABARITO DE RESPOSTAS':'GABARITO DE RESPOSTAS — CONTINUAÇÃO';row.append(title);
   const table=document.createElement('table');table.className='mks-sheet-table-v62';table.style.setProperty('--mks-sheet-width',(chunk.length*17)+'mm');const tr=table.createTBody().insertRow();
   for(const q of chunk){const td=tr.insertCell(),num=document.createElement('div');num.className='mks-sheet-number-v62';num.textContent=q.label.padStart(2,'0');td.append(num);
