@@ -1,0 +1,22 @@
+MARKS CLASS STUDIO — V102 NETLIFY EDITION
+
+Base: V101 Netlify completa. Nenhuma alteração de protocolo, dados, autenticação, armazenamento, sincronização ou configuração de hospedagem. A API do Scanner mudou apenas o rótulo da versão. O leitor óptico existente permanece intacto.
+
+Publicação: use o ZIP completo OU o incremental. No incremental, substitua apenas os 9 arquivos abaixo nas respectivas pastas do GitHub. O TXT é só instrução. Não precisa subir os dois ZIPs, nem excluir o repositório. Faça commit, confira o deploy e teste pelo Permalink. Gere um novo link móvel a partir desse endereço. Use gabaritos de teste, pois a biblioteca da Netlify pode ser compartilhada.
+
+V102: botão Salvar gabarito (mesma ação de Salvar na nuvem); menu lateral compacto, com contornos e ícones verdes; seleção 1/2/4/6 cartões por folha A4 na Biblioteca e Ativos; visualizar PDF real antes de baixar, com opção de nova aba; botão Baixar PDF do gabarito. O PDF do aluno continua sem respostas corretas. Para múltiplos blocos, cada folha contém cópias do mesmo bloco, mantendo o identificador do bloco. 4 por folha continua padrão. 6 por folha reduz o tamanho do cartão: teste em papel antes de usar em volume.
+
+No celular: escolher gabarito manualmente ou Selecionar pelo QR Code (câmera ou foto existente). O QR MCS83 do cartão identifica o printId e o bloco, usando somente os gabaritos ativos carregados. Se não houver correspondência, houver mais de uma correspondência ou o bloco for inválido, não há seleção automática; use a lista manual. A mesma foto é encaminhada ao leitor de bolinhas. Se fotografar somente o QR, faça nova captura do cartão inteiro. Não há IA paga, nem envio de fotos. Se houver correção em andamento, a troca de gabarito pede confirmação. Use Próximo aluno antes de iniciar uma nova prova. Cartões antigos compatíveis conservam a geometria normalizada; alterações que geram um novo identificador exigem cartões correspondentes à versão ativa.
+
+Testes: Chromium com PDF, API, decodificação QR e leitura de bolinhas simulados: layout e posições A4, conteúdo sem resposta privada, QR esperado, prévia, seleção manual e QR, bloco, QR não localizado/desconhecido/inválido. Verificação de sintaxe JavaScript aprovada. TypeScript apresenta os mesmos 3 erros de dependências ausentes já observados na V101 (@netlify/identity e qrcode); sem novos diagnósticos. Não foi possível validar build completo, renderização do PDF real ou câmera iPhone neste ambiente. Testar no Netlify antes de promover produção.
+
+Arquivos alterados:
+netlify/functions/scanner-v68.mts
+netlify/shared/scanner-mobile-v68.mjs
+package.json
+src/app-v96.ts
+src/auth.ts
+src/cards-v90.ts
+src/main.ts
+src/scanner-v68.ts
+src/workspace-v84.css

@@ -180,3 +180,19 @@ dialog.modal.mks-app101[open]{--a-bg:var(--mks-panel,#f2f6fa);--a-card:var(--mks
 /* Prioridade sobre as regras de botões das paletas globais. */
 html body dialog.modal.mks-app101 button:not(.v50-dialog-max){border:1px solid var(--a-border)!important;background:var(--a-card)!important;color:var(--a-text)!important;border-radius:8px!important}html body dialog.modal.mks-app101 nav button{background:transparent!important;border-color:transparent!important}html body dialog.modal.mks-app101 nav button[aria-current=page]{background:var(--a-soft)!important;border-color:var(--a-border)!important}html body dialog.modal.mks-app101 button.app101-primary{background:#087e86!important;color:#fff!important;border-color:#087e86!important}html body dialog.modal.mks-app101 button.app101-danger{color:#b54040!important}html body dialog.modal.mks-app101 button:hover{border-color:#087e86!important}html body dialog.modal.mks-app101.v50-dialog-full[open]{inset:0!important;width:100vw!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important}.saved-activity-preview [data-v101-preview-status]{flex:none;font-size:12px;overflow-wrap:anywhere}.saved-activity-preview .modal-head{flex-wrap:wrap}
 .mks-app101 [data-status]{position:sticky;top:-22px;z-index:4;background:var(--a-bg);padding:5px 0;margin:0 0 8px!important;min-height:0}.mks-app101 [data-status]:empty{display:none}.mks-app101 [data-status][data-kind=ok]{color:var(--a-text);opacity:.78}.mks-app101 [data-status][data-kind=wait]{font-weight:650}
+
+/* V102: menu compacto da central de correção, sem alterar o restante do editor. */
+.mks-app101 .app101-shell nav{padding:9px 9px;gap:4px;background:var(--a-card)}
+.mks-app101 .app101-nav-label{margin:9px 8px 2px;font-size:10px;color:var(--a-text);opacity:.78}
+.mks-app101 .app101-nav-label:first-child{margin-top:0}
+.mks-app101 .app101-shell nav button{min-height:32px;padding:6px 9px!important;gap:8px;border-color:#829f99!important;background:var(--a-card)!important;font-size:12px!important;line-height:1.15}
+.mks-app101 .app101-shell nav button svg{width:16px;height:16px;color:#218077;opacity:1}
+.mks-app101 .app101-shell nav button[aria-current=page]{border-color:#087e86!important;box-shadow:inset 3px 0 #087e86!important;background:var(--a-soft)!important}
+.mks-app101 .app101-shell nav button:hover{border-color:#b39252!important;filter:none}
+.app102-card-pdf{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--a-border)}
+.mks-app101 .app102-card-pdf>label{width:140px;flex:none}.mks-app101 .app102-card-pdf select{min-height:34px;padding:6px 8px!important}
+.app102-pdf-preview[open]{width:min(1050px,96vw)!important;height:92dvh!important;max-height:92dvh!important;display:flex!important;flex-direction:column;padding:0!important;overflow:hidden!important;background:var(--mks-card,#fff)}
+.app102-pdf-preview .modal-head{flex:none;padding:10px 16px}.app102-pdf-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 16px;color:inherit}.app102-pdf-tools p{flex-basis:100%;margin:0;font-size:12px}.app102-pdf-preview iframe{flex:1;min-height:0;width:100%;border:0;background:#e8edf1}
+@media(max-width:620px){.mks-app101 .app101-shell nav{padding:6px;max-height:57px}.mks-app101 .app101-shell nav button{flex:none;width:auto}.app102-card-pdf>button{flex:1 1 150px}}
+
+.app102-print-hint{flex-basis:100%;color:var(--a-text);font-size:12px;opacity:.85}

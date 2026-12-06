@@ -13,11 +13,21 @@ export function cardGeometryV90(rows:CardQuestionV90[],index:number,page=1,top=1
  const bubbles=rows.flatMap((q,i)=>q.letters.map((letter,j)=>({number:q.label,letter,x:(15+j*7.3)/width,y:(35+i*7.1)/height,rx:2.5/width,ry:2.5/height})));
  return {page,left,top:y,width,height,markerSize,qrLeft,qrTop,qrSize,geometry:{layout:'v97',index,copy:0,marker:{rx:markerSize/2/width,ry:markerSize/2/height},qr:{x:(qrLeft-left)/width,y:(qrTop-y)/height,w:qrSize/width,h:qrSize/height},bubbles}};
 }
-export async function drawCardV90(pdf:jsPDF,rows:CardQuestionV90[],info:CardInfoV90,id:string,index:number,blocks:number,page:number,top:number,left=7){
- const p=cardGeometryV90(rows,index,page,top,left),x=p.left,y=p.top;pdf.setPage(page);pdf.setDrawColor(0);pdf.setLineWidth(.65);pdf.rect(x,y,p.width,p.height,'S');pdf.setTextColor(0);pdf.setFont('helvetica','bold');pdf.setFontSize(10);pdf.text('CARTÃO-RESPOSTA',x+47,y+6,{align:'center'});pdf.setFontSize(7);pdf.text(pdf.splitTextToSize(info.title+' · '+info.grade,86).slice(0,2),x+47,y+11,{align:'center'});pdf.setFont('helvetica','normal');pdf.text('Aluno: __________________________________',x+4,y+22);pdf.text('Preencha uma bolinha por questão.',x+4,y+27);
- const letters=Array.from({length:Math.max(...rows.map(q=>q.letters.length))},(_,j)=>String.fromCharCode(65+j));pdf.setFontSize(7);for(const [j,l] of letters.entries())pdf.text(l,x+15+j*7.3,y+31,{align:'center'});pdf.setLineWidth(.3);for(const [i,q] of rows.entries()){const by=y+35+i*7.1;pdf.text(q.label,x+9,by+1,{align:'right'});for(const [j,l] of q.letters.entries()){const cx=x+15+j*7.3;pdf.circle(cx,by,2.5);if(l!==letters[j])pdf.text(l,cx,by-3,{align:'center'});}}
- pdf.setFontSize(8);pdf.setFont('helvetica','bold');pdf.text('Código '+info.code,x+4,y+112);pdf.setFont('helvetica','normal');pdf.setFontSize(7);pdf.text('Bloco '+(index+1)+'/'+blocks,x+4,y+117);pdf.text(pdf.splitTextToSize(info.open.length?'Abertas: '+info.open.join(', ')+' — na prova.':'Questões abertas: na prova.',62).slice(0,2),x+4,y+122);
- const qr=await qrImageV83('MCS83:'+id.slice(0,24)+':'+index,{errorCorrectionLevel:'M',margin:0,width:512});pdf.addImage(qr,'PNG',p.qrLeft,p.qrTop,p.qrSize,p.qrSize);
+// V102: layouts uniformemente escalados, sem alterar a geometria normalizada do Scanner.
+export type CardsPerPageV102=1|2|4|6;
+export function cardSlotV102(per:CardsPerPageV102,slot:number){
+ const cols=per>=4?2:1, rows=per/cols, gap=5, margin=7;
+ if(![1,2,4,6].includes(per)||!Number.isInteger(slot)||slot<0||slot>=per)throw Error('Layout de cartões inválido.');
+ const cellW=(210-2*margin-(cols-1)*gap)/cols,cellH=(297-2*margin-(rows-1)*gap)/rows;
+ const scale=Math.min(cellW/94,cellH/132,per===4?1:Infinity);
+ return {left:margin+(slot%cols)*(cellW+gap)+(cellW-94*scale)/2,top:margin+Math.floor(slot/cols)*(cellH+gap)+(cellH-132*scale)/2,scale};
+}
+export async function drawCardV90(pdf:jsPDF,rows:CardQuestionV90[],info:CardInfoV90,id:string,index:number,blocks:number,page:number,top:number,left=7,scale=1){
+ const X=(n:number)=>left+n*scale,Y=(n:number)=>top+n*scale,L=(n:number)=>n*scale;
+ pdf.setPage(page);pdf.setDrawColor(0);pdf.setLineWidth(L(.65));pdf.rect(X(0),Y(0),L(94),L(132),'S');pdf.setTextColor(0);pdf.setFont('helvetica','bold');pdf.setFontSize(L(10));pdf.text('CARTÃO-RESPOSTA',X(47),Y(6),{align:'center'});pdf.setFontSize(L(7));pdf.text(pdf.splitTextToSize(info.title+' · '+info.grade,L(86)).slice(0,2),X(47),Y(11),{align:'center'});pdf.setFont('helvetica','normal');pdf.text('Aluno: __________________________________',X(4),Y(22));pdf.text('Preencha uma bolinha por questão.',X(4),Y(27));
+ const letters=Array.from({length:Math.max(...rows.map(q=>q.letters.length))},(_,j)=>String.fromCharCode(65+j));pdf.setFontSize(L(7));for(const [j,l] of letters.entries())pdf.text(l,X(15+j*7.3),Y(31),{align:'center'});pdf.setLineWidth(L(.3));for(const [i,q] of rows.entries()){const by=35+i*7.1;pdf.text(q.label,X(9),Y(by+1),{align:'right'});for(const [j,l] of q.letters.entries()){const cx=15+j*7.3;pdf.circle(X(cx),Y(by),L(2.5));if(l!==letters[j])pdf.text(l,X(cx),Y(by-3),{align:'center'});}}
+ pdf.setFontSize(L(8));pdf.setFont('helvetica','bold');pdf.text('Código '+info.code,X(4),Y(112));pdf.setFont('helvetica','normal');pdf.setFontSize(L(7));pdf.text('Bloco '+(index+1)+'/'+blocks,X(4),Y(117));pdf.text(pdf.splitTextToSize(info.open.length?'Abertas: '+info.open.join(', ')+' — na prova.':'Questões abertas: na prova.',L(62)).slice(0,2),X(4),Y(122));
+ const qr=await qrImageV83('MCS83:'+id.slice(0,24)+':'+index,{errorCorrectionLevel:'M',margin:0,width:512});pdf.addImage(qr,'PNG',X(72),Y(110),L(18),L(18));
 }
 // V92: match the printed questions with the exact version's own answer key.
 // A number alone is not evidence of a correct answer in an older, edited version.
