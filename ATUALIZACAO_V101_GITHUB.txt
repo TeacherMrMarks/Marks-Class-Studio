@@ -1,0 +1,19 @@
+MARKS CLASS STUDIO — V101 NETLIFY EDITION
+
+Base: V100 Netlify completa.
+
+Publicação incremental: extraia e substitua os 8 arquivos indicados abaixo no repositório GitHub, nas mesmas pastas. Não substitua configurações do Netlify ou arquivos de dados. Faça commit e confira o deploy pelo permalink antes de promover a produção. A versão completa contém toda a base V100 e as alterações; não é necessário usar ambos os ZIPs.
+
+Alterações: painel Aplicativo com navegação lateral, formulários rotulados, total de pontos, respostas abertas, filtros e consulta rápida de gabaritos, importação/exportação de backup com nomes explícitos, busca no celular sem descartar a correção em curso. Prévia de atividade abre sem aguardar o banco remoto, usando os dados disponíveis e permitindo atualização explícita das questões da nuvem. Prévia do gabarito em HTML A4; PDF sob demanda. O fluxo original de sincronização, armazenamento e autenticação não foi substituído. A identificação V101 foi atualizada na interface e API. Não houve alteração do algoritmo óptico.
+
+Verificação: testes de interface em Chromium com dados simulados (biblioteca, consulta, edição de questões abertas, adição, responsividade e pesquisa móvel). TypeScript comparado à V100: mesmos 3 diagnósticos de módulos ausentes (@netlify/identity e qrcode). Build completo, integração real Netlify e câmera do iPhone precisam ser validados.
+
+Arquivos alterados:
+netlify/functions/scanner-v68.mts
+netlify/shared/scanner-mobile-v68.mjs
+package.json
+src/app-v96.ts
+src/auth.ts
+src/main.ts
+src/scanner-v68.ts
+src/workspace-v84.css
