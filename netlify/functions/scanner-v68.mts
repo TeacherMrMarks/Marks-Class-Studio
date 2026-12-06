@@ -59,12 +59,12 @@ export default async(req:Request)=>{if(req.method==='GET')return new Response(mo
  }
  if(b.action==='app-keys-archive'){if(!idOk(b.id))return fail('Gabarito inválido.');const k=await get<AppKey>('app-key/'+b.id);if(!k)return fail('Gabarito não encontrado.',404);await store.setJSON('app-key/'+b.id,{...k,archived:b.archived===true,updatedAt:new Date().toISOString()});return json({ok:true});}
  if(b.action==='create-link'){const token=random(),id=await hex(token),value:Link={id,origin:new URL(req.url).origin,name:text(b.name,100)||'Acesso móvel',revoked:false,createdAt:new Date().toISOString()};await store.setJSON('link/'+id,value);return json({ok:true,token,origin:value.origin});}
- if(b.action==='links')return json({ok:true,links:await list<Link>('link/'),version:'V102'});
+ if(b.action==='links')return json({ok:true,links:await list<Link>('link/'),version:'V103'});
  if(b.action==='revoke'||b.action==='delete-link'){if(!idOk(b.id))return fail('Link inválido.');const old=await get<Link>('link/'+b.id);if(old){if(b.action==='delete-link')await store.delete('link/'+b.id);else await store.setJSON('link/'+b.id,{...old,revoked:true});}return json({ok:true});}
  if(b.action==='results')return json({ok:true,results:await list('result/')});
 
  if(b.action==='mobile-list'){
-  const keys=await list<AppKey>('app-active/');const rows=await Promise.all(keys.map(async k=>{const p=await get<Print>('print/'+k.printId);return p?{id:k.id,printId:p.id,appKey:k,title:p.title,grade:p.grade,component:p.component,printedCode:p.printedCode||'',opticalCount:p.opticalSheets?.length||0,totalPoints:p.questions.reduce((a,q)=>a+(q.points??0),0)}:null;}));return json({ok:true,prints:rows.filter(Boolean),version:'V102'});
+  const keys=await list<AppKey>('app-active/');const rows=await Promise.all(keys.map(async k=>{const p=await get<Print>('print/'+k.printId);return p?{id:k.id,printId:p.id,appKey:k,title:p.title,grade:p.grade,component:p.component,printedCode:p.printedCode||'',opticalCount:p.opticalSheets?.length||0,totalPoints:p.questions.reduce((a,q)=>a+(q.points??0),0)}:null;}));return json({ok:true,prints:rows.filter(Boolean),version:'V103'});
  }
  if(!mobile||!idOk(b.id))return fail('Avaliação inválida.');const appKey=await get<AppKey>('app-active/'+b.id);if(!appKey)return fail('Gabarito não está ativo. Atualize a lista.',404);const print=await get<Print>('print/'+appKey.printId);if(!print)return fail('Gabarito não encontrado.',404);
  if(b.action==='mobile-rubric')return json({ok:true,questions:print.questions,opticalSheets:print.opticalSheets||[],printId:print.id,printedCode:print.printedCode||''});

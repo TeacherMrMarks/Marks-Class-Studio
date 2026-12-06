@@ -1,0 +1,20 @@
+MARKS CLASS STUDIO V103 — NETLIFY EDITION
+Base: V102 original.
+
+Atualização do aplicativo móvel: interface compacta, filtros de resultados, nota fixa no topo, nota aberta em tempo real com vírgula ou ponto, botões de zero/metade/valor integral, fotografia opcional, ajuste de quatro cantos por arraste ou marcação e confirmação explícita.
+
+Nenhuma alteração nos mecanismos de reconhecimento óptico, QR, armazenamento, sincronização, autenticação ou backup. A API scanner e os arquivos da central foram alterados apenas para identificação V103.
+
+PUBLICAÇÃO INCREMENTAL: substituir os sete arquivos abaixo mantendo seus caminhos. Não excluir os demais arquivos do GitHub. A versão completa contém o projeto inteiro (99 arquivos incluindo este texto). Testar pelo permalink de um deploy bem-sucedido. Gerar um link do scanner pela central V103.
+
+netlify/functions/scanner-v68.mts
+netlify/shared/scanner-mobile-v68.mjs
+package.json
+src/app-v96.ts
+src/auth.ts
+src/main.ts
+src/scanner-v68.ts
+
+VALIDAÇÃO: sintaxe do JavaScript e transpile de TypeScript aprovados; interface testada em Chromium com viewport móvel e dados demonstrativos. Testados soma imediata, vírgula decimal, zero, nota inválida, remoção, botões de nota, filtros, arraste e confirmação de cantos com leitor simulado, retorno à captura e próximo aluno. Build completo e validação em iPhone/Netlify não realizados neste ambiente.
+
+Teste sugerido: use o gabarito de 10 questões (Q8 aberta de 1 ponto), confirme as marcações; se a nota objetiva for 4, atribuir 0,5 deve produzir 4,5/10 e atribuir 1 deve produzir 5/10, desde que não haja outras pendências.
