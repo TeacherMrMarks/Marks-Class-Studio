@@ -1,0 +1,11 @@
+V110 - ajuste fino final do gabarito horizontal
+
+Arquivos alterados:
+- src/professional-v45.css
+- src/optical-v83.ts
+
+O que mudou:
+- Centralização visual refinada do gabarito horizontal.
+- Margens laterais equilibradas entre esquerda e direita.
+- Reserva lateral do QR no modo compacto reduzida novamente para evitar sobra aparente.
+- Mantida a leitura óptica no app.
