@@ -1,0 +1,11 @@
+V109 - Ajuste fino do gabarito horizontal
+
+Arquivos alterados:
+- src/professional-v45.css
+- src/optical-v83.ts
+
+O que mudou:
+- Redução do espaço vazio na lateral direita do quadro de respostas.
+- O bloco agora aproveita praticamente toda a largura interna do retângulo.
+- Reserva óptica do QR Code reduzida ao mínimo necessário.
+- Mantida a lógica de leitura automática para o aplicativo.

@@ -812,11 +812,11 @@ dialog.modal.v65-skill-pdf[open]{display:flex!important;flex-direction:column;ov
 .v472-trash .mks106-trash-buttons{display:flex;gap:6px;flex-wrap:wrap}
 .v472-trash .mks106-purge{color:var(--mks-danger,#a82c37)!important;border-color:var(--mks-danger,#a82c37)!important}
 
-/* V108: horizontal answer sheet with a lateral QR reserve, never an empty bottom strip.
-   Previously saved optical records keep their measured geometry; only new/rebuilt rows use this layout. */
+/* V109: compact horizontal answer sheet, using almost the full width.
+   Keep only a slim optical reserve on the right for the QR code, with no large visible gap. */
 .editor .mks-answer-sheet-v62.mks-sheet-compact-v108,
 .editor .mks-cut-card-v641 .mks-answer-sheet-v62.mks-sheet-compact-v108{
- padding:0 24mm 2mm 4mm!important;min-height:30mm; height:auto!important;
+ padding:0 11mm 2mm 4mm!important;min-height:30mm; height:auto!important;
 }
 .editor .mks-sheet-compact-v108 .mks-sheet-table-v62 td{padding:0 .35mm!important;}
 .editor .mks-sheet-compact-v108 .mks-sheet-number-v62{white-space:nowrap;}
