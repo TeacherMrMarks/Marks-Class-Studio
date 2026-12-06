@@ -802,3 +802,12 @@ dialog.modal.v65-skill-pdf[open]{display:flex!important;flex-direction:column;ov
 /* V88 — never paint the score or a combined inline wrapper. */
 :is(.page,.qb-question-block,.qb-v58-paper) .v75-question-points, :is(.page,.qb-question-block,.qb-v58-paper) .v75-question-points *{background:none!important;box-shadow:none!important;outline:none!important;color:#303030!important;}
 :is(.page,.qb-question-block,.qb-v58-paper) :is(span,font,b,strong,mark,em,u):not(.qb-number):not(.v69-legacy-number):has(.v75-question-points):has(.qb-number,.v69-legacy-number){background:none!important;box-shadow:none!important;}
+
+/* V106: lixeira unificada, sem alterar as operações de atividades. */
+.v472-trash .mks106-trash-tabs{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}
+.v472-trash .mks106-trash-tabs [aria-pressed="true"]{background:#166b72;color:#fff;border-color:#166b72}
+.v472-trash [hidden]{display:none!important}
+.v472-trash .mks106-trash-card{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.v472-trash .mks106-trash-card small{display:block;margin-top:4px}
+.v472-trash .mks106-trash-buttons{display:flex;gap:6px;flex-wrap:wrap}
+.v472-trash .mks106-purge{color:var(--mks-danger,#a82c37)!important;border-color:var(--mks-danger,#a82c37)!important}

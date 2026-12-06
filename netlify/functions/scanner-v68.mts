@@ -12,6 +12,7 @@ type OpticalBubble={number:string;letter:string;x:number;y:number;rx:number;ry:n
 type OpticalSheet={layout?:'v97';index:number;copy:number;qr:{x:number;y:number;w:number;h:number};marker:{rx:number;ry:number};bubbles:OpticalBubble[]};
 type Print={opticalSheets?:OpticalSheet[];scoreRevisionV79?:boolean;printedCode?:string;registeredAt?:string;id:string;documentCode:string;title:string;grade:string;component:string;pageCount:number;questions:Q[];revision:string};
 type AppKey={id:string;printId:string;year:string;term:string;className:string;version:string;archived:boolean;updatedAt:string;deletedAt?:string;wasActive?:boolean;qrAliases?:string[];linked?:boolean;inLibrary?:boolean;legacyDraft?:boolean};
+type PurgedKey={id:string;documentCode:string;printedCode:string;version:string;purgedAt:string};
 type Link={origin?:string;id:string;name:string;revoked:boolean;createdAt:string};
 type Item={index:number;reading:string;score:number;max:number|null;status:string;reason:string};
 const unit=(x:unknown):x is number=>typeof x==='number'&&Number.isFinite(x)&&x>=0&&x<=1;
@@ -36,7 +37,7 @@ export default async(req:Request)=>{if(req.method==='GET')return new Response(mo
    const {id:oldId,registeredAt:_,...base}=latest;const questions=latest.questions.map((q,i)=>({...q,points:desired.questions[i].points}));const revision=await hex(JSON.stringify({oldId,questions:questions.map(q=>q.points)}));const payload={...base,questions,revision,scoreRevisionV79:true};const id=await hex(JSON.stringify(payload));const prior=await get<Print>('print/'+id);if(!prior)await store.setJSON('print/'+id,{...payload,id,registeredAt:new Date().toISOString()});const verified=await get<Print>('print/'+id);if(verified?.id===id)updated++;else pending.push(desired.title);
   }return json({ok:true,updated,pending});
  }
- // V105: one canonical record with explicit library membership. Old keys remain where they were.
+ // V106: one canonical record with explicit library membership. Old keys remain where they were.
  const validKeyPrint=(p:Print|null):p is Print=>!!p&&!!p.title.trim()&&p.questions.length>0&&p.questions.length<=300&&!p.questions.some(q=>q.points===null||!q.number.trim()||!q.correct&&(!q.expected.trim()||/resposta não cadastrada/i.test(q.expected)))&&new Set(p.questions.map(q=>q.number)).size===p.questions.length;
  const belongs=(k:AppKey)=>k.inLibrary!==false;
  // Deleting a legacy activity key is a separate operation: never register or validate answers to trash it.
@@ -46,6 +47,7 @@ export default async(req:Request)=>{if(req.method==='GET')return new Response(mo
   const matches=(await Promise.all((await list<AppKey>('app-key/')).filter(k=>k.version===version).map(async k=>({k,p:await get<Print>('print/'+k.printId)})))).filter(x=>x.p?.documentCode===p.documentCode&&x.p?.printedCode===p.printedCode);
   if(matches.some(x=>!x.k.deletedAt))return fail('Este gabarito já está cadastrado. Reabra o acervo e exclua o registro correspondente.',409);
   if(matches.length)return json({ok:true,skipped:true});
+  if((await list<PurgedKey>('app-purged/')).some(k=>k.documentCode===p.documentCode&&k.printedCode===p.printedCode&&k.version===version))return json({ok:true,skipped:true});
   const printId=await hex(JSON.stringify(p)),id=await hex(JSON.stringify([p.documentCode,p.printedCode,version]));const now=new Date().toISOString();
   if(!await get<Print>('print/'+printId))await store.setJSON('print/'+printId,{...p,id:printId,registeredAt:now});
   const year=text(b.year,4);const k:AppKey={id,printId,year:/^20\d{2}$/.test(year)?year:String(new Date().getFullYear()),term:text(b.term,1),className:text(b.className,100),version,archived:false,linked:true,inLibrary:false,legacyDraft:true,deletedAt:now,updatedAt:now,wasActive:false};
@@ -60,7 +62,21 @@ export default async(req:Request)=>{if(req.method==='GET')return new Response(mo
  // Active copies retain membership only. Legacy active-only backups remain readable.
  const activeKeys=async()=>{const keys=await list<AppKey>('app-active/');return (await Promise.all(keys.map(async k=>await get<AppKey>('app-key/'+k.id)||k))).filter(k=>!k.deletedAt&&!k.archived&&belongs(k)&&!k.legacyDraft);};
  if(b.action==='app-keys-list'||b.action==='app-active-list'||b.action==='app-trash-list'){
-  const keys=b.action==='app-active-list'?await activeKeys():(await list<AppKey>('app-key/')).filter(k=>b.action==='app-trash-list'?!!k.deletedAt:!k.deletedAt&&(b.scope!=='library'||belongs(k)));return json({ok:true,keys:(await Promise.all(keys.map(async k=>({...k,wasActive:b.action==='app-trash-list'?(k.wasActive||!!await get<AppKey>('app-active/'+k.id)):undefined,print:await get<Print>('print/'+k.printId)})))).filter(k=>k.print)});
+  const keys=b.action==='app-active-list'?await activeKeys():(await list<AppKey>('app-key/')).filter(k=>b.action==='app-trash-list'?!!k.deletedAt:!k.deletedAt&&(b.scope!=='library'||belongs(k)));return json({ok:true,...(b.action==='app-trash-list'?{purged:await list<PurgedKey>('app-purged/')}:{ }),keys:(await Promise.all(keys.map(async k=>({...k,wasActive:b.action==='app-trash-list'?(k.wasActive||!!await get<AppKey>('app-active/'+k.id)):undefined,print:await get<Print>('print/'+k.printId)})))).filter(k=>k.print)});
+ }
+ // V106: permanent deletion is only permitted from the trash, never from a live key.
+ if(b.action==='app-keys-purge'){
+  if(!idOk(b.id))return fail('Gabarito inválido.');const k=await get<AppKey>('app-key/'+b.id);
+  if(!k){if(await get<PurgedKey>('app-purged/'+b.id))return json({ok:true,skipped:true});return fail('Gabarito não encontrado.',404);}
+  if(!k.deletedAt)return fail('Envie o gabarito à lixeira antes de excluir definitivamente.',409);
+  if(b.confirm!==true||b.expectedUpdatedAt!==k.updatedAt)return fail('Confirme a exclusão do registro atual. Reabra a lixeira.',409);
+  const p=await get<Print>('print/'+k.printId);const marker:PurgedKey={id:k.id,documentCode:p?.documentCode||'',printedCode:p?.printedCode||'',version:k.version,purgedAt:new Date().toISOString()};
+  await store.setJSON('app-purged/'+k.id,marker);if(!(await get<PurgedKey>('app-purged/'+k.id)))return fail('Exclusão não confirmada.',503);
+  await store.delete('app-active/'+k.id);if(await get<AppKey>('app-active/'+k.id))return fail('Retirada dos ativos não confirmada.',503);
+  const current=await get<AppKey>('app-key/'+k.id);if(!current?.deletedAt||current.updatedAt!==k.updatedAt)return fail('Gabarito alterado. Reabra a lixeira.',409);
+  await store.delete('app-key/'+k.id);if(await get<AppKey>('app-key/'+k.id))return fail('Exclusão não confirmada.',503);
+  // Preserve immutable print snapshots: they can be shared by other keys, old QR cards and results.
+  return json({ok:true});
  }
  if(b.action==='app-keys-delete'||b.action==='app-keys-restore'){
   if(!idOk(b.id))return fail('Gabarito inválido.');const k=await get<AppKey>('app-key/'+b.id);if(!k)return fail('Gabarito não encontrado.',404);
@@ -72,9 +88,10 @@ export default async(req:Request)=>{if(req.method==='GET')return new Response(mo
  }
  if(b.action==='app-active-remove'){if(!idOk(b.id))return fail('Gabarito inválido.');await store.delete('app-active/'+b.id);if(await get<AppKey>('app-active/'+b.id))return fail('Remoção não confirmada.',503);return json({ok:true});}
  if(b.action==='app-active-restore'){
-  if(!idOk(b.id))return fail('Gabarito inválido.');if(await get<AppKey>('app-active/'+b.id))return json({ok:true,skipped:true});const canonical=await get<AppKey>('app-key/'+b.id);if(canonical&&(canonical.deletedAt||canonical.archived||!belongs(canonical)||canonical.legacyDraft))return json({ok:true,skipped:true});const p=cleanPrint(b.snapshot);if(!p)return fail('Backup ativo inválido.');const id=await hex(JSON.stringify(p));if(!await get<Print>('print/'+id))await store.setJSON('print/'+id,{...p,id,registeredAt:new Date().toISOString()});const k:AppKey={id:b.id,printId:id,year:text(b.year,4),term:text(b.term,1),className:text(b.className,100),version:text(b.version,40),archived:false,updatedAt:new Date().toISOString()};await store.setJSON('app-active/'+k.id,k);if(!(await get<AppKey>('app-active/'+k.id)))return fail('Cópia não confirmada.',503);return json({ok:true});
+  if(!idOk(b.id))return fail('Gabarito inválido.');if(await get<PurgedKey>('app-purged/'+b.id))return json({ok:true,skipped:true});if(await get<AppKey>('app-active/'+b.id))return json({ok:true,skipped:true});const canonical=await get<AppKey>('app-key/'+b.id);if(canonical&&(canonical.deletedAt||canonical.archived||!belongs(canonical)||canonical.legacyDraft))return json({ok:true,skipped:true});const p=cleanPrint(b.snapshot);if(!p)return fail('Backup ativo inválido.');const id=await hex(JSON.stringify(p));if(!await get<Print>('print/'+id))await store.setJSON('print/'+id,{...p,id,registeredAt:new Date().toISOString()});const k:AppKey={id:b.id,printId:id,year:text(b.year,4),term:text(b.term,1),className:text(b.className,100),version:text(b.version,40),archived:false,updatedAt:new Date().toISOString()};await store.setJSON('app-active/'+k.id,k);if(!(await get<AppKey>('app-active/'+k.id)))return fail('Cópia não confirmada.',503);return json({ok:true});
  }
  if(b.action==='app-keys-save'){
+  if(b.source==='backup'&&idOk(b.restoreId)&&await get<PurgedKey>('app-purged/'+b.restoreId))return json({ok:true,skipped:true});
   let existing=idOk(b.keyId)?await get<AppKey>('app-key/'+b.keyId):null;
   if(existing?.deletedAt)return fail('Gabarito na lixeira. Restaure antes de editar.',409);
   if(existing&&b.expectedUpdatedAt&&existing.updatedAt!==b.expectedUpdatedAt)return fail('Gabarito alterado em outro dispositivo. Reabra antes de salvar.',409);
@@ -97,7 +114,8 @@ export default async(req:Request)=>{if(req.method==='GET')return new Response(mo
     return json({ok:true,key:existing,skipped:true});
    }
   }
-  const id=existing?.id||(b.source==='backup'&&idOk(b.restoreId)?b.restoreId:linked&&!b.newAfterTrash?await hex(JSON.stringify([print.documentCode,print.printedCode,version])):random());
+  let id=existing?.id||(b.source==='backup'&&idOk(b.restoreId)?b.restoreId:linked&&!b.newAfterTrash?await hex(JSON.stringify([print.documentCode,print.printedCode,version])):random());
+  if(!existing&&b.source!=='backup'&&await get<PurgedKey>('app-purged/'+id))id=random();
   if(b.source==='backup'&&await get<AppKey>('app-key/'+id))return json({ok:true,skipped:true});const previous=existing?await get<Print>('print/'+existing.printId):null;
   // Old printed cards remain valid only if the optical geometry is identical.
   const compatible=!!previous&&JSON.stringify(previous.opticalSheets||[])===JSON.stringify(print.opticalSheets||[])&&previous.documentCode===print.documentCode&&previous.printedCode===print.printedCode;
@@ -106,12 +124,12 @@ export default async(req:Request)=>{if(req.method==='GET')return new Response(mo
  }
  if(b.action==='app-keys-archive'){if(!idOk(b.id))return fail('Gabarito inválido.');const k=await get<AppKey>('app-key/'+b.id);if(!k||k.deletedAt)return fail('Gabarito não encontrado.',404);await store.setJSON('app-key/'+b.id,{...k,archived:b.archived===true,updatedAt:new Date().toISOString()});return json({ok:true});}
  if(b.action==='create-link'){const token=random(),id=await hex(token),value:Link={id,origin:new URL(req.url).origin,name:text(b.name,100)||'Acesso móvel',revoked:false,createdAt:new Date().toISOString()};await store.setJSON('link/'+id,value);return json({ok:true,token,origin:value.origin});}
- if(b.action==='links')return json({ok:true,links:await list<Link>('link/'),version:'V105'});
+ if(b.action==='links')return json({ok:true,links:await list<Link>('link/'),version:'V106'});
  if(b.action==='revoke'||b.action==='delete-link'){if(!idOk(b.id))return fail('Link inválido.');const old=await get<Link>('link/'+b.id);if(old){if(b.action==='delete-link')await store.delete('link/'+b.id);else await store.setJSON('link/'+b.id,{...old,revoked:true});}return json({ok:true});}
  if(b.action==='results')return json({ok:true,results:await list('result/')});
 
  if(b.action==='mobile-list'){
-  const keys=await activeKeys();const rows=await Promise.all(keys.map(async k=>{const p=await get<Print>('print/'+k.printId);return p?{id:k.id,printId:p.id,appKey:k,title:p.title,grade:p.grade,component:p.component,printedCode:p.printedCode||'',opticalCount:p.opticalSheets?.length||0,totalPoints:p.questions.reduce((a,q)=>a+(q.points??0),0)}:null;}));return json({ok:true,prints:rows.filter(Boolean),version:'V105'});
+  const keys=await activeKeys();const rows=await Promise.all(keys.map(async k=>{const p=await get<Print>('print/'+k.printId);return p?{id:k.id,printId:p.id,appKey:k,title:p.title,grade:p.grade,component:p.component,printedCode:p.printedCode||'',opticalCount:p.opticalSheets?.length||0,totalPoints:p.questions.reduce((a,q)=>a+(q.points??0),0)}:null;}));return json({ok:true,prints:rows.filter(Boolean),version:'V106'});
  }
  if(!mobile||!idOk(b.id))return fail('Avaliação inválida.');const member=await get<AppKey>('app-active/'+b.id);const appKey=member&&(await get<AppKey>('app-key/'+b.id)||member);if(!appKey||appKey.archived||appKey.deletedAt||!belongs(appKey)||appKey.legacyDraft)return fail('Gabarito não está ativo. Atualize a lista.',404);const print=await get<Print>('print/'+appKey.printId);if(!print)return fail('Gabarito não encontrado.',404);
  if(b.action==='mobile-rubric')return json({ok:true,questions:print.questions,opticalSheets:print.opticalSheets||[],printId:print.id,qrAliases:appKey.qrAliases||[],printedCode:print.printedCode||''});
