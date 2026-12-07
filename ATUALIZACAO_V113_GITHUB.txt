@@ -1,0 +1,20 @@
+MARKS CLASS STUDIO — V113 — NETLIFY EDITION
+Base: V112 completa. Nenhum dado particular do backup foi incluído neste pacote.
+
+INSTALAÇÃO
+1. Guarde o backup da V112 e o deploy anterior.
+2. Para atualizar a V112, envie todos os arquivos do pacote incremental às mesmas pastas do repositório. Alternativamente, use o pacote completo. Não misture versões dos arquivos do servidor e da interface.
+3. Aguarde o build do Netlify. Teste a V113 pelo Permalink antes de publicar.
+4. Não importe backup automaticamente, não apague o cache nem altere as credenciais ou o banco. Confirme primeiro as atividades, questões, gabaritos e o indicador de sincronização.
+
+NOVIDADES
+- Banco de Questões: botão Variações A–E. Sugestão 1 é a alternativa original. Sugestões 2 e 3 são opcionais e textuais. Cada grupo herda o status correto/incorreto definido no editor da questão. Cadastre apenas variantes com o mesmo valor de verdade da original. A plataforma rejeita duplicações no cadastro.
+- Minhas Atividades > Versões > Embaralhar e criar nova versão: quando há sugestões, usa a V1 como base; V2 prioriza sugestões 2, V3 sugestões 3; se não houver sugestão, utiliza a alternativa original ou embaralhamento tradicional. Versões seguintes misturam conteúdo e posição, procurando evitar combinações já usadas. Os gabaritos e versões já impressos não são reescritos. Vínculos e conteúdos ambíguos ficam sem alteração ou usam somente o embaralhamento seguro existente. Revise os avisos da geração antes de imprimir.
+- Aplicativo: Fotografe e corrija pelo QR (QR e bolinhas na mesma foto). O identificador seleciona o gabarito ativo exato e o bloco. A seleção manual é uma exceção explícita; QR inválido, ambíguo ou inativo não seleciona outro gabarito. Após leitura dos blocos, a correção apresenta resultados e permite pontuar as abertas. Use Próximo aluno para iniciar outra correção. Mantenha as versões vigentes nos Ativos. Se o cartão tiver vários blocos, fotografe todos do mesmo aluno antes de iniciar outro.
+- Cartão misto A4 paisagem: molduras alinhadas em cima e embaixo. Até cinco linhas por aberta; reduz de forma adaptativa (mínimo de três se foram escolhidas pelo menos três) ou usa continuação. A escala e geometria normalizada do quadro óptico são preservadas. Confira a prévia e imprima a 100%.
+- Sincronização: cópias de trabalho de outros dispositivos são indexadas e baixadas sob demanda em Recuperar cópias de trabalho ou Backup completo; o backup local contém somente os dados já disponíveis localmente. Não há remoção de cópias antigas. Evita reenviar cópia inalterada do mesmo dispositivo, verifica hashes de atividades locais e lixeira, consulta a lixeira por segmentos, reconhece exclusões confirmadas pela nuvem, evita reenvios de cópias de lixeira já existentes e mantém erros de consulta até uma nova confirmação. O intervalo de repetição após erro é maior. Chaves dos bancos e mecanismo de autenticação mantidos.
+
+VALIDAÇÃO
+- Testes isolados em Chromium: seleção de sugestões 2/3, geração posterior, vínculo da letra correta, preservação do original, fallback tradicional, estrutura de três avaliações do backup (alguns vínculos legados não permitem variação segura); cálculo das dimensões do cartão com 1/3/4/6/12 abertas usando simulador PDF; identificação de dois QR e rejeição de códigos inativos/blocos inválidos; recuperação simulada de 52 cópias de outros dispositivos sob demanda, sem reenvio de cópia inalterada.
+- Verificação TypeScript: mesmos três diagnósticos de dependências externas ausentes que a V112 neste ambiente (@netlify/identity e qrcode). Sem novos diagnósticos identificados. Sintaxe JS do Scanner verificada.
+- NÃO validado aqui: build completo do Netlify, impressão PDF real, captura real pelo iPhone e sincronização real com sua conta. Teste antes de publicar.
