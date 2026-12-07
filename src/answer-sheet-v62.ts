@@ -1,13 +1,13 @@
 // Student answer sheet; intentionally independent of the teacher's answer key.
-export type AnswerSheetV62={position:'start'|'end'|'cut';mode:'auto'|'manual';count:number;alternatives:number;open:number[];selected?:number[]};
+export type AnswerSheetV62={position:'start'|'end'|'cut';mode:'auto'|'manual';count:number;alternatives:number;open:number[];openLines?:number;selected?:number[]};
 type Link={number?:number;numbered?:boolean};
 type SheetDocument={pages:{html:string}[];answerSheetV62?:AnswerSheetV62;questionLinks?:Record<string,Link>};
-export type SheetQuestionV62={label:string;letters:string[]};
+export type SheetQuestionV62={label:string;letters:string[];lines?:number};
 const rowSelector='.mks-answer-sheet-v62';
 const numeric=(v:unknown,min:number,max:number,fallback:number)=>{const n=Number(v);return Number.isInteger(n)&&n>=min&&n<=max?n:fallback;};
 export function normalizeSheetV62(value:unknown):AnswerSheetV62|undefined{
  if(!value||typeof value!=='object')return undefined;const v=value as Partial<AnswerSheetV62>;if(v.position!=='start'&&v.position!=='end'&&v.position!=='cut')return undefined;
- const count=numeric(v.count,1,300,10);const mode=v.mode==='manual'?'manual':'auto';return {position:v.position,mode,count,alternatives:numeric(v.alternatives,2,10,5),open:Array.isArray(v.open)?[...new Set(v.open.filter(n=>Number.isInteger(n)&&n>=1&&n<=count))]:[],selected:Array.isArray(v.selected)?[...new Set(v.selected.filter(n=>Number.isInteger(n)&&n>=1&&n<=(mode==='manual'?count:Number.MAX_SAFE_INTEGER)))].sort((a,b)=>a-b):undefined};
+ const count=numeric(v.count,1,300,10);const mode=v.mode==='manual'?'manual':'auto';return {position:v.position,mode,count,alternatives:numeric(v.alternatives,2,10,5),open:Array.isArray(v.open)?[...new Set(v.open.filter(n=>Number.isInteger(n)&&n>=1&&n<=count))]:[],...(typeof v.openLines==='number'&&Number.isInteger(v.openLines)&&v.openLines>=1&&v.openLines<=5?{openLines:v.openLines}:{}),selected:Array.isArray(v.selected)?[...new Set(v.selected.filter(n=>Number.isInteger(n)&&n>=1&&n<=(mode==='manual'?count:Number.MAX_SAFE_INTEGER)))].sort((a,b)=>a-b):undefined};
 }
 function plain(e:Element){return (e.textContent||'').replace(/[\u200b\ufeff]/g,'').trim();}
 function labelOf(e:Element){return plain(e).match(/^(\d+)\s*[.)](?!\d)/)?.[1];}
@@ -39,13 +39,13 @@ export function detectSheetQuestionsV62(roots:ParentNode[],links:Record<string,L
 export function sheetQuestionsV62(config:AnswerSheetV62,roots:ParentNode[],links:Record<string,Link>={}):SheetQuestionV62[]{
  const candidates=config.mode==='auto'?detectSheetQuestionsV62(roots,links):Array.from({length:config.count},(_,i)=>({label:String(i+1),letters:config.open.includes(i+1)?[]:Array.from({length:config.alternatives},(_,j)=>String.fromCharCode(65+j))}));
  const selected=config.selected===undefined?null:new Set(config.selected);
- return candidates.filter(q=>q.letters.length>=2&&(!selected||selected.has(Number(q.label))));
+ return candidates.filter(q=>(q.letters.length>=2||!!config.openLines)&&(!selected||selected.has(Number(q.label)))).map(q=>q.letters.length>=2?q:{...q,letters:[],lines:config.openLines});
 }
 export function createSheetRowsV632(questions:SheetQuestionV62[]){
  const rows:HTMLElement[]=[];const chunks:SheetQuestionV62[][]=[];
  // Up to fifteen columns; retain the existing optical API limit of 100 bubbles per block.
  let chunk:SheetQuestionV62[]=[],bubbleCount=0;
- for(const q of questions){if(chunk.length&&(chunk.length>=15||bubbleCount+q.letters.length>100)){chunks.push(chunk);chunk=[];bubbleCount=0;}chunk.push(q);bubbleCount+=q.letters.length;}
+ for(const q of questions.filter(q=>q.letters.length>=2)){if(chunk.length&&(chunk.length>=15||bubbleCount+q.letters.length>100)){chunks.push(chunk);chunk=[];bubbleCount=0;}chunk.push(q);bubbleCount+=q.letters.length;}
  if(chunk.length)chunks.push(chunk);
  for(const [index,chunk] of chunks.entries()){
   const row=document.createElement('div');row.className='mks-answer-sheet-v62 mks-sheet-compact-v108';row.contentEditable='false';
@@ -54,6 +54,13 @@ export function createSheetRowsV632(questions:SheetQuestionV62[]){
   for(const q of chunk){const td=tr.insertCell(),num=document.createElement('div');num.className='mks-sheet-number-v62';num.textContent=q.label.padStart(2,'0');td.append(num);
    for(const letter of q.letters){const bubble=document.createElement('span');bubble.className='mks-sheet-bubble-v62';bubble.textContent=letter;td.append(bubble);}
   }row.append(table);rows.push(row);
+ }
+ // Separate printable writing boxes, intentionally outside every optical rectangle.
+ for(const q of questions.filter(q=>!q.letters.length&&q.lines)){
+  const row=document.createElement('div');row.className='mks-answer-sheet-v62 mks-sheet-open-only-v111';row.contentEditable='false';
+  const title=document.createElement('div');title.className='mks-sheet-title-v62';title.textContent='QUESTÃO '+q.label.padStart(2,'0')+' — ABERTA';row.append(title);
+  for(let i=0;i<(q.lines||0);i++){const line=document.createElement('div');line.className='mks-sheet-writing-line-v111';row.append(line);}
+  rows.push(row);
  }return rows;
 }
 function meaningful(n:Node):boolean{if(n instanceof Element)return !!plain(n)||n.matches('img,table,hr,.image-placeholder,.ped-answer-line,.mks-response-fill')||!!n.querySelector('img,table,hr,.image-placeholder,.ped-answer-line,.mks-response-fill');return !!n.textContent?.trim();}

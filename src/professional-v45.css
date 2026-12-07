@@ -825,3 +825,7 @@ dialog.modal.v65-skill-pdf[open]{display:flex!important;flex-direction:column;ov
 .page.mks-v83-conventional .editor .mks-answer-sheet-v62.mks-sheet-compact-v108{
  padding:0 4mm 2mm!important;min-height:0;
 }
+
+/* V111: optional writing spaces in the editor, not optical targets. */
+.editor .mks-answer-sheet-v62.mks-sheet-open-only-v111,.editor .mks-cut-card-v641 .mks-answer-sheet-v62.mks-sheet-open-only-v111,.page.mks-v83-conventional .editor .mks-answer-sheet-v62.mks-sheet-open-only-v111{padding:0 5.5mm 2mm!important;min-height:0!important;height:auto!important;}
+.editor .mks-sheet-writing-line-v111{box-sizing:border-box;width:100%;height:7mm;border-bottom:.23mm solid #8c9eac;margin:0!important;}

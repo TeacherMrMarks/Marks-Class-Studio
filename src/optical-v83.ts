@@ -7,7 +7,7 @@ const round=(n:number)=>Math.round(n*1000000)/1000000;
 // Measure the actual export DOM, after pagination, zoom normalization and print protection.
 export function measureOpticalV83(root:HTMLElement,page:number,dims:{width:number;height:number},previous:OpticalPlacementV83[]):OpticalPlacementV83[]{
  const base=root.getBoundingClientRect();if(!base.width||!base.height)throw Error('Não foi possível medir a página.');const sx=dims.width/base.width,sy=dims.height/base.height;const copies=new Map<Element,number>();let nextCopy=Math.max(0,...previous.map(p=>p.geometry.copy));
- return [...root.querySelectorAll<HTMLElement>('.mks-answer-sheet-v62')].map((row,i)=>{
+ return [...root.querySelectorAll<HTMLElement>('.mks-answer-sheet-v62:not(.mks-sheet-open-only-v111)')].map((row,i)=>{
   const r=row.getBoundingClientRect();const x=(r.left-base.left)*sx,y=(r.top-base.top)*sy,w=r.width*sx,h=r.height*sy;
   const card=row.closest('.mks-cut-card-v641');let copy=0;if(card){if(!copies.has(card))copies.set(card,++nextCopy);copy=copies.get(card)!;}
   const compact=row.classList.contains('mks-sheet-compact-v108');

@@ -1,0 +1,28 @@
+MARKS CLASS STUDIO — V111 NETLIFY EDITION
+Base: V110.
+
+- Aplicativo > Biblioteca de Gabaritos: imprimir cartão misto ou exclusivamente aberto; configurar 1–5 linhas e inclusão opcional de enunciado; 1, 2, 3, 4 ou 6 cartões por folha.
+- Cartão misto: moldura original de 94 × 132 mm, com painel de escrita separado. Por segurança, até 2 por folha; se necessário, reduzir para 1 e criar folhas de continuação. Prévia informa a quantidade efetiva.
+- Para leitura, fotografe apenas o quadro preto das objetivas (incluindo os quatro cantos e QR). Questões abertas corrigidas manualmente, com foto opcional.
+- Cartões somente abertos: QR seleciona gabarito ativo, sem acionar leitura de bolinhas.
+- Editor principal: opção de linhas nas abertas, separadas do quadro óptico; conferir seleção de questões detectadas.
+- Identificação visual/API/pacote atualizada para V111.
+- Sem alterações no motor OMR, sincronização, armazenamento, autenticação e configuração do Netlify.
+
+TESTES: comandos de desenho simulados, limites A4, geometria das bolinhas, QR e OMR sobre imagem sintética passaram. TypeScript executado, sem diagnósticos novos além dos módulos não instalados (@netlify/identity e qrcode); build completo, PDF real e câmera do iPhone não verificados neste ambiente.
+
+PUBLICAÇÃO: substitua apenas os arquivos de código nas pastas correspondentes do GitHub; o TXT é para leitura. Teste pelo Permalink antes de publicar. Imprima em tamanho real (100%).
+
+Arquivos alterados:
+- package.json
+- src/auth.ts
+- src/main.ts
+- src/workspace-v84.css
+- src/app-v96.ts
+- src/answer-sheet-v62.ts
+- src/scanner-v68.ts
+- src/professional-v45.css
+- src/optical-v83.ts
+- src/cards-v90.ts
+- netlify/shared/scanner-mobile-v68.mjs
+- netlify/functions/scanner-v68.mts
