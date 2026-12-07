@@ -17,6 +17,6 @@ export function setupNavCountsV61(nav:HTMLElement,items:readonly CounterV61[],in
  const entries=items.flatMap(item=>{const button=nav.querySelector<HTMLButtonElement>('#'+item.id);if(!button)return [];const badge=document.createElement('span');badge.className='mks-nav-count-v61';badge.textContent='…';badge.setAttribute('aria-label','Total ainda não calculado: '+item.label);button.append(badge);return [{item,badge}];});
  const update=()=>{if(nav.hidden||document.hidden)return;for(const {item,badge} of entries){try{const count=item.read();if(!Number.isSafeInteger(count)||count<0)throw Error('Contagem inválida');const text=fmt.format(count);if(badge.textContent!==text){badge.textContent=text;badge.title=text+' — '+item.label;badge.setAttribute('aria-label',badge.title);}}catch{badge.textContent='—';badge.title='Total indisponível — '+item.label;badge.setAttribute('aria-label',badge.title);}}};
  const observer=new MutationObserver(update);observer.observe(nav,{attributes:true,attributeFilter:['hidden']});
- const timer=window.setInterval(update,interval);document.addEventListener('visibilitychange',update);window.addEventListener('storage',update);update();
- return ()=>{observer.disconnect();window.clearInterval(timer);document.removeEventListener('visibilitychange',update);window.removeEventListener('storage',update);};
+ const timer=window.setInterval(update,interval);document.addEventListener('visibilitychange',update);window.addEventListener('storage',update);window.addEventListener('mks-key-counts-v112',update);update();
+ return ()=>{observer.disconnect();window.clearInterval(timer);document.removeEventListener('visibilitychange',update);window.removeEventListener('storage',update);window.removeEventListener('mks-key-counts-v112',update);};
 }

@@ -209,3 +209,6 @@ dialog.modal.mks104-picker[open]>.v31-body{display:flex!important;flex-direction
 
 /* V111: configurações de impressão de respostas abertas. */
 .mks-app101 .app111-open-options{display:flex;flex-wrap:wrap;align-items:center;gap:10px;flex:1 1 100%;padding:8px;border:1px solid var(--a-border);border-radius:8px}.mks-app101 .app111-open-controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.mks-app101 .app111-open-controls[hidden]{display:none!important}.mks-app101 .app111-check{display:flex;flex-direction:row;align-items:center;gap:6px;width:auto!important;font-size:13px}.mks-app101 .app111-check input{width:16px!important;height:16px!important;min-height:0!important;accent-color:#168078}
+
+/* V112: confirmed totals in correction sidebar. */
+.mks-app101 .app112-count{margin-left:auto;font-size:11px;font-weight:700;padding:2px 6px;border-radius:5px;background:var(--a-soft);color:var(--a-text);font-variant-numeric:tabular-nums;flex:none}

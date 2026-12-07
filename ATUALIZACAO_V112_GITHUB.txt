@@ -1,0 +1,10 @@
+MARKS CLASS STUDIO — V112 NETLIFY EDITION
+Base: V111. Não há migração de dados ou mudança nas chaves de armazenamento.
+
+1. Cartões mistos ou exclusivamente discursivos: PDF A4 paisagem, faixa de título azul, questões abertas em blocos e linhas com melhor aproveitamento da largura. O cartão objetivo mantém geometria relativa e QR originais. Cartões somente objetivos preservam o layout retrato anterior. A quantidade por folha é ajustada se as respostas não couberem, com aviso na prévia.
+2. Contadores: acervo, biblioteca e ativos usam registros atuais do servidor, excluem lixeira e arquivados; antigos não vinculados têm contagem separada. Contagens locais de atividades e questões continuam lendo os registros atuais. Não há polling de rede contínuo; consulta ao abrir o menu ou após ações na central.
+3. Número de versão atualizado na central, login e scanner.
+
+ATUALIZAÇÃO: substitua os arquivos correspondentes no repositório GitHub. O arquivo de instruções anterior pode ser removido para manter a lista de arquivos limpa. Faça deploy e abra o permalink para teste. Preserve os dados existentes, não importe backup sem necessidade.
+
+VALIDAÇÃO: testes em memória com layout A4 paisagem, coordenadas e QR normalizados, leitura OMR em imagem sintética, múltiplas páginas e contadores. TypeScript apresenta somente os três diagnósticos já existentes no ambiente sem os módulos @netlify/identity e qrcode. Build real, impressão e iPhone ainda precisam ser validados no Netlify.

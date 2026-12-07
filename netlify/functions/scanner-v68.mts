@@ -37,7 +37,7 @@ export default async(req:Request)=>{if(req.method==='GET')return new Response(mo
    const {id:oldId,registeredAt:_,...base}=latest;const questions=latest.questions.map((q,i)=>({...q,points:desired.questions[i].points}));const revision=await hex(JSON.stringify({oldId,questions:questions.map(q=>q.points)}));const payload={...base,questions,revision,scoreRevisionV79:true};const id=await hex(JSON.stringify(payload));const prior=await get<Print>('print/'+id);if(!prior)await store.setJSON('print/'+id,{...payload,id,registeredAt:new Date().toISOString()});const verified=await get<Print>('print/'+id);if(verified?.id===id)updated++;else pending.push(desired.title);
   }return json({ok:true,updated,pending});
  }
- // V111: one canonical record with explicit library membership. Old keys remain where they were.
+ // V112: one canonical record with explicit library membership. Old keys remain where they were.
  const validKeyPrint=(p:Print|null):p is Print=>!!p&&!!p.title.trim()&&p.questions.length>0&&p.questions.length<=300&&!p.questions.some(q=>q.points===null||!q.number.trim()||!q.correct&&(!q.expected.trim()||/resposta não cadastrada/i.test(q.expected)))&&new Set(p.questions.map(q=>q.number)).size===p.questions.length;
  const belongs=(k:AppKey)=>k.inLibrary!==false;
  // Deleting a legacy activity key is a separate operation: never register or validate answers to trash it.
@@ -61,10 +61,17 @@ export default async(req:Request)=>{if(req.method==='GET')return new Response(mo
  }
  // Active copies retain membership only. Legacy active-only backups remain readable.
  const activeKeys=async()=>{const keys=await list<AppKey>('app-active/');return (await Promise.all(keys.map(async k=>await get<AppKey>('app-key/'+k.id)||k))).filter(k=>!k.deletedAt&&!k.archived&&belongs(k)&&!k.legacyDraft);};
+ // V112: count current records, not old answer text embedded in saved activities.
+ if(b.action==='app-counts-v112'){
+  const [keys,active]=await Promise.all([list<AppKey>('app-key/'),list<AppKey>('app-active/')]);
+  const byId=new Map(keys.map(k=>[k.id,k]));const live=[...byId.values()].filter(k=>!k.deletedAt&&!k.archived);const archived=[...byId.values()].filter(k=>!k.deletedAt&&k.archived);
+  const activeIds=new Set(active.map(k=>byId.get(k.id)||k).filter(k=>!k.deletedAt&&!k.archived&&belongs(k)&&!k.legacyDraft).map(k=>k.id));
+  return json({ok:true,counts:{teacher:live.length,library:live.filter(belongs).length,active:activeIds.size,trash:[...byId.values()].filter(k=>!!k.deletedAt).length,archivedTeacher:archived.length,archivedLibrary:archived.filter(belongs).length}});
+ }
  if(b.action==='app-keys-list'||b.action==='app-active-list'||b.action==='app-trash-list'){
   const keys=b.action==='app-active-list'?await activeKeys():(await list<AppKey>('app-key/')).filter(k=>b.action==='app-trash-list'?!!k.deletedAt:!k.deletedAt&&(b.scope!=='library'||belongs(k)));return json({ok:true,...(b.action==='app-trash-list'?{purged:await list<PurgedKey>('app-purged/')}:{ }),keys:(await Promise.all(keys.map(async k=>({...k,wasActive:b.action==='app-trash-list'?(k.wasActive||!!await get<AppKey>('app-active/'+k.id)):undefined,print:await get<Print>('print/'+k.printId)})))).filter(k=>k.print)});
  }
- // V111: permanent deletion is only permitted from the trash, never from a live key.
+ // V112: permanent deletion is only permitted from the trash, never from a live key.
  if(b.action==='app-keys-purge'){
   if(!idOk(b.id))return fail('Gabarito inválido.');const k=await get<AppKey>('app-key/'+b.id);
   if(!k){if(await get<PurgedKey>('app-purged/'+b.id))return json({ok:true,skipped:true});return fail('Gabarito não encontrado.',404);}
@@ -124,12 +131,12 @@ export default async(req:Request)=>{if(req.method==='GET')return new Response(mo
  }
  if(b.action==='app-keys-archive'){if(!idOk(b.id))return fail('Gabarito inválido.');const k=await get<AppKey>('app-key/'+b.id);if(!k||k.deletedAt)return fail('Gabarito não encontrado.',404);await store.setJSON('app-key/'+b.id,{...k,archived:b.archived===true,updatedAt:new Date().toISOString()});return json({ok:true});}
  if(b.action==='create-link'){const token=random(),id=await hex(token),value:Link={id,origin:new URL(req.url).origin,name:text(b.name,100)||'Acesso móvel',revoked:false,createdAt:new Date().toISOString()};await store.setJSON('link/'+id,value);return json({ok:true,token,origin:value.origin});}
- if(b.action==='links')return json({ok:true,links:await list<Link>('link/'),version:'V111'});
+ if(b.action==='links')return json({ok:true,links:await list<Link>('link/'),version:'V112'});
  if(b.action==='revoke'||b.action==='delete-link'){if(!idOk(b.id))return fail('Link inválido.');const old=await get<Link>('link/'+b.id);if(old){if(b.action==='delete-link')await store.delete('link/'+b.id);else await store.setJSON('link/'+b.id,{...old,revoked:true});}return json({ok:true});}
  if(b.action==='results')return json({ok:true,results:await list('result/')});
 
  if(b.action==='mobile-list'){
-  const keys=await activeKeys();const rows=await Promise.all(keys.map(async k=>{const p=await get<Print>('print/'+k.printId);return p?{id:k.id,printId:p.id,appKey:k,title:p.title,grade:p.grade,component:p.component,printedCode:p.printedCode||'',opticalCount:p.opticalSheets?.length||0,totalPoints:p.questions.reduce((a,q)=>a+(q.points??0),0)}:null;}));return json({ok:true,prints:rows.filter(Boolean),version:'V111'});
+  const keys=await activeKeys();const rows=await Promise.all(keys.map(async k=>{const p=await get<Print>('print/'+k.printId);return p?{id:k.id,printId:p.id,appKey:k,title:p.title,grade:p.grade,component:p.component,printedCode:p.printedCode||'',opticalCount:p.opticalSheets?.length||0,totalPoints:p.questions.reduce((a,q)=>a+(q.points??0),0)}:null;}));return json({ok:true,prints:rows.filter(Boolean),version:'V112'});
  }
  if(!mobile||!idOk(b.id))return fail('Avaliação inválida.');const member=await get<AppKey>('app-active/'+b.id);const appKey=member&&(await get<AppKey>('app-key/'+b.id)||member);if(!appKey||appKey.archived||appKey.deletedAt||!belongs(appKey)||appKey.legacyDraft)return fail('Gabarito não está ativo. Atualize a lista.',404);const print=await get<Print>('print/'+appKey.printId);if(!print)return fail('Gabarito não encontrado.',404);
  if(b.action==='mobile-rubric')return json({ok:true,questions:print.questions,opticalSheets:print.opticalSheets||[],printId:print.id,qrAliases:appKey.qrAliases||[],printedCode:print.printedCode||''});
