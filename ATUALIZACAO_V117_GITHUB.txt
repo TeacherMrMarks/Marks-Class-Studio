@@ -1,9 +1,12 @@
-MARKS CLASS STUDIO V117 — NETLIFY
+MARKS CLASS STUDIO V118 — NETLIFY EDITION
+Base: V117 completa.
 
-Atualização sobre V116 com correção do menu de backup.
-Extraia o ZIP e envie os arquivos mantendo as pastas src, netlify, public e scripts conforme o pacote. Substitua os existentes. O TXT de instruções pode ficar apenas no seu computador. Não limpe o armazenamento do navegador. Não envie o JSON privado ao GitHub.
+ATUALIZAÇÃO: extraia o ZIP incremental na raiz do repositório, substituindo os arquivos correspondentes e conservando as pastas src e netlify. Faça deploy pelo Netlify. Não importe novamente o JSON de variações. Faça backup antes.
 
-As variações já sincronizadas são reutilizadas. Não é necessária nova importação.
-Em Minhas Atividades > Versões > Atualizar níveis e variações do banco, confira o resultado; vínculos não confirmados exigem revisão. O sistema também tenta atualizar a original automaticamente ao sincronizar o banco. Não altera o conteúdo impresso de versões anteriores nem exclui gabaritos. Para obter a nova disposição de bolinhas em cartões antigos, gere um novo registro/gabarito a partir da atividade ou uma nova versão. Reimpressões preservam as coordenadas anteriores.
+VERSÕES: Minhas Atividades > Versões > Gerar várias versões por nível. A original é preservada. Para nível específico todas as questões devem ter classificação compatível. Limite de 100 novas versões por lote; os códigos anteriores são preservados e exibidos com quatro dígitos.
 
-Testes isolados: 5 versões de cada nível, gabarito correspondente, geometria registrada/QR, 3 avaliações do backup (18 vínculos confirmados, 12 não confirmados). Build completo não validado: dependências @netlify/identity e qrcode indisponíveis no ambiente. Teste pelo Permalink, depois no iPhone.
+PDF: individual permanece; PDF todas as versões ou versões personalizadas por quantidade. Até 300 cadernos e 1200 páginas por arquivo; cada caderno começa em página própria. PDF em lote destina-se aos cadernos, sem acrescentar folha de cartões de recorte; gere os cartões à parte.
+
+CARTÃO UNIVERSAL: escolha versões de estrutura idêntica (numeração, objetivas e abertas, alternativas). Até cinco alternativas consecutivas A–E; 10 objetivas por bloco; quatro dígitos em cada bloco. É necessário registrar e ativar os gabaritos. 1 a 300 alunos por geração e 1000 cartões por arquivo. Objetivas: 4 por A4; mistas com painel de abertas: A4 paisagem, painel na primeira folha de cada aluno; se houver excesso de abertas, responda na prova. O QR identifica grupo imutável de registros; código marcado identifica o caderno. Alterar ou desativar um gabarito do grupo exige regenerar o cartão; o aplicativo não troca automaticamente de revisão. No caso de dúvida de leitura, confirmar manualmente pelo código impresso no caderno ou refotografar. Não há IA paga. A identificação universal é registrada na nuvem; o backup anterior não inclui esses grupos, portanto em restauração para outra base gere os cartões novamente.
+
+TESTES: leitura óptica sintética com 0312, 1000, 9999, 0001, dígito duplo e em branco; reconhecimento automático do contorno no exemplo 0312; servidor em memória com registro, ativação, códigos inválidos, chave desativada e token inválido. JavaScript móvel verificado por node --check. TypeScript analisado: apenas módulos externos ausentes (@netlify/identity, qrcode), também necessários na base V117. Build completo no Netlify, impressão e fotografia pelo iPhone ainda precisam ser validados.

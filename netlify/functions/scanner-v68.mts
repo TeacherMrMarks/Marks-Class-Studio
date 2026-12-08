@@ -61,6 +61,25 @@ export default async(req:Request)=>{if(req.method==='GET')return new Response(mo
  }
  // Active copies retain membership only. Legacy active-only backups remain readable.
  const activeKeys=async()=>{const keys=await list<AppKey>('app-active/');return (await Promise.all(keys.map(async k=>await get<AppKey>('app-key/'+k.id)||k))).filter(k=>!k.deletedAt&&!k.archived&&belongs(k)&&!k.legacyDraft);};
+ // V118: universal QR binds an immutable roster to exact active print revisions.
+ type UniversalMember118={code:string;keyId:string;printId:string};
+ type Universal118={id:string;members:UniversalMember118[];sheets:OpticalSheet[]};
+ const code118=(v:unknown):v is string=>typeof v==='string'&&/^\d{4}$/.test(v)&&v!=='0000';
+ if(b.action==='universal-register118'){
+  if(mobile||!Array.isArray(b.members)||!b.members.length||b.members.length>9999)return fail('Seleção de versões inválida.');
+  const members:UniversalMember118[]=b.members.map((m:any)=>({code:m?.code,keyId:m?.keyId,printId:m?.printId}));
+  if(members.some(m=>!code118(m.code)||!idOk(m.keyId)||!idOk(m.printId))||new Set(members.map(m=>m.code)).size!==members.length||new Set(members.map(m=>m.keyId)).size!==members.length)return fail('Códigos ou gabaritos duplicados/inválidos.');
+  let first:Print|undefined;const structure=(p:Print)=>JSON.stringify([p.documentCode,p.questions.map(q=>[q.number,!!q.correct]),(p.opticalSheets||[]).map(sh=>sh.bubbles.map(x=>[x.number,x.letter]))]);
+  for(const m of members){const active=await get<AppKey>('app-active/'+m.keyId),key=await get<AppKey>('app-key/'+m.keyId),p=await get<Print>('print/'+m.printId);if(!active||!key||key.printId!==m.printId||key.archived||key.deletedAt||!belongs(key)||key.legacyDraft||!validKeyPrint(p)||String(p.printedCode||'').padStart(4,'0')!==m.code||!p.opticalSheets?.length)return fail('Gabarito não ativo ou incompatível: '+m.code,409);if(!first)first=p;else if(structure(first)!==structure(p))return fail('Estruturas distintas; gere grupos separados.',409);}
+  const sheets:OpticalSheet[]=first!.opticalSheets!.map((sh,index)=>{const nums=[...new Set(sh.bubbles.map(x=>x.number))];return {layout:'v97',index,copy:0,qr:{x:72/94,y:110/132,w:18/94,h:18/132},marker:{rx:.35/94,ry:.35/132},bubbles:nums.flatMap((n,i)=>sh.bubbles.filter(x=>x.number===n).map(x=>({...x,x:(15+(x.letter.charCodeAt(0)-65)*7.3)/94,y:(45+i*7.1)/132,rx:2.5/94,ry:2.5/132})))};});
+  if(sheets.some(sh=>sh.bubbles.some(x=>!/^[A-E]$/.test(x.letter))||new Set(sh.bubbles.map(x=>x.number)).size>10))return fail('Modelo óptico incompatível.');
+  const id=await hex(JSON.stringify({members,sheets}));const group:Universal118={id,members,sheets};if(!await get<Universal118>('universal118/'+id))await store.setJSON('universal118/'+id,group);if((await get<Universal118>('universal118/'+id))?.id!==id)return fail('Grupo não confirmado.',503);return json({ok:true,id});
+ }
+ if(b.action==='mobile-universal118'||b.action==='mobile-universal-resolve118'){
+  if(!mobile||!idOk(b.group)||!Number.isSafeInteger(b.block)||b.block<0)return fail('QR universal inválido.');const group=await get<Universal118>('universal118/'+b.group);if(!group||!group.sheets[b.block])return fail('Cartão universal não registrado.',404);
+  if(b.action==='mobile-universal118')return json({ok:true,sheet:group.sheets[b.block]});
+  if(!code118(b.code))return fail('Código inválido: use quatro dígitos.');const m=group.members.find(m=>m.code===b.code);if(!m)return fail('Código não pertence a esta avaliação.',404);const active=await get<AppKey>('app-active/'+m.keyId),k=await get<AppKey>('app-key/'+m.keyId);if(!active||!k||k.printId!==m.printId||k.deletedAt||k.archived||!belongs(k)||k.legacyDraft)return fail('Gabarito deste caderno não está ativo ou foi alterado. Confira a central.',409);return json({ok:true,target:{id:m.keyId,printId:m.printId,block:b.block},sheets:group.sheets});
+ }
  // V117: count current records, not old answer text embedded in saved activities.
  if(b.action==='app-counts-v112'){
   const [keys,active]=await Promise.all([list<AppKey>('app-key/'),list<AppKey>('app-active/')]);
@@ -131,12 +150,12 @@ export default async(req:Request)=>{if(req.method==='GET')return new Response(mo
  }
  if(b.action==='app-keys-archive'){if(!idOk(b.id))return fail('Gabarito inválido.');const k=await get<AppKey>('app-key/'+b.id);if(!k||k.deletedAt)return fail('Gabarito não encontrado.',404);await store.setJSON('app-key/'+b.id,{...k,archived:b.archived===true,updatedAt:new Date().toISOString()});return json({ok:true});}
  if(b.action==='create-link'){const token=random(),id=await hex(token),value:Link={id,origin:new URL(req.url).origin,name:text(b.name,100)||'Acesso móvel',revoked:false,createdAt:new Date().toISOString()};await store.setJSON('link/'+id,value);return json({ok:true,token,origin:value.origin});}
- if(b.action==='links')return json({ok:true,links:await list<Link>('link/'),version:'V117'});
+ if(b.action==='links')return json({ok:true,links:await list<Link>('link/'),version:'V118'});
  if(b.action==='revoke'||b.action==='delete-link'){if(!idOk(b.id))return fail('Link inválido.');const old=await get<Link>('link/'+b.id);if(old){if(b.action==='delete-link')await store.delete('link/'+b.id);else await store.setJSON('link/'+b.id,{...old,revoked:true});}return json({ok:true});}
  if(b.action==='results')return json({ok:true,results:await list('result/')});
 
  if(b.action==='mobile-list'){
-  const keys=await activeKeys();const rows=await Promise.all(keys.map(async k=>{const p=await get<Print>('print/'+k.printId);return p?{id:k.id,printId:p.id,appKey:k,title:p.title,grade:p.grade,component:p.component,printedCode:p.printedCode||'',opticalCount:p.opticalSheets?.length||0,totalPoints:p.questions.reduce((a,q)=>a+(q.points??0),0)}:null;}));return json({ok:true,prints:rows.filter(Boolean),version:'V117'});
+  const keys=await activeKeys();const rows=await Promise.all(keys.map(async k=>{const p=await get<Print>('print/'+k.printId);return p?{id:k.id,printId:p.id,appKey:k,title:p.title,grade:p.grade,component:p.component,printedCode:p.printedCode||'',opticalCount:p.opticalSheets?.length||0,totalPoints:p.questions.reduce((a,q)=>a+(q.points??0),0)}:null;}));return json({ok:true,prints:rows.filter(Boolean),version:'V118'});
  }
  if(!mobile||!idOk(b.id))return fail('Avaliação inválida.');const member=await get<AppKey>('app-active/'+b.id);const appKey=member&&(await get<AppKey>('app-key/'+b.id)||member);if(!appKey||appKey.archived||appKey.deletedAt||!belongs(appKey)||appKey.legacyDraft)return fail('Gabarito não está ativo. Atualize a lista.',404);const print=await get<Print>('print/'+appKey.printId);if(!print)return fail('Gabarito não encontrado.',404);
  if(b.action==='mobile-rubric')return json({ok:true,questions:print.questions,opticalSheets:print.opticalSheets||[],printId:print.id,qrAliases:appKey.qrAliases||[],printedCode:print.printedCode||''});

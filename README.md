@@ -1,3 +1,7 @@
+# V118 — Cartão-resposta universal e geração em lote
+
+Consulte `ATUALIZACAO_V117_GITHUB.txt` (nome mantido para respeitar o limite de arquivos) para instalação, limites, fluxo e testes da V118. A atualização não exige importar novamente o JSON de variações.
+
 # V115 — níveis de aprendizagem, sessão e recuperação de questões
 
 Consulte `ATUALIZACAO_V115_GITHUB.txt` antes de publicar. A V114 permanece como base. O QR e os dados antigos continuam com os mesmos formatos. A recuperação dos dados pessoais é separada do código.
