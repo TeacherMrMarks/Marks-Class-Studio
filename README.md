@@ -354,3 +354,7 @@ Em Versões da atividade, abra Gerar cartões-resposta separados, selecione as q
 - Cartão-resposta com turma, data, instrução e números estilizados. Novos registros usam grade mais baixa; reimpressões preservam a geometria registrada. Painel aberto na mesma folha sem identificação duplicada; folhas independentes conservam identificação.
 - Original das atividades existentes: atualização de metadados de níveis e variações quando o vínculo e as alternativas são confirmados; botão de conferência em Versões. Não reescreve provas antigas nem gabaritos registrados.
 - Usa o acervo privado já sincronizado, sem nova importação. Mantém formatos de armazenamento, autenticação e correção.
+
+
+## V119
+Cartão universal com entrada destacada no gerador de cartões; nova geometria registrada (49 mm, passo 6 mm), com leitura legada preservada. Classificação geral automática apenas com evidência suficiente e seleção manual por versão; ID/Nível no banco e montagem; cabeçalho com ícone alinhado a Grade/Date. Valide a publicação e a câmera real antes da aplicação.
