@@ -81,7 +81,7 @@ html.v84-workspace .v84-chrome .v84-left #v45ActionList:not([hidden]){left:189px
 }
 /* Preview: identical A4 dimensions and constrained school branding. Scoped to preview only. */
 #previewMount .v84-preview-paper{flex:none!important;min-width:0!important;max-width:none!important;transform:none!important;margin:0!important;box-sizing:border-box!important;overflow:hidden!important;}
-#previewMount .v84-preview-paper .school-head.mks-head-v59 .v59-logo-line>.logo{display:block!important;position:static!important;float:none!important;width:auto!important;height:auto!important;max-width:34mm!important;max-height:9.5mm!important;min-height:0!important;object-fit:contain!important;transform:none!important;}
+#previewMount .v84-preview-paper .school-head.mks-head-v59 .v59-logo-line>.logo{display:block!important;position:static!important;float:none!important;width:auto!important;height:auto!important;max-width:34mm!important;max-height:9.5mm!important;min-height:0!important;object-fit:contain!important;transform:translateY(-1mm)!important;}
 #previewMount .v84-preview-raster{display:block;max-width:none!important;min-width:0;object-fit:contain;flex:none;zoom:1!important;}
 #previewMount .v84-preview-paper .editor{overflow:hidden!important;}
 @media(max-width:600px){#previewMount .v84-preview-paper,#previewMount .v84-preview-raster{zoom:var(--mks-preview-fit,.4)!important;}#previewMount .v84-preview-paper.landscape,#previewMount .v84-preview-raster[style*="width: 297mm"]{zoom:var(--mks-preview-land-fit,.29)!important;}}
