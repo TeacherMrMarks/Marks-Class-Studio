@@ -1,0 +1,19 @@
+MARKS CLASS STUDIO V115 — NETLIFY
+Base: V114. Não contém backups pessoais nem senhas.
+
+INSTALAÇÃO
+1. Preserve os ZIPs anteriores e os backups locais; não limpe o navegador.
+2. Extraia o ZIP completo ou incremental. Envie arquivos e pastas com a estrutura original ao mesmo repositório GitHub. A nota antiga V114 pode permanecer no repositório; ela não afeta a execução.
+3. Verifique se o deploy V115 foi concluído e se as Functions account, scanner-v68, question-bank, delete-activity e workspace-v55 foram publicadas. Não mude os stores, o MCS_OWNER_EMAIL ou as credenciais. Teste o permalink antes da publicação oficial; cada endereço pode exigir sessão própria.
+4. Abra a plataforma, confira V115 na central e no Scanner, acesse com a senha habitual. Configurações > Manter sessão conectada neste dispositivo: padrão ligado, renovação periódica quando a aba está visível e ao retornar quando necessário. Senha não é armazenada; revogação, política do Identity ou perda de cookies podem exigir novo login.
+5. Gabaritos: se ainda houver HTML em vez de JSON, verifique o deploy e o log da função correspondente. Não é evidência de senha incorreta nem de perda de dados. Não desative autenticação. Se houver 401, teste a renovação no mesmo endereço e confira Identity/MCS_OWNER_EMAIL no contexto do deploy.
+
+NÍVEIS
+Banco de Questões > Editar: classifique a pergunta (A1/A2, B1/B2, C1/C2) e, opcionalmente, o nível de cada conjunto de sugestões 1, 2, 3. Sem classificação explícita, o conjunto usa o nível da pergunta. Campos anteriores permanecem. Questões abertas também têm classificação.
+Minhas Atividades > Versões > Nível da nova versão: misto/sem filtro (comportamento V114), 1, 2, 3. Gere várias vezes pelo botão existente. Somente conjuntos completos compatíveis com o nível são usados; a posição é embaralhada a cada geração. Se uma questão ou vínculo não puder ser validado, a criação por nível é bloqueada com aviso; monte uma atividade apropriada com o filtro do banco. Enunciados, imagens e questões abertas não são reescritos. O nível é metadado do professor, não aparece na prova. A V1, versões impressas, formato QR e gabaritos antigos não são regenerados. A ordem física das questões permanece como no gerador V114; evita quebrar textos, imagens e paginação. Não depende de IA paga.
+
+RECUPERAÇÃO
+Os dois backups enviados são locais e contêm as mesmas 29 questões e 11 atividades. 7 registros com variações, 70 sugestões adicionais e 5 pendentes. O arquivo Marks-Class-Studio-Recuperacao-Variacoes-V115.json é PRIVADO: não suba ao GitHub. Se necessário use Configurações > Recuperar somente questões do backup e selecione esse JSON (também aceita backup normal). Só importa registros ausentes ou mais recentes, preserva os outros e mantém a fila se a nuvem recusar. Não há motivo para importar se as variações já aparecem e estão sincronizadas. O backup completo inclui a nuvem somente quando confirmada; o local protege o conteúdo disponível no navegador. Recuperar rascunhos/cópias de trabalho é uma recuperação separada, não uma obrigação de cada atualização.
+
+VALIDAÇÃO
+Teste isolado do gerador em Chromium: 5 versões por nível, conteúdo compatível, letras e catálogo coerentes, original preservada, ausência de classificação bloqueada. Teste do tratamento de respostas HTML/401/JSON válido. TypeScript: não foi possível concluir sem @netlify/identity e qrcode, dependências externas ausentes no ambiente. Build Netlify, sessão real, gravação na nuvem e captura QR no iPhone não validados. Confirme esses pontos antes de corrigir avaliações reais.

@@ -1,3 +1,7 @@
+# V115 — níveis de aprendizagem, sessão e recuperação de questões
+
+Consulte `ATUALIZACAO_V115_GITHUB.txt` antes de publicar. A V114 permanece como base. O QR e os dados antigos continuam com os mesmos formatos. A recuperação dos dados pessoais é separada do código.
+
 # V93.0.0 — Scanner rápido e temporário
 
 Consulte `ATUALIZACAO_V93_GITHUB.txt`. A sincronização segmentada e a geração de cartões da V92 permanecem inalteradas.
