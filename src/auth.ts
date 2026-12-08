@@ -13,15 +13,15 @@ async function loginSameV115(email:string,password:string){
 export async function signOut(){await logout();location.reload();}
 export async function changePassword(current:string,next:string){if(next.length<6||next.length>12)throw new Error('Escolha entre 6 e 12 caracteres.');await login(accountEmail,current);await updateUser({password:next});}
 function loginScreen(mode:'login'|'invite'|'recovery'='login',token='',error=''){
- app.innerHTML=`<main class="auth-screen"><section class="auth-card"><div class="brand"><span class="brand-mark">MKS</span><div><strong>Marks Class Studio</strong><small>Área particular do professor • V122</small></div></div><h2>${mode==='login'?'Entrar':mode==='invite'?'Ativar sua conta':'Redefinir senha'}</h2><form id="authForm" class="ai-form">${mode==='login'?'<label>E-mail<input id="loginEmail" type="email" autocomplete="username" required></label>':''}<label>${mode==='login'?'Senha':'Nova senha (6 a 12 caracteres)'}<input id="loginPassword" type="password" autocomplete="${mode==='login'?'current-password':'new-password'}" ${mode==='login'?'':'minlength="6" maxlength="12"'} required></label>${mode==='login'?'':'<label>Confirmar senha<input id="loginConfirm" type="password" autocomplete="new-password" required minlength="6" maxlength="12"></label>'}<button class="btn primary" type="submit">${mode==='login'?'Entrar':'Definir senha'}</button></form>${mode==='login'?'<button class="btn ghost" id="forgotBtn">Esqueci minha senha</button>':'<button class="btn ghost" id="backLogin">Voltar ao login</button>'}<p id="authStatus" role="status"></p><small>Acesso por convite do Netlify Identity.</small></section></main>`;
+ app.innerHTML=`<main class="auth-screen"><section class="auth-card"><div class="brand"><span class="brand-mark">MKS</span><div><strong>Marks Class Studio</strong><small>Área particular do professor • V123</small></div></div><h2>${mode==='login'?'Entrar':mode==='invite'?'Ativar sua conta':'Redefinir senha'}</h2><form id="authForm" class="ai-form">${mode==='login'?'<label>E-mail<input id="loginEmail" type="email" autocomplete="username" required></label>':''}<label>${mode==='login'?'Senha':'Nova senha (6 a 12 caracteres)'}<input id="loginPassword" type="password" autocomplete="${mode==='login'?'current-password':'new-password'}" ${mode==='login'?'':'minlength="6" maxlength="12"'} required></label>${mode==='login'?'':'<label>Confirmar senha<input id="loginConfirm" type="password" autocomplete="new-password" required minlength="6" maxlength="12"></label>'}<button class="btn primary" type="submit">${mode==='login'?'Entrar':'Definir senha'}</button></form>${mode==='login'?'<button class="btn ghost" id="forgotBtn">Esqueci minha senha</button>':'<button class="btn ghost" id="backLogin">Voltar ao login</button>'}<p id="authStatus" role="status"></p><small>Acesso por convite do Netlify Identity.</small></section></main>`;
  const status=document.getElementById('authStatus')!;status.textContent=error;
- document.getElementById('authForm')!.addEventListener('submit',async e=>{e.preventDefault();const btn=app.querySelector<HTMLButtonElement>('button[type=submit]')!;btn.disabled=true;status.textContent='Aguarde…';try{const pass=(document.getElementById('loginPassword') as HTMLInputElement).value;if(mode!=='login'&&pass!==(document.getElementById('loginConfirm') as HTMLInputElement).value)throw new Error('As senhas não coincidem.');if(mode==='invite')await acceptInvite(token,pass);else if(mode==='recovery'){if(token)await recoverPassword(token,pass);else await updateUser({password:pass});}else await loginSameV115((document.getElementById('loginEmail') as HTMLInputElement).value.trim(),pass);await checkAccess();await openCentral122();}catch(e){status.textContent=message(e);}finally{btn.disabled=false;}});
+ document.getElementById('authForm')!.addEventListener('submit',async e=>{e.preventDefault();const btn=app.querySelector<HTMLButtonElement>('button[type=submit]')!;btn.disabled=true;status.textContent='Aguarde…';try{const pass=(document.getElementById('loginPassword') as HTMLInputElement).value;if(mode!=='login'&&pass!==(document.getElementById('loginConfirm') as HTMLInputElement).value)throw new Error('As senhas não coincidem.');if(mode==='invite')await acceptInvite(token,pass);else if(mode==='recovery'){if(token)await recoverPassword(token,pass);else await updateUser({password:pass});}else await loginSameV115((document.getElementById('loginEmail') as HTMLInputElement).value.trim(),pass);await checkAccess();await openCentral123();}catch(e){status.textContent=message(e);}finally{btn.disabled=false;}});
  document.getElementById('forgotBtn')?.addEventListener('click',async()=>{const email=(document.getElementById('loginEmail') as HTMLInputElement).value.trim();if(!email){status.textContent='Informe seu e-mail primeiro.';return;}try{await requestPasswordRecovery(email);status.textContent='Se a conta existir, você receberá um link de recuperação.';}catch(e){status.textContent=message(e);}});
  document.getElementById('backLogin')?.addEventListener('click',()=>{history.replaceState(null,'',location.pathname+location.search);loginScreen();});
 }
 export async function startAuth(){
  app.innerHTML='<main class="auth-screen"><section class="auth-card">Verificando acesso…</section></main>';
- try{const hash=new URLSearchParams(location.hash.slice(1));const recovery=hash.get('recovery_token');if(recovery){history.replaceState(null,'',location.pathname+location.search);loginScreen('recovery',recovery);return;}const callback=await handleAuthCallback();if(callback?.type==='invite'&&callback.token){loginScreen('invite',callback.token);return;}if(callback?.type==='recovery'){loginScreen('recovery');return;}const user=await getUser();if(user){if(!await verifySessionV90())throw Error('Não foi possível confirmar a sessão neste endereço. Entre novamente; os dados locais permanecem salvos.');await openCentral122();return;}loginScreen();}catch(e){loginScreen('login','',message(e));}
+ try{const hash=new URLSearchParams(location.hash.slice(1));const recovery=hash.get('recovery_token');if(recovery){history.replaceState(null,'',location.pathname+location.search);loginScreen('recovery',recovery);return;}const callback=await handleAuthCallback();if(callback?.type==='invite'&&callback.token){loginScreen('invite',callback.token);return;}if(callback?.type==='recovery'){loginScreen('recovery');return;}const user=await getUser();if(user){if(!await verifySessionV90())throw Error('Não foi possível confirmar a sessão neste endereço. Entre novamente; os dados locais permanecem salvos.');await openCentral123();return;}loginScreen();}catch(e){loginScreen('login','',message(e));}
 }
 
 const keepKey115='mks-keep-session-v115';
@@ -35,7 +35,33 @@ export async function verifySessionV90():Promise<boolean>{
 }
 export async function renewSessionV90(password:string){const email=accountEmail;if(!email)throw Error('Conta não identificada.');await loginSameV115(email,password);if(accountEmail.toLowerCase()!==email.toLowerCase())throw Error('A conta autenticada é diferente.');}
 
-async function openCentral122(){
- if(!navigator.locks){await initStorage();await import('./main');return;}
- await new Promise<void>((resolve,reject)=>{void navigator.locks.request('mks-central-v122',{ifAvailable:true},async lock=>{if(!lock){app.innerHTML='<main class="auth-screen"><section class="auth-card"><h2>Central já aberta</h2><p>Feche a outra aba da Central e recarregue esta página.</p><button id="retry122">Recarregar</button></section></main>';document.getElementById('retry122')!.onclick=()=>location.reload();resolve();return;}try{await initStorage();await import('./main');resolve();await new Promise<void>(()=>{});}catch(e){reject(e);}}).catch(reject);});
+// Keep the V122 lock name so older tabs at the same origin remain incompatible.
+const centralLockName123='mks-central-v122';
+const centralLeaseKey123='mks-central-tab-lease';
+function centralBlocked123(reason='O Marks Class Studio já está aberto em outra aba. Feche a outra aba e tente novamente.'){
+ app.innerHTML='<main class="auth-screen"><section class="auth-card"><h2>Central indisponível</h2><p id="centralReason123"></p><button class="btn primary" id="retry123">Tentar novamente</button></section></main>';
+ document.getElementById('centralReason123')!.textContent=reason;document.getElementById('retry123')!.onclick=()=>location.reload();
+}
+async function fallbackCentral123(){
+ // Fallback for browsers without Web Locks. Never open unguarded if storage is blocked.
+ const owner=crypto.randomUUID();const ttl=300000;
+ const read=():{owner:string;expires:number}|null=>{const raw=localStorage.getItem(centralLeaseKey123);return raw?JSON.parse(raw):null;};
+ const write=()=>localStorage.setItem(centralLeaseKey123,JSON.stringify({owner,expires:Date.now()+ttl}));
+ const release=()=>{try{if(read()?.owner===owner)localStorage.removeItem(centralLeaseKey123);}catch{}};
+ try{const current=read();if(current&&current.expires>Date.now()){centralBlocked123();return;}write();await new Promise<void>(r=>setTimeout(r,250));if(read()?.owner!==owner){centralBlocked123();return;}}catch{centralBlocked123('Não foi possível proteger a Central contra abas duplicadas. Permita o armazenamento local ou use outro navegador.');return;}
+ let stopped=false;
+ const renew=()=>{if(stopped)return;try{if(read()?.owner!==owner){stopped=true;location.reload();return;}write();}catch{stopped=true;location.reload();}};
+ const timer=window.setInterval(renew,15000);
+ const storageChanged=(e:StorageEvent)=>{if(e.key===centralLeaseKey123||e.key===null)renew();};
+ window.addEventListener('storage',storageChanged);window.addEventListener('focus',renew);document.addEventListener('visibilitychange',renew);
+ const cleanup=()=>{stopped=true;clearInterval(timer);window.removeEventListener('storage',storageChanged);window.removeEventListener('focus',renew);document.removeEventListener('visibilitychange',renew);release();};
+ window.addEventListener('pagehide',cleanup,{once:true});window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
+ try{await initStorage();await import('./main');}catch(e){cleanup();throw e;}
+}
+async function openCentral123(){
+ if(!navigator.locks?.request){await fallbackCentral123();return;}
+ await new Promise<void>((resolve,reject)=>{void navigator.locks.request(centralLockName123,{ifAvailable:true},async lock=>{
+  if(!lock){centralBlocked123();resolve();return;}
+  try{await initStorage();await import('./main');resolve();await new Promise<void>(()=>{});}catch(e){reject(e);}
+ }).catch(reject);});
 }
