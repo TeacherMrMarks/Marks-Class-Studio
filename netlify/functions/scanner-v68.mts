@@ -87,8 +87,16 @@ export default async(req:Request)=>{if(req.method==='GET')return new Response(mo
   const activeIds=new Set(active.map(k=>byId.get(k.id)||k).filter(k=>!k.deletedAt&&!k.archived&&belongs(k)&&!k.legacyDraft).map(k=>k.id));
   return json({ok:true,counts:{teacher:live.length,library:live.filter(belongs).length,active:activeIds.size,trash:[...byId.values()].filter(k=>!!k.deletedAt).length,archivedTeacher:archived.length,archivedLibrary:archived.filter(belongs).length}});
  }
+ if(b.action==='app-reset-v122'){
+  if(b.confirm!==true)return fail('Confirmação obrigatória.');
+  const path='migration/reset-keys-v122';let state=await get<{ids:string[];done:boolean}>(path);
+  if(state?.done)return json({ok:true,skipped:true});
+  if(!state){state={ids:[...new Set([...(await list<AppKey>('app-key/')),...(await list<AppKey>('app-active/'))].map(k=>k.id))],done:false};await store.setJSON(path,state);}
+  for(const id of state.ids){if(!idOk(id))continue;await store.setJSON('app-purged/'+id,{id,documentCode:'',printedCode:'',version:'',purgedAt:new Date().toISOString()});await store.delete('app-active/'+id);await store.delete('app-key/'+id);if(await get<AppKey>('app-key/'+id)||await get<AppKey>('app-active/'+id))return fail('Limpeza pendente.',503);}
+  await store.setJSON(path,{...state,done:true});return json({ok:true});
+ }
  if(b.action==='app-keys-list'||b.action==='app-active-list'||b.action==='app-trash-list'){
-  const keys=b.action==='app-active-list'?await activeKeys():(await list<AppKey>('app-key/')).filter(k=>b.action==='app-trash-list'?!!k.deletedAt:!k.deletedAt&&(b.scope!=='library'||belongs(k)));return json({ok:true,...(b.action==='app-trash-list'?{purged:await list<PurgedKey>('app-purged/')}:{ }),keys:(await Promise.all(keys.map(async k=>({...k,wasActive:b.action==='app-trash-list'?(k.wasActive||!!await get<AppKey>('app-active/'+k.id)):undefined,print:await get<Print>('print/'+k.printId)})))).filter(k=>k.print)});
+  const keys=b.action==='app-active-list'?await activeKeys():(await list<AppKey>('app-key/')).filter(k=>b.action==='app-trash-list'?!!k.deletedAt:!k.deletedAt&&(b.scope!=='library'||belongs(k)));return json({ok:true,...(b.action==='app-keys-list'?{reset122Done:!!(await get<{done:boolean}>('migration/reset-keys-v122'))?.done}:{}),...(b.action==='app-trash-list'?{purged:[]}:{ }),keys:(await Promise.all(keys.map(async k=>({...k,wasActive:b.action==='app-trash-list'?(k.wasActive||!!await get<AppKey>('app-active/'+k.id)):undefined,print:await get<Print>('print/'+k.printId)})))).filter(k=>k.print)});
  }
  // V117: permanent deletion is only permitted from the trash, never from a live key.
  if(b.action==='app-keys-purge'){
@@ -96,7 +104,7 @@ export default async(req:Request)=>{if(req.method==='GET')return new Response(mo
   if(!k){if(await get<PurgedKey>('app-purged/'+b.id))return json({ok:true,skipped:true});return fail('Gabarito não encontrado.',404);}
   if(!k.deletedAt)return fail('Envie o gabarito à lixeira antes de excluir definitivamente.',409);
   if(b.confirm!==true||b.expectedUpdatedAt!==k.updatedAt)return fail('Confirme a exclusão do registro atual. Reabra a lixeira.',409);
-  const p=await get<Print>('print/'+k.printId);const marker:PurgedKey={id:k.id,documentCode:p?.documentCode||'',printedCode:p?.printedCode||'',version:k.version,purgedAt:new Date().toISOString()};
+  const marker:PurgedKey={id:k.id,documentCode:'',printedCode:'',version:'',purgedAt:new Date().toISOString()};
   await store.setJSON('app-purged/'+k.id,marker);if(!(await get<PurgedKey>('app-purged/'+k.id)))return fail('Exclusão não confirmada.',503);
   await store.delete('app-active/'+k.id);if(await get<AppKey>('app-active/'+k.id))return fail('Retirada dos ativos não confirmada.',503);
   const current=await get<AppKey>('app-key/'+k.id);if(!current?.deletedAt||current.updatedAt!==k.updatedAt)return fail('Gabarito alterado. Reabra a lixeira.',409);
@@ -130,18 +138,17 @@ export default async(req:Request)=>{if(req.method==='GET')return new Response(mo
   // Match the stable printed identity, not the hash of the mutable answers.
   const linked=b.source==='activity'||existing?.linked===true||print.documentCode.startsWith('MCS-D-');if(existing&&linked){const old=await get<Print>('print/'+existing.printId);if(!old||old.documentCode!==print.documentCode||old.printedCode!==print.printedCode||existing.version!==version)return fail('Não altere a identidade de uma versão vinculada.',409);}
   if(linked&&!existing&&b.source!=='backup'){
-   const candidates=(await Promise.all((await list<AppKey>('app-key/')).map(async k=>({k,p:await get<Print>('print/'+k.printId)})))).filter(x=>x.p?.documentCode===print!.documentCode&&x.p?.printedCode===print!.printedCode&&x.k.version===version);
+   const candidates=(await Promise.all((await list<AppKey>('app-key/')).filter(k=>!k.deletedAt).map(async k=>({k,p:await get<Print>('print/'+k.printId)})))).filter(x=>x.p?.documentCode===print!.documentCode&&x.p?.printedCode===print!.printedCode&&x.k.version===version);
    const live=candidates.filter(x=>!x.k.deletedAt);if(live.length>1)return fail('Existem gabaritos duplicados desta versão. Exclua os excedentes pela biblioteca antes de importar.',409);
    existing=live[0]?.k||null;
-   if(!existing&&candidates.length&&!b.regenerate)return fail('Gabarito na lixeira. Restaure ou gere novamente de forma explícita.',409);
-   if(!existing&&candidates.length)b.newAfterTrash=true;
+
    if(existing&&!existing.deletedAt&&!b.replaceExisting&&!existing.legacyDraft){
     if(b.inLibrary===true&&!belongs(existing)){if(existing.archived||!validKeyPrint(await get<Print>('print/'+existing.printId)))return fail('Revise ou desarquive o gabarito antes de enviar à biblioteca.');existing={...existing,inLibrary:true,updatedAt:new Date().toISOString()};await store.setJSON('app-key/'+existing.id,existing);if((await get<AppKey>('app-key/'+existing.id))?.inLibrary!==true)return fail('Envio à biblioteca não confirmado.',503);}
     return json({ok:true,key:existing,skipped:true});
    }
   }
-  let id=existing?.id||(b.source==='backup'&&idOk(b.restoreId)?b.restoreId:linked&&!b.newAfterTrash?await hex(JSON.stringify([print.documentCode,print.printedCode,version])):random());
-  if(!existing&&b.source!=='backup'&&await get<PurgedKey>('app-purged/'+id))id=random();
+  let id=existing?.id||(b.source==='backup'&&idOk(b.restoreId)?b.restoreId:random());
+  // New registrations use fresh IDs; no deleted-record lookup is needed.
   if(b.source==='backup'&&await get<AppKey>('app-key/'+id))return json({ok:true,skipped:true});const previous=existing?await get<Print>('print/'+existing.printId):null;
   // Old printed cards remain valid only if the optical geometry is identical.
   const compatible=!!previous&&JSON.stringify(previous.opticalSheets||[])===JSON.stringify(print.opticalSheets||[])&&previous.documentCode===print.documentCode&&previous.printedCode===print.printedCode;
@@ -150,12 +157,12 @@ export default async(req:Request)=>{if(req.method==='GET')return new Response(mo
  }
  if(b.action==='app-keys-archive'){if(!idOk(b.id))return fail('Gabarito inválido.');const k=await get<AppKey>('app-key/'+b.id);if(!k||k.deletedAt)return fail('Gabarito não encontrado.',404);await store.setJSON('app-key/'+b.id,{...k,archived:b.archived===true,updatedAt:new Date().toISOString()});return json({ok:true});}
  if(b.action==='create-link'){const token=random(),id=await hex(token),value:Link={id,origin:new URL(req.url).origin,name:text(b.name,100)||'Acesso móvel',revoked:false,createdAt:new Date().toISOString()};await store.setJSON('link/'+id,value);return json({ok:true,token,origin:value.origin});}
- if(b.action==='links')return json({ok:true,links:await list<Link>('link/'),version:'V121'});
+ if(b.action==='links')return json({ok:true,links:await list<Link>('link/'),version:'V122'});
  if(b.action==='revoke'||b.action==='delete-link'){if(!idOk(b.id))return fail('Link inválido.');const old=await get<Link>('link/'+b.id);if(old){if(b.action==='delete-link')await store.delete('link/'+b.id);else await store.setJSON('link/'+b.id,{...old,revoked:true});}return json({ok:true});}
  if(b.action==='results')return json({ok:true,results:await list('result/')});
 
  if(b.action==='mobile-list'){
-  const keys=await activeKeys();const rows=await Promise.all(keys.map(async k=>{const p=await get<Print>('print/'+k.printId);return p?{id:k.id,printId:p.id,appKey:k,title:p.title,grade:p.grade,component:p.component,printedCode:p.printedCode||'',opticalCount:p.opticalSheets?.length||0,totalPoints:p.questions.reduce((a,q)=>a+(q.points??0),0)}:null;}));return json({ok:true,prints:rows.filter(Boolean),version:'V121'});
+  const keys=await activeKeys();const rows=await Promise.all(keys.map(async k=>{const p=await get<Print>('print/'+k.printId);return p?{id:k.id,printId:p.id,appKey:k,title:p.title,grade:p.grade,component:p.component,printedCode:p.printedCode||'',opticalCount:p.opticalSheets?.length||0,totalPoints:p.questions.reduce((a,q)=>a+(q.points??0),0)}:null;}));return json({ok:true,prints:rows.filter(Boolean),version:'V122'});
  }
  if(!mobile||!idOk(b.id))return fail('Avaliação inválida.');const member=await get<AppKey>('app-active/'+b.id);const appKey=member&&(await get<AppKey>('app-key/'+b.id)||member);if(!appKey||appKey.archived||appKey.deletedAt||!belongs(appKey)||appKey.legacyDraft)return fail('Gabarito não está ativo. Atualize a lista.',404);const print=await get<Print>('print/'+appKey.printId);if(!print)return fail('Gabarito não encontrado.',404);
  if(b.action==='mobile-rubric')return json({ok:true,questions:print.questions,opticalSheets:print.opticalSheets||[],printId:print.id,qrAliases:appKey.qrAliases||[],printedCode:print.printedCode||''});

@@ -521,3 +521,5 @@ html:not([data-mks-theme="original"]) :is(.modal,.sidebar,.top-chrome) :focus-vi
 /* V121 — teacher-only stable identity and level. */
 #pagesMount .editor[contenteditable=true] :is(.qb-number,.v69-legacy-number)[data-q-display116][data-q-level121]::after{content:"ID " attr(data-q-display116) " / " attr(data-q-level121);display:inline-block;background:#e5eff8!important;color:#103657!important;border-radius:3px;padding:1px 4px;font:700 8pt Arial,sans-serif!important;opacity:1!important;margin-left:5px;white-space:nowrap}
 @media print{#pagesMount .editor :is(.qb-number,.v69-legacy-number)[data-q-display116]::after{content:none!important;display:none!important}}
+
+.qb-compact122 > div:first-child > small,.qb-compact122 .v69-skill-list {display:none!important;}
