@@ -1,0 +1,9 @@
+MARKS CLASS STUDIO V117 — NETLIFY
+
+Atualização sobre V116 com correção do menu de backup.
+Extraia o ZIP e envie os arquivos mantendo as pastas src, netlify, public e scripts conforme o pacote. Substitua os existentes. O TXT de instruções pode ficar apenas no seu computador. Não limpe o armazenamento do navegador. Não envie o JSON privado ao GitHub.
+
+As variações já sincronizadas são reutilizadas. Não é necessária nova importação.
+Em Minhas Atividades > Versões > Atualizar níveis e variações do banco, confira o resultado; vínculos não confirmados exigem revisão. O sistema também tenta atualizar a original automaticamente ao sincronizar o banco. Não altera o conteúdo impresso de versões anteriores nem exclui gabaritos. Para obter a nova disposição de bolinhas em cartões antigos, gere um novo registro/gabarito a partir da atividade ou uma nova versão. Reimpressões preservam as coordenadas anteriores.
+
+Testes isolados: 5 versões de cada nível, gabarito correspondente, geometria registrada/QR, 3 avaliações do backup (18 vínculos confirmados, 12 não confirmados). Build completo não validado: dependências @netlify/identity e qrcode indisponíveis no ambiente. Teste pelo Permalink, depois no iPhone.

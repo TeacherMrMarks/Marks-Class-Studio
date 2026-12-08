@@ -344,3 +344,9 @@ Em Versões da atividade, abra Gerar cartões-resposta separados, selecione as q
 - Identificação numérica de 12 dígitos derivada do identificador canônico, para todas as questões e subquestões; busca por parte ou por todo o código. O identificador canônico continua sendo utilizado nos vínculos e gabaritos.
 - Importação privada de sugestões e níveis com prévia e comparação de conteúdo; não substitui sugestões existentes.
 - Dados particulares devem ser importados pela interface, nunca publicados no repositório.
+
+## V117
+- Filtros reorganizados e níveis CEFR em botões coloridos, também na geração de versões.
+- Cartão-resposta com turma, data, instrução e números estilizados. Novos registros usam grade mais baixa; reimpressões preservam a geometria registrada. Painel aberto na mesma folha sem identificação duplicada; folhas independentes conservam identificação.
+- Original das atividades existentes: atualização de metadados de níveis e variações quando o vínculo e as alternativas são confirmados; botão de conferência em Versões. Não reescreve provas antigas nem gabaritos registrados.
+- Usa o acervo privado já sincronizado, sem nova importação. Mantém formatos de armazenamento, autenticação e correção.

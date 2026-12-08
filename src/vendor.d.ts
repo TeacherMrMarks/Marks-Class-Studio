@@ -21,6 +21,7 @@ declare module 'jspdf' {
     splitTextToSize(text:string,maxWidth:number):string[];
     line(x1:number,y1:number,x2:number,y2:number):jsPDF;
     circle(x:number,y:number,r:number,style?:string):jsPDF;
+    ellipse(x:number,y:number,rx:number,ry:number,style?:string):jsPDF;
     text(text:string[],x:number,y:number,options?:{align?:'left'|'center'|'right'|'justify'}):jsPDF;
     output(type: 'blob'): Blob;
   }
