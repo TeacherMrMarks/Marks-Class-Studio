@@ -336,3 +336,11 @@ Abas no Banco de Questões, régua fixa, ferramentas adicionais e controles Aa/A
 
 ### V90 — cartões-resposta e correção gratuita
 Em Versões da atividade, abra Gerar cartões-resposta separados, selecione as quantidades e imprima em tamanho real. Registros de correção devem estar completos. No Scanner, leia o QR e as marcas do cartão, e avalie as questões abertas com transcrição manual, ditado ou OCR local experimental, seguido de comparação textual e confirmação. As imagens não são arquivadas. O reconhecimento manuscrito e os arquivos do OCR precisam ser validados em um deploy real. Para testar pelo Permalink, entre e gere o acesso móvel nesse mesmo domínio. A sessão pode ser renovada pelo indicador de sincronização quando houver erro de autorização. Não limpe os dados locais.
+
+
+## V116
+- Cabeçalho do cartão-resposta com logomarca superior, mantendo as coordenadas ópticas e QR.
+- Classificação CEFR no topo do editor; níveis das sugestões recolhíveis.
+- Identificação numérica de 12 dígitos derivada do identificador canônico, para todas as questões e subquestões; busca por parte ou por todo o código. O identificador canônico continua sendo utilizado nos vínculos e gabaritos.
+- Importação privada de sugestões e níveis com prévia e comparação de conteúdo; não substitui sugestões existentes.
+- Dados particulares devem ser importados pela interface, nunca publicados no repositório.

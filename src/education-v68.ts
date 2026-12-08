@@ -1,5 +1,7 @@
 const skills=['reading','listening','writing','speaking'];
 export function questionCodeV68(id:string){return 'MCS-Q-'+id;}
+// Stable display alias only; the full canonical identifier remains the link/QR key.
+export function displayQuestionId116(code:string){let h=14695981039346656037n;for(const c of code){h^=BigInt(c.codePointAt(0)!);h=BigInt.asUintN(64,h*1099511628211n);}return (h%1000000000000n).toString().padStart(12,'0');}
 export function documentCodeV68(id:string){return 'MCS-D-'+id;}
 export function languageLabelV68(s:string){return s.toUpperCase();}
 export function languageOptionsV68(filter:boolean){return (filter?'<option value="">Todas as habilidades</option>':'')+skills.map(s=>`<option value="${s}">${languageLabelV68(s)}</option>`).join('');}

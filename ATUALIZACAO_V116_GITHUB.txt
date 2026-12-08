@@ -1,0 +1,7 @@
+MARKS CLASS STUDIO — V116
+
+Atualização da V115 já corrigida. Extraia o ZIP e copie os arquivos para as pastas correspondentes no GitHub; preserve os demais arquivos e variáveis de ambiente. Inclui novamente cards-v90.ts e os estilos do pacote de correção V115. Não publique o JSON privado no GitHub.
+
+Após validar o deploy e sincronização, vá à área de backup da Central e selecione “Completar variações e níveis (arquivo privado)”. Abra Marks-Class-Studio-Variacoes-V116-Privado.json, confira a prévia e confirme. O recurso só preenche lacunas em questões cujo conteúdo original corresponde ao backup. Não altera provas impressas.
+
+Testes: comparação de coordenadas ópticas e QR, identificadores no backup, testes de mesclagem e seletor isolados em Chromium. Build completo não executado: dependências @netlify/identity e qrcode indisponíveis no ambiente local. Validar em Netlify e iPhone.
