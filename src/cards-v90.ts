@@ -72,19 +72,19 @@ export function validatedCardRowsV92(visible:VisibleV92[],linked:ScannerRowV682[
 
 // V118: the right column carries four digit groups; answer rows stay on the left.
 export function universalGeometry118(rows:CardQuestionV90[],index:number):OpticalPlacementV83{
- const p=cardGeometryV90(rows,index);p.geometry.bubbles.forEach(b=>{b.x=(25+(b.letter.charCodeAt(0)-65)*10)/94;b.y=(79+rows.findIndex(r=>r.label===b.number)*4.65)/132;b.rx=1.95/94;b.ry=1.95/132;});return p;
+ const p=cardGeometryV90(rows,index);p.geometry.bubbles.forEach(b=>{b.x=(25+(b.letter.charCodeAt(0)-65)*10)/94;b.y=(74+rows.findIndex(r=>r.label===b.number)*5.5)/132;b.rx=2.3/94;b.ry=2.3/132;});return p;
 }
 export async function drawUniversal118(pdf:jsPDF,rows:CardQuestionV90[],title:string,grade:string,logo:string,id:string,index:number,blocks:number,page:number,top:number,left:number,scale:number){
  const X=(v:number)=>left+v*scale,Y=(v:number)=>top+v*scale,L=(v:number)=>v*scale;const sh=universalGeometry118(rows,index).geometry;
  pdf.setPage(page);pdf.setDrawColor(0);pdf.setLineWidth(L(.65));pdf.rect(X(0),Y(0),L(94),L(132),'S');await schoolLogo114(pdf,logo,X(33),Y(1.5),L(28),L(8));pdf.setTextColor(16,55,85);pdf.setFont('helvetica','bold');pdf.setFontSize(L(9));pdf.text('CARTÃO-RESPOSTA',X(47),Y(13.5),{align:'center'});pdf.setFontSize(L(6));pdf.text(pdf.splitTextToSize(title+' · '+grade,L(85)).slice(0,2),X(47),Y(17.5),{align:'center'});
  const field=(label:string,x:number,end:number,y:number,w:number)=>{pdf.setFont('helvetica','bold');pdf.setFontSize(L(6));pdf.text(label,X(x),Y(y));pdf.setDrawColor(95,125,145);pdf.setLineWidth(L(.18));pdf.line(X(x+w),Y(y+.4),X(end),Y(y+.4));};field('Aluno:',4,90,22,8);field('Turma:',4,43,27,8);field('Data:',50,90,27,7);
- pdf.setFillColor(16,55,85);pdf.roundedRect(X(4),Y(30),L(86),L(5),L(.8),L(.8),'F');pdf.setTextColor(255);pdf.setFontSize(L(6.3));pdf.text('IDENTIFICAÇÃO DO CADERNO — 4 DÍGITOS',X(47),Y(33.4),{align:'center'});
- pdf.setTextColor(16,55,85);pdf.setFont('helvetica','normal');pdf.setFontSize(L(5.4));pdf.text('Marque uma bolinha por linha, conforme o código da prova.',X(47),Y(38),{align:'center'});
- for(let n=0;n<10;n++){pdf.setFont('helvetica','bold');pdf.text(String(n),X(19+n*7.55),Y(41.9),{align:'center'});}
- for(let i=0;i<4;i++){const y=45+i*5.5;pdf.setTextColor(16,55,85);pdf.setFontSize(L(5.7));pdf.text(String(i+1)+'º dígito',X(4),Y(y+.7));for(let n=0;n<10;n++){pdf.setDrawColor(0);pdf.setLineWidth(L(.25));pdf.circle(X(19+n*7.55),Y(y),L(1.95),'S');}}
- pdf.setFillColor(224,237,246);pdf.roundedRect(X(4),Y(65),L(86),L(5),L(.8),L(.8),'F');pdf.setTextColor(16,55,85);pdf.setFont('helvetica','bold');pdf.setFontSize(L(6));pdf.text('Preencha apenas uma bolinha por questão.',X(47),Y(68.3),{align:'center'});
- for(let i=0;i<5;i++)pdf.text(String.fromCharCode(65+i),X(25+i*10),Y(74.6),{align:'center'});
- for(const [i,q] of rows.entries()){const y=79+i*4.65;pdf.setFillColor(235,243,248);pdf.setDrawColor(156,185,203);pdf.setLineWidth(L(.16));pdf.roundedRect(X(12),Y(y-1.95),L(7),L(3.9),L(.6),L(.6),'FD');pdf.setTextColor(16,55,85);pdf.setFontSize(L(6));pdf.text(q.label,X(15.5),Y(y+.75),{align:'center'});pdf.setDrawColor(0);pdf.setLineWidth(L(.28));for(const b of sh.bubbles.filter(b=>b.number===q.label))pdf.ellipse(X(b.x*94),Y(b.y*132),L(b.rx*94),L(b.ry*132),'S');}
- pdf.setTextColor(16,55,85);pdf.setFontSize(L(6));pdf.text('Bloco '+(index+1)+'/'+blocks,X(4),Y(127));
+ pdf.setFillColor(16,55,85);pdf.roundedRect(X(4),Y(30),L(86),L(4),L(.8),L(.8),'F');pdf.setTextColor(255);pdf.setFontSize(L(5.5));pdf.text('IDENTIFICAÇÃO DO CADERNO — 4 DÍGITOS',X(47),Y(32.8),{align:'center'});
+ pdf.setTextColor(16,55,85);pdf.setFont('helvetica','normal');pdf.setFontSize(L(5.4));pdf.text('Marque uma bolinha por linha, conforme o código da prova.',X(47),Y(37.1),{align:'center'});
+ for(let n=0;n<10;n++){pdf.setFont('helvetica','bold');pdf.text(String(n),X(19+n*7.55),Y(40.5),{align:'center'});}
+ for(let i=0;i<4;i++){const y=43+i*4.5;pdf.setTextColor(16,55,85);pdf.setFontSize(L(5.1));pdf.text(String(i+1)+'º dígito',X(4),Y(y+.7));for(let n=0;n<10;n++){pdf.setDrawColor(0);pdf.setLineWidth(L(.25));pdf.circle(X(19+n*7.55),Y(y),L(1.65),'S');}}
+ pdf.setFillColor(224,237,246);pdf.roundedRect(X(4),Y(60),L(86),L(5),L(.8),L(.8),'F');pdf.setTextColor(16,55,85);pdf.setFont('helvetica','bold');pdf.setFontSize(L(6));pdf.text('Preencha apenas uma bolinha por questão.',X(47),Y(63.3),{align:'center'});
+ pdf.setFontSize(L(7.2));for(let i=0;i<5;i++)pdf.text(String.fromCharCode(65+i),X(25+i*10),Y(69.6),{align:'center'});
+ for(const [i,q] of rows.entries()){const y=74+i*5.5;pdf.setFillColor(16,55,85);pdf.setDrawColor(156,185,203);pdf.setLineWidth(L(.16));pdf.roundedRect(X(10),Y(y-2.35),L(9),L(4.7),L(.65),L(.65),'F');pdf.setTextColor(255);pdf.setFont('helvetica','bold');pdf.setFontSize(L(7.3));pdf.text(q.label,X(14.5),Y(y+.95),{align:'center'});pdf.setDrawColor(0);pdf.setLineWidth(L(.28));for(const b of sh.bubbles.filter(b=>b.number===q.label))pdf.ellipse(X(b.x*94),Y(b.y*132),L(b.rx*94),L(b.ry*132),'S');}
+ pdf.setTextColor(16,55,85);pdf.setFontSize(L(6));pdf.text('Bloco '+(index+1)+'/'+blocks,X(4),Y(130));
  if(id){const qr=await qrImageV83('MCSU118:'+id+':'+index,{errorCorrectionLevel:'M',margin:4,width:512});pdf.addImage(qr,'PNG',X(72),Y(110),L(18),L(18));}else{pdf.text('PRÉVIA — SEM QR VÁLIDO',X(49),Y(130),{align:'center'});}
 }

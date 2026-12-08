@@ -22,6 +22,9 @@ export function decorateLegacyV69(root:HTMLElement){
    const marker=document.createElement('span');marker.className=numeric?'v69-legacy-number':'v69-legacy-letter';marker.append(range.extractContents());range.insertNode(marker);
  }
  normalize();
+ // Legacy reading records may contain six printed open prompts under one bank link.
+ // Mark their genuine command prefixes independently, never numbered prose or alternatives.
+ for(const cmd of root.querySelectorAll<HTMLElement>('.qb-part-command')){const group=cmd.closest('.qb-question-block');if(!group||group.querySelector('.qb-part-alternatives,.qb-part-generated')||!group.querySelector('.qb-part-text'))continue;const ps=[...cmd.children].filter(e=>e.textContent?.trim());if(ps.length<2||ps.some((p,i)=>p.tagName!=='P'||!p.textContent?.trim().endsWith('?')||!new RegExp('^\\s*'+(i+1)+'[.)]').test(p.textContent||'')))continue;for(const p of ps){const badge=p.querySelector('.qb-number,.v69-legacy-number');if(badge)badge.classList.add('v121-legacy-open','mks-v91-confirmed-question');}}
  // V86: legacy pasted inline highlights sometimes wrap both the number and score.
  // Remove only pale blue prefix wrappers, not the reading-box background.
  for(const point of root.querySelectorAll<HTMLElement>('.v75-question-points')){

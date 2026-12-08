@@ -1,6 +1,6 @@
-# V120 — Cartões-resposta e prévia do PDF
+# V121 — Cartão universal, níveis no editor e pontuação de leitura
 
-Base: V119. Consulte `ATUALIZACAO_V117_GITHUB.txt` (nome mantido para respeitar o limite de arquivos) para instruções atuais. Dados, backup de variações e formatos de sincronização preservados.
+Base: V120. Consulte `ATUALIZACAO_V117_GITHUB.txt` (nome mantido para respeitar o limite de arquivos) para instruções atuais. Dados, backup de variações e formatos de sincronização preservados.
 
 # V118 — Cartão-resposta universal e geração em lote
 
