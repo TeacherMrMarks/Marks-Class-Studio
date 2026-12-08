@@ -1,3 +1,7 @@
+# V120 — Cartões-resposta e prévia do PDF
+
+Base: V119. Consulte `ATUALIZACAO_V117_GITHUB.txt` (nome mantido para respeitar o limite de arquivos) para instruções atuais. Dados, backup de variações e formatos de sincronização preservados.
+
 # V118 — Cartão-resposta universal e geração em lote
 
 Consulte `ATUALIZACAO_V117_GITHUB.txt` (nome mantido para respeitar o limite de arquivos) para instalação, limites, fluxo e testes da V118. A atualização não exige importar novamente o JSON de variações.
