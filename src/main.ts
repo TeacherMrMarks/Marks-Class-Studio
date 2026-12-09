@@ -1,3 +1,4 @@
+import {APP_VERSION} from "../netlify/shared/app-version.mjs";
 import {openAppV96,appCallV96,readKeyCounts112,refreshKeyCounts112,restoreAppKeysV96,backupAppV97,showKeyDetailV106,type Key} from './app-v96';
 import {saveActivityV92,loadLargeActivityV92,digestV92} from './activity-sync-v92';
 import {chunksV90,cardGeometryV90,drawCardV90,validatedCardRowsV92,drawUniversal118,cardSlotV102} from './cards-v90';
@@ -309,7 +310,7 @@ app.innerHTML = `
 <div class="app-shell">
   <div class="top-chrome"><header class="topbar">
     <button id="v45NavToggle" type="button" aria-label="Abrir navegação" aria-expanded="false" aria-controls="v45Nav"><span aria-hidden="true">☰</span><span class="v45-menu-label"> Menu</span></button>
-    <div class="brand"><span class="brand-mark">MKS</span><div><strong>Marks Class Studio</strong><small>Professional Edition • V123 <button type="button" id="v55SyncStatus" class="v55-sync-dot" data-state="red" aria-label="Sincronização não confirmada" title="Sincronização não confirmada; clique para sincronizar."><span></span></button></small></div></div>
+    <div class="brand"><span class="brand-mark">MKS</span><div><strong>Marks Class Studio</strong><small>Professional Edition • ${APP_VERSION} <button type="button" id="v55SyncStatus" class="v55-sync-dot" data-state="red" aria-label="Sincronização não confirmada" title="Sincronização não confirmada; clique para sincronizar."><span></span></button></small></div></div>
     <nav id="v45Nav" class="side-menu top-library-menu" aria-label="Navegação da plataforma" hidden>
         
         <button id="v45Editor" type="button" aria-current="page"><svg class="ui-icon v471-nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 7h10M7 11h10M7 15h5"/></svg><span>Editor principal</span></button>
