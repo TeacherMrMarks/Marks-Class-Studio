@@ -1,0 +1,13 @@
+MARKS CLASS STUDIO V134 — base V133
+
+1. Faça backup da Central e preserve as anotações locais do app. Não limpe dados do navegador nem desinstale o app.
+2. Atualize o repositório com os arquivos deste pacote, mantendo as pastas originais. Publique pelo procedimento habitual.
+3. Abra a Central e confirme V134 e a sincronização. No app, use Atualizar app ou reabra o link privado existente.
+
+Central: Configurações reorganizadas em seis abas. Os controles originais de sincronização e suas preferências foram reaproveitados. Importação/exportação .mcs e modelo .mcs ficam em Configurações > Importar / Exportar. PDF/Word permanecem em Arquivo. Nesta aba de Configurações também fica Importar backup do aplicativo.
+
+App: Montar Atividade utiliza o banco da Central, com filtros e seleção/ordenação de questões. As produções são gravadas separadamente no dispositivo. Backup do Aplicativo exporta anotações e atividades locais, com seleção de registros. O botão WhatsApp abre o compartilhamento de arquivo do sistema quando suportado; selecione WhatsApp. Se indisponível, baixe e anexe o arquivo .mcsbackup.json ao WhatsApp. Não há importação de backup no app.
+
+Central: importe o arquivo em Configurações > Importar / Exportar > Importar backup do aplicativo. A nuvem deve estar confirmada antes da importação. Registros idênticos não são duplicados; alterações exigem confirmação. Atividades com versões ou Scanner já confirmado recebem proteção adicional. Excluir a cópia local do app não exclui a Central. O indicador de importação depende da consulta à Central.
+
+Testes: navegação e montagem de atividades de ambas as disciplinas, backup e exclusão local em ambiente simulado; painel de Configurações, controle de intervalo e importação repetida em fixture com armazenamento/nuvem simulados. Build completo não executado por falta de @netlify/identity e qrcode no ambiente de testes. Validar publicação real, sincronização, paginação no editor e compartilhamento no iPhone antes de confiar ao recurso dados únicos.
