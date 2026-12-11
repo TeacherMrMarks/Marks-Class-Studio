@@ -1,0 +1,13 @@
+MARKS CLASS STUDIO — V135 (135.0.0)
+
+Base: V134. Atualização por substituição dos arquivos, mantendo os caminhos.
+1. Menu lateral compacto, quatro submenus por disciplina à direita (Atividades, Banco, Gabaritos e Planos).
+2. Retirado Exportar modelo (.mcs); preservadas importação e exportação da atividade aberta.
+3. School Schedule: grade e 38 células com cores extraídas da migração V306 presente na V418 Teacher Marks Professional. Mantém paleta, cabeçalho, logotipo, prévia/impressão/salvar PDF e projeção, com adaptação de armazenamento. Clique nos horários para ajustar início/término. Alterações reais feitas depois na outra plataforma não estão necessariamente no ZIP.
+4. Cadastro privado de turmas e alunos, aniversários calculados pelo nascimento; opção de importar classRecords de um backup da V418. Os alunos não são incluídos no código público.
+5. Alertas visuais e sonoros enquanto a página está em execução (ative/teste o áudio). Configuração de horário, véspera/dia, volume, antecedência e alarmes por aula. O PWA não garante alarme com tela bloqueada/fechado. Exportação ICS opcional para calendário do aparelho: importe e configure notificações; exporte novamente quando alterar a grade e evite duplicatas. Não há Web Push automático implementado.
+6. App: três novos ícones de consulta. Dados obtidos após autenticação pelo link privado existente; edição na Central. Sincronização utiliza a fila auxiliar existente; alterações entram na fila e exigem confirmação remota.
+7. Backup local e completo da Central incluem quadro, cores, turmas, alunos e preferências de alerta. Backup completo confirmado também inclui vínculos de atividades semanais; restauração aditiva e validação de versões. Backup antigo continua aceito. Produções locais do app não transferidas exigem backup do próprio app. Arquivos de backup contêm dados pessoais: guarde em local privado.
+8. Conflitos de versões escolares: não substitua silenciosamente o registro remoto mais novo; preserve backup local e restaure com confirmação quando necessário.
+
+Validações realizadas: sintaxe JS; testes de funções de validação, ida e volta JSON, lembretes/datas/mute; teste Chromium da UI escolar com armazenamento simulado (grade, cor, prévia PDF, cadastro, aniversários, ICS). TypeScript reportou exclusivamente dependências ausentes @netlify/identity e qrcode neste ambiente. Compilação completa, deploy, integração real Netlify, backup/restauração integral e iPhone pendentes. Antes de publicar, exporte backup da V134. Não apague dados do navegador nem revogue link privado. Após publicar, confira V135, status da nuvem, horários e app; exporte e verifique um novo backup.

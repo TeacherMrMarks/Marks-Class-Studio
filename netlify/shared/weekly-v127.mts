@@ -24,3 +24,13 @@ export async function weekly127(b:any,mobile:boolean){
  for(const e of unique){const k=key(week,e);if(b.action==='weekly-add127'){if(!await weekly.get(k,{type:'json'}))await weekly.setJSON(k,{id:e.id,day:e.day,version:e.version});if(!await weekly.get(k,{type:'json'}))return fail('Inclusão não confirmada. Atualize a lista e tente novamente.',503);}else{await weekly.delete(k);if(await weekly.get(k,{type:'json'}))return fail('Remoção não confirmada.',503);}}
  return json({ok:true});
 }
+
+// V135: backup of weekly associations, no private links or credentials.
+export async function weeklyBackup135(b:any){
+ const weekly=store('marks-class-weekly-v127'),activities=store('marks-class-activities'),deletions=store('marks-class-activity-deletions');
+ const parse=(k:string)=>{const parts=k.split('/');if(parts.length!==5||parts[0]!=='week')return null;const [,week,ds,id,vs]=parts;const day=Number(ds),version=Number(vs);return validWeek(week)&&dayOk(day)&&idOk(id)&&verOk(version)?{week,day,id,version}:null;};
+ if(b.action==='weekly-backup135'){const cursor=typeof b.cursor==='string'?b.cursor:'';const keys=(await weekly.list({prefix:'week/'})).blobs.map(x=>x.key).sort().filter(k=>k>cursor),batch=keys.slice(0,500);return json({ok:true,rows:batch.map(parse).filter(Boolean),next:keys.length>batch.length?batch.at(-1):null});}
+ if(!Array.isArray(b.entries)||b.entries.length>50||b.entries.some((e:any)=>!validWeek(e?.week)||!dayOk(e.day)||!idOk(e.id)||!verOk(e.version)))return fail('Vínculos semanais inválidos.');let skipped=0;
+ for(const e of b.entries){const k=key(e.week,e);if(await weekly.get(k,{type:'json'}))continue;const a:any=await activities.get(e.id,{type:'json'});if(await deletions.get(e.id,{type:'json'})||!a||!Array.isArray(a.pages)||a.collection==='reference'||a.folderV66==='documents'||a.blankDocumentV66||!versionNumbers(a).includes(e.version)){skipped++;continue;}await weekly.setJSON(k,{id:e.id,day:e.day,version:e.version});if(!await weekly.get(k,{type:'json'}))return fail('Vínculo semanal não confirmado.',503);}
+ return json({ok:true,skipped});
+}
