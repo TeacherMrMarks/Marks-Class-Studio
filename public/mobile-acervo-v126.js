@@ -1,6 +1,6 @@
 (()=>{'use strict';
  const $=id=>document.getElementById(id),root=$('acervo126'),home=$('home126'),back=$('homeBack126'),token=location.hash.slice(1),preview=new URLSearchParams(location.search).has('preview');
- const release129=new URL(document.currentScript.src).searchParams.get('release')||'V131';
+ const release129=new URL(document.currentScript.src).searchParams.get('release')||'V132';
  const titles={activities:'Minhas Atividades',keys:'Meus Gabaritos',questions:'Banco de Questões',weekly:'Atividades da Semana',notes:'Minhas Anotações'};let area='home',generation=0,rows=[],pdf=null,url='',pageImages=[],frame=null;
  const noteTabs130=document.createElement('div');noteTabs130.className='row';noteTabs130.hidden=true;const localHost130=document.createElement('div');localHost130.hidden=true;const localTab130=button('Neste celular',()=>nav('notes','local'),'secondary'),centralTab130=button('Da Central',()=>nav('notes','central'),'secondary');noteTabs130.append(localTab130,centralTab130);root.insertBefore(noteTabs130,$('acervoTools126'));root.insertBefore(localHost130,$('acervoTools126'));const localNotes130=window.mksMobileNotes130.mount(localHost130,{preview});let noteSource130='local';
  const $w=window.mksWeeklyOffline127,days127=['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'];let week127=monday127(),picked127=new Set(),cached127=null,offline127=false,weeklyBusy127=false,batch127=[];

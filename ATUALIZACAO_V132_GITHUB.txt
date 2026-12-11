@@ -1,0 +1,9 @@
+MARKS CLASS STUDIO — V132 (132.0.0)
+Base: V131. Adiciona transferência nativa de atividades, sem API de IA.
+Arquivo > Importar atividade (.mcs), Exportar atividade (.mcs), Exportar modelo (.mcs).
+Minhas Atividades > Importar .mcs; Mais ações > Exportar .mcs.
+Importação em lote, classificação pela disciplina, armazenamento no acervo e fila existente.
+Cada importação é uma nova atividade independente; mesmo conteúdo já importado no acervo local é ignorado. Não substitui registros existentes. Exporta a versão ativa, não todo o histórico. O gabarito do scanner deve ser reconfirmado para a nova atividade.
+O formato é JSON UTF-8, com format=marks-class-studio-activity, version=1, activity contendo o objeto nativo do editor. Exporte o modelo para produção externa. Use component english ou life-project, title, libraryName, grade, trimesterV132 (1/2/3), categoryV132 (activity/assessment/quiz/other), pages (id, html, orientation, columns), objects, answerKeyHtml e demais campos do modelo. Imagens preferencialmente incorporadas em data URL raster. Use manualPagination=true quando a paginação for planejada. A importação aplica a validação/sanitização de backup existente; valide a prévia visual no editor.
+Aviso Consulta da nuvem pendente: é gerado pela rotina anterior à V132 se a primeira sincronização completa não foi confirmada. Passe o mouse sobre o indicador para obter o erro; clique para tentar novamente. Não foi alterado o motor de sincronização.
+Validação: TypeScript verificado com dependências ausentes no ambiente; não foi possível concluir build ou testar navegador/nuvem real. Faça backup antes de publicar e teste com uma atividade de cada disciplina.
