@@ -1,6 +1,7 @@
 import {APP_VERSION} from "../shared/app-version.mjs";
 import {getStore} from '@netlify/blobs';
 import {authorize} from '../shared/auth.mjs';
+import {weekly127} from '../shared/weekly-v127.mjs';
 import {mobileAcervo126} from '../shared/mobile-acervo-v126.mjs';
 import {mobileHtml} from '../shared/scanner-mobile-v68.mjs';
 const json=(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store, private','Referrer-Policy':'no-referrer'}});
@@ -27,6 +28,7 @@ export default async(req:Request)=>{if(req.method==='GET')return new Response(mo
  let link:Link|null=null;
  if(mobile){const token=req.headers.get('Authorization')?.replace(/^Bearer /,'')||'';if(!idOk(token))return fail('Acesso inválido.',401);link=await get<Link>('link/'+await hex(token));if(!link||link.revoked||(link.origin&&link.origin!==new URL(req.url).origin))return fail('Acesso revogado ou inválido.',401);}else{const denied=await authorize(req);if(denied)return denied;}
  
+ if((mobile&&b.action==='mobile-weekly-list127')||(!mobile&&['weekly-list127','weekly-add127','weekly-remove127'].includes(b.action)))return await weekly127(b,mobile);
  if(mobile&&['mobile-acervo-list126','mobile-acervo-item126'].includes(b.action))return await mobileAcervo126(b,store);
  if(b.action==='register'){const p=cleanPrint(b.snapshot);if(!p)return fail('Versão de prova inválida.');const id=await hex(JSON.stringify(p));const previous=await get<Print>('print/'+id);const print={...p,id,registeredAt:previous?.registeredAt||new Date().toISOString()};if(!previous)await store.setJSON('print/'+id,print);const verified=await get<Print>('print/'+id);if(!verified||verified.id!==id)return fail('Registro não confirmado.',503);return json({ok:true,print:{id,documentCode:p.documentCode,title:p.title,pageCount:p.pageCount}});}
  // V79: create new scoring revisions for compatible previous print records; never rewrite old QR/result records.
