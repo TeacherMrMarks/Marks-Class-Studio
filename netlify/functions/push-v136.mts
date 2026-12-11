@@ -23,7 +23,7 @@ export default async(req:Request)=>{
    const subscription=cleanSubscription136(b.subscription);if(!subscription||hash136(subscription.endpoint)!==b.id)return fail('Assinatura Push inválida ou não suportada.');
    if(!old){const rows=await store.list({prefix:'device/'});if(rows.blobs.length>=20)return fail('Limite de 20 dispositivos. Desative os antigos.',409);}
    const row:Device136={id:b.id,linkId,origin,subscription,prefs:prefs136(b.prefs),createdAt:old?.createdAt||Date.now(),updatedAt:Date.now(),lastTest:old?.lastTest};
-   await store.setJSON(key,row);const checked=await store.get(key,{type:'json'});if(checked?.updatedAt!==row.updatedAt)return fail('Registro não confirmado.',503);return json({ok:true,prefs:row.prefs});
+   await store.setJSON(key,row);const checked=await store.get(key,{type:'json'});if(checked?.updatedAt!==row.updatedAt||checked?.prefs?.schedule!==row.prefs.schedule||checked?.prefs?.birthdays!==row.prefs.birthdays||checked?.prefs?.showNames!==row.prefs.showNames)return fail('Registro não confirmado.',503);return json({ok:true,prefs:checked.prefs});
   }
   if(!old)return fail('Ative as notificações neste dispositivo primeiro.',409);
   if(b.action==='test'){
