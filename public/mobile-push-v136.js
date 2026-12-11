@@ -15,7 +15,7 @@
  let reg=null,cfg=null,sub=null,active=false,busy=false,registered=false,deviceId='',local=null;
  const enable=btn('Ativar notificações',()=>void activate(),'');const disable=btn('Desativar notificações',()=>void deactivate());const save=btn('Salvar preferências',()=>void savePrefs());const test=btn('Enviar notificação de teste',()=>void testPush());const close=btn('Fechar',()=>dialog.close());const refresh=btn('Verificar novamente',()=>void prepare());
  const actions=el('div');actions.style.cssText='display:grid;gap:8px;margin-top:16px;';actions.append(enable,save,test,disable,refresh,close);dialog.append(title,status,info,schedule.row,birthdays.row,names.row,privateInfo,actions);document.body.append(dialog);
- const say=(text,error=false)=>{status.textContent=text;status.style.color=error?'#ffb4ad':'#b9f1d5';};
+ const say=(text,error=false)=>{status.textContent=text;status.style.color=error?'#a22820':'#166247';};
  const options=()=>({schedule:schedule.input.checked,birthdays:birthdays.input.checked,showNames:names.input.checked});
  const paint=()=>{enable.hidden=active;enable.disabled=busy||!cfg?.configured||!reg||!supported||Notification.permission==='denied';save.hidden=!active;test.hidden=!active;disable.hidden=!registered&&!sub&&!active;for(const b of [save,test,disable,refresh])b.disabled=busy;for(const c of [schedule,birthdays,names])c.input.disabled=busy;};
  const hex=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),n=>n.toString(16).padStart(2,'0')).join('');
