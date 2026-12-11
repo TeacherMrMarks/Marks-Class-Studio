@@ -839,3 +839,28 @@ dialog.modal.v113-variants[open]{width:min(1050px,96vw)!important;height:min(86d
 .question-modal .qb-v114-variant summary{cursor:pointer;font-size:12px;font-weight:600;}
 .question-modal .qb-v114-variant label{display:grid;gap:4px;margin-top:8px;font-size:12px;}
 .question-modal .qb-v114-variant textarea{width:100%;min-width:0;box-sizing:border-box;resize:vertical;font:inherit;}
+
+/* V128: same premium artwork, discipline-specific palette. Applies to editor,
+   saved activities, mounting preview and mobile PDF; no content mutation. */
+.mks-life-green-v128 .mks-page-decor-v57 .v57-top{background:linear-gradient(90deg,#85ad50 0%,#a9ce70 55%,#d6e9b5 100%);}
+.mks-life-green-v128 .mks-page-decor-v57 .v57-side{background:linear-gradient(205deg,#82a849 0%,#9bbf60 20%,#c2da95 21%,#e2efcc 28%,#8db452 29%,#a3c76b 49%,#cfe4a9 50%,#edf5dd 70%,#fff 82%);box-shadow:inset -.55mm 0 #8aaf54;border-right-color:#8aaf54;}
+.mks-life-green-v128 .mks-page-decor-v57 .v57-foot{background:linear-gradient(90deg,#9cbe65 0%,#9cbe65 78%,#d3e6af 79%,#b7d486 90%,#86aa4f 91%);}
+.mks-life-green-v128 .mks-page-decor-v57 .v57-corner{background:linear-gradient(135deg,#85aa50 0%,#85aa50 35%,#fff 36%,#fff 40%,#b4d17f 41%,#b4d17f 68%,#fff 69%,#fff 73%,#d8eab8 74%);}
+.mks-life-green-v128 .mks-page-decor-v57 .v58-binding{background:#c2d99c;}
+.mks-life-green-v128 .mks-page-decor-v57 .v58-tail{background:linear-gradient(180deg,#d1e4a9 0%,#a4c96b 55%,#84aa4d 100%);border-right-color:#8aaf54;}
+.mks-life-green-v128 .mks-head-v59 :is(.v59-logo-line,.v59-title-line)>span{background:#a9cb73;}
+.mks-life-green-v128 .school-head.mks-head-v59 .header-title{background:#c4df95;color:#29461f;}
+.mks-life-green-v128 .school-head.mks-head-v59 .school-name{color:#365428;}
+.mks-life-green-v128 .meta.mks-meta-v59{border-bottom-color:#a9cb73;}
+.mks-life-green-v128 .meta.mks-meta-v59>:is(.grade-row,.date-row){border-left-color:#c6dca6;}
+.mks-life-green-v128 .meta.mks-meta-v59 strong{color:#365428;}
+.mks-life-green-v128 .v59-header-icon{background:#e7f1d5;}
+.mks-life-green-v128 .v59-header-icon svg{stroke:#537b36;}
+.mks-life-green-v128 .v118-book-code{background:#edf5de;color:#365428;border-color:#a9c47e;}
+.mks-life-green-v128 .qb-part-text,.mks-life-green-v128 .mks-v57-context{background:#f6faef;border-color:#cadfac;}
+.mks-life-green-v128 .editor :is(.qb-number:not(.mks-v602-empty-number):not(:empty),.v69-legacy-number):not(.v74-marker-empty){background:#c4df95!important;color:#29461f!important;box-shadow:none!important;}
+.mks-life-green-v128 .editor :is(.qb-alt-letter,.v69-legacy-letter):not(.v74-marker-empty){background:#edf5df!important;color:#365428!important;box-shadow:inset 0 0 0 .6px #b5cc93!important;}
+.mks-life-green-v128 :is(.page-number,.v50-preview-number){background:#c4df95;color:#29461f;}
+.mks-life-green-v128 .meta.mks-meta-v59.v86-score-meta>:is(.v86-value-row,.v86-grade-row){border-color:#8baa58!important;}
+.mks-life-green-v128 .meta.mks-meta-v59.v86-score-meta>:is(.v86-value-row,.v86-grade-row)>strong{background:#c4df95!important;color:#29461f!important;}
+.mks-life-green-v128 .meta.mks-meta-v59.v86-score-meta>.v86-value-row>span{color:#365428!important;}
