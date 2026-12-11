@@ -1,3 +1,4 @@
+import {subject131} from '../shared/subjects-v131.mjs';
 import {APP_VERSION} from "../shared/app-version.mjs";
 import {getStore} from '@netlify/blobs';
 import {authorize} from '../shared/auth.mjs';
@@ -90,7 +91,7 @@ export default async(req:Request)=>{if(req.method==='GET')return new Response(mo
   const [keys,active]=await Promise.all([list<AppKey>('app-key/'),list<AppKey>('app-active/')]);
   const byId=new Map(keys.map(k=>[k.id,k]));const live=[...byId.values()].filter(k=>!k.deletedAt&&!k.archived);const archived=[...byId.values()].filter(k=>!k.deletedAt&&k.archived);
   const activeIds=new Set(active.map(k=>byId.get(k.id)||k).filter(k=>!k.deletedAt&&!k.archived&&belongs(k)&&!k.legacyDraft).map(k=>k.id));
-  return json({ok:true,counts:{teacher:live.length,library:live.filter(belongs).length,active:activeIds.size,trash:[...byId.values()].filter(k=>!!k.deletedAt).length,archivedTeacher:archived.length,archivedLibrary:archived.filter(belongs).length}});
+  const bySubject131={english:0,'life-project':0,other:0};const printIds=[...new Set(live.map(k=>k.printId))],subjects=new Map<string,ReturnType<typeof subject131>>();for(let i=0;i<printIds.length;i+=16)await Promise.all(printIds.slice(i,i+16).map(async id=>{subjects.set(id,subject131((await get<Print>('print/'+id))?.component));}));for(const k of live)bySubject131[subjects.get(k.printId)||'other']++;return json({ok:true,counts:{bySubject131,teacher:live.length,library:live.filter(belongs).length,active:activeIds.size,trash:[...byId.values()].filter(k=>!!k.deletedAt).length,archivedTeacher:archived.length,archivedLibrary:archived.filter(belongs).length}});
  }
  if(b.action==='app-reset-v122'){
   if(b.confirm!==true)return fail('Confirmação obrigatória.');
