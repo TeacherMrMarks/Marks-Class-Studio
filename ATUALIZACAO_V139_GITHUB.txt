@@ -1,0 +1,8 @@
+MARKS CLASS STUDIO V139 — base V138
+Antes de publicar, exporte um backup completo. Extraia o ZIP de atualização na raiz do repositório, substituindo os arquivos correspondentes; não apague outros arquivos. Publique no Netlify e atualize o aplicativo.
+- Correção de atividades: apenas CSS, preservando QR, motor óptico, gabaritos e cálculo de notas.
+- Anotações: botões compactos; envio mantido.
+- Turmas: remove MTI inexistente somente se vazia; oculta agrupamento de aniversários independentes (preserva os registros). Contadores e gerenciamento na Central.
+- Turmas: importação local DOCX, PDF com texto, TXT ou lista colada; prévia editável obrigatória; exclusão com confirmação. PDF digitalizado não tem OCR neste fluxo; conferir nomes do DED e preencher nascimento se necessário. Homônimos exigem conferência.
+- Arquivo > Importação Inteligente — PDF / Word: usa importador existente, abre como rascunho sem salvar no acervo. Forçar Arial 12 é opcional. Formatação aproximada, PDF escaneado preservado como imagem; cabeçalhos/rodapés complexos exigem revisão.
+Testes: sintaxe JS e interface isolada de turmas com leitor simulado; comparação de arquivos do scanner. Build completo e leitura real DOCX/PDF, correção óptica no iPhone e sincronização real ainda requerem validação após publicação. Não alterar chaves Push.

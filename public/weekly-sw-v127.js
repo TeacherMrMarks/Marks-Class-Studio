@@ -1,6 +1,6 @@
 // The shell and public scripts only. Never cache POST or private API responses.
 const requested=new URL(self.location.href).searchParams.get('release');
-const RELEASE=/^V[1-9]\d*$/.test(requested||'')?requested:'V138';
+const RELEASE=/^V[1-9]\d*$/.test(requested||'')?requested:'V139';
 const CACHE='mks-weekly-shell-'+RELEASE.toLowerCase();
 const path='/.netlify/functions/scanner-v68';
 const scripts=['/scanner-qr-v69.js','/scanner-optical-v83.js','/scanner-frame-v97.js','/mobile-acervo-v126.js','/mobile-notes-v130.js','/mobile-build-v134.js','/weekly-offline-v127.js','/school-v135.js','/school-v135.css','/mobile-school-v135.js','/mobile-push-v136.js','/mobile-school-v137.css','/mobile-preview-v138.js'];
