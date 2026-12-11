@@ -1,0 +1,7 @@
+MARKS CLASS STUDIO V141 — base V140
+1. Faça backup completo na Central. Extraia a atualização na raiz do projeto, substituindo os arquivos correspondentes. Publique pelo fluxo usual.
+2. O link privado existente do aplicativo continua válido. Na primeira abertura da sessão, escolha Acessar aplicativo ou Área administrativa. A área administrativa usa o login Netlify existente; não recebe o token privado como autorização administrativa.
+3. Na Central do celular, Modo Aplicativo alterna sem encerrar a sessão. No computador a ação está em Configurações > Minha conta, sem alteração do layout principal. Se o navegador não conhecer o link privado, cole o link original uma vez (mesmo domínio). Sair encerra a sessão administrativa; se acessada pelo app, retorna à escolha de acesso.
+4. A alternância salva as edições e verifica pendências antes de navegar. Não altere as chaves Push. Não reimporte os alunos.
+5. Estilos adicionais apenas para telefone vertical (largura até 700px e ponteiro de toque). Mesmas ferramentas e dimensões de documento. Layout e uso real a verificar no iPhone. 
+6. Testes locais: sintaxe JS e alternância simulada; comparação dos arquivos ópticos, rotinas POST do Scanner e handlers Push com V140. Build integral pendente de dependências @netlify/identity, @netlify/blobs-push e qrcode. Testar no Netlify/iPhone: login, retorno sem nova senha enquanto sessão válida, sair e exigir login, edição/rascunho, PDF e scanner. Navegador local bloqueou teste de ponta a ponta.

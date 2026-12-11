@@ -1,6 +1,6 @@
 // Shared mobile PDF viewer, using the isolated existing renderer. No upload or cloud writes.
 (()=>{'use strict';
- const release=new URL(document.currentScript.src).searchParams.get('release')||'V139';
+ const release=new URL(document.currentScript.src).searchParams.get('release')||'V141';
  const E=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
  const B=(text,fn,cls)=>{const b=E('button',text,cls);b.type='button';b.onclick=fn;return b;};
  let current=null;
