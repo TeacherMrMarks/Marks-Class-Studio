@@ -1,0 +1,15 @@
+export type PushConfig136={publicKey:string;privateKey:string;subject:string};
+export type Subscription136={endpoint:string;keys:{p256dh:string;auth:string}};
+export type Prefs136={schedule:boolean;birthdays:boolean;showNames:boolean};
+export type Group136={id:string;at:number;events:{id:string;time:string;title:string;detail:string}[]};
+export type Payload136={title:string;body:string;tag:string;kind:string;eventIds?:string[]};
+export type Device136={id:string;linkId:string;origin:string;subscription:Subscription136;prefs:Prefs136;createdAt:number;updatedAt:number;lastTest?:number};
+export function hash136(s:string):string;
+export function id136(s:unknown):s is string;
+export function config136():PushConfig136|null;
+export function cleanSubscription136(raw:unknown):Subscription136|null;
+export function prefs136(b:unknown):Prefs136;
+export function localClock136(instant:Date):{date:Date;day:string;time:string};
+export function due136(raw:unknown,instant?:Date):Group136[];
+export function payload136(group:Group136,prefs:Prefs136):Payload136|null;
+export function send136(subscription:Subscription136,payload:Payload136,config:PushConfig136):Promise<unknown>;

@@ -1,12 +1,13 @@
 {
   "name": "marks-class-studio",
   "private": true,
-  "version": "135.0.0",
+  "version": "136.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build && node scripts/copy-scanner-assets.mjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "push:keys": "node scripts/push-keys-v136.mjs"
   },
   "dependencies": {
     "@netlify/blobs": "^9.1.2",
@@ -20,7 +21,9 @@
     "tesseract.js": "6.0.1",
     "tesseract.js-core": "6.0.0",
     "@tesseract.js-data/eng": "1.0.0",
-    "@tesseract.js-data/por": "1.0.0"
+    "@tesseract.js-data/por": "1.0.0",
+    "web-push": "3.6.7",
+    "@netlify/blobs-push": "npm:@netlify/blobs@11.1.13"
   },
   "devDependencies": {
     "typescript": "^5.9.3",
