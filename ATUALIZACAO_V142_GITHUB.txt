@@ -1,0 +1,9 @@
+MARKS CLASS STUDIO V142 — ACESSO UNIFICADO E PIN OPCIONAL
+Base: V141. Faça backup completo antes da publicação.
+1. Substitua os arquivos correspondentes no projeto GitHub, mantendo as pastas, ou use a versão completa.
+2. Publique no Netlify. As variáveis existentes, inclusive VAPID e MCS_OWNER_EMAIL, permanecem.
+3. Central > Configurações > Minha conta > Senha do aplicativo (PIN): defina de 4 a 12 dígitos (recomendados 6 ou mais). O PIN não tem valor padrão e começa desativado. A configuração é guardada no servidor e não altera a senha administrativa.
+4. Ao abrir o endereço da plataforma, escolha Aplicativo ou Central. Dispositivo autorizado entra direto; dispositivo novo entra pelo PIN definido ou pela autorização automática após login administrativo. A opção lembrar dispositivo evita repetir PIN. A Central continua exigindo e-mail/senha quando não existe sessão administrativa válida.
+5. Central > Aplicativo > Modo Aplicativo substitui Visualizar celular. App > Central do Professor retorna à administração. App > Sair volta à escolha e encerra a sessão administrativa. Dispositivos já autorizados podem ser revogados pelo menu Aplicativo > Dispositivos autorizados; não é preciso copiar links. PIN alterado não revoga dispositivos já autorizados.
+6. PIN tem limite global de cinco tentativas por janela de 15 minutos, com gravações condicionais. A autorização móvel usa credencial aleatória, não a senha administrativa. Não publique o PIN.
+Testes: validação e hash de PIN, limite de tentativas concorrentes com armazenamento simulado, sintaxe JS, comparação de arquivos do Scanner e dos serviços Push. Compilação completa não realizada localmente por dependências ausentes. Valide no Netlify e no iPhone, incluindo login, alternância, saída, PIN, revogação, notificações e correção real. Um dispositivo novo sem PIN ativo precisa entrar na Central uma vez. Não alteramos os dados escolares nem a aparência desktop fora das opções de acesso/configurações.

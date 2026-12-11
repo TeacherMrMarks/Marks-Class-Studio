@@ -1,13 +1,13 @@
 // The shell and public scripts only. Never cache POST or private API responses.
 const requested=new URL(self.location.href).searchParams.get('release');
-const RELEASE=/^V[1-9]\d*$/.test(requested||'')?requested:'V141';
+const RELEASE=/^V[1-9]\d*$/.test(requested||'')?requested:'V142';
 const CACHE='mks-weekly-shell-'+RELEASE.toLowerCase();
 const path='/.netlify/functions/scanner-v68';
-const scripts=['/scanner-qr-v69.js','/scanner-optical-v83.js','/scanner-frame-v97.js','/mobile-acervo-v126.js','/mobile-notes-v130.js','/mobile-build-v134.js','/weekly-offline-v127.js','/school-v135.js','/school-v135.css','/mobile-school-v135.js','/mobile-push-v136.js','/mobile-school-v137.css','/mobile-preview-v138.js','/mobile-mode-v141.js'];
+const scripts=['/scanner-qr-v69.js','/scanner-optical-v83.js','/scanner-frame-v97.js','/mobile-acervo-v126.js','/mobile-notes-v130.js','/mobile-build-v134.js','/weekly-offline-v127.js','/school-v135.js','/school-v135.css','/mobile-school-v135.js','/mobile-push-v136.js','/mobile-school-v137.css','/mobile-preview-v138.js','/mobile-mode-v141.js','/mobile-access-v142.js'];
 const urls=scripts.map(x=>x+'?release='+RELEASE);
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);const shell=await fetch(path,{cache:'reload'});if(!shell.ok||!shell.headers.get('content-type')?.includes('text/html')||shell.headers.get('X-MKS-App-Version')!==RELEASE)throw Error('Shell indisponível');await c.put(path,shell);await c.addAll(urls);await self.skipWaiting();})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith('mks-weekly-shell-')&&key!==CACHE)await caches.delete(key);await self.clients.claim();})()));
-self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==self.location.origin)return;if(r.mode==='navigate'&&u.pathname===path&&(!u.search||[...u.searchParams.keys()].every(k=>k==='_mks_refresh'||k==='modo'&&u.searchParams.get('modo')==='acesso'))){e.respondWith((async()=>{try{return await fetch(r);}catch{const c=await caches.open(CACHE);return await c.match(path)||Response.error();}})());return;}if(urls.includes(u.pathname+u.search)){e.respondWith((async()=>{try{const res=await fetch(r);return res;}catch{return await (await caches.open(CACHE)).match(r)||Response.error();}})());}});
+self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==self.location.origin)return;if(r.mode==='navigate'&&u.pathname===path&&(!u.search||[...u.searchParams.keys()].every(k=>k==='_mks_refresh'||k==='modo'&&['acesso','app'].includes(u.searchParams.get('modo'))))){e.respondWith((async()=>{try{return await fetch(r);}catch{const c=await caches.open(CACHE);return await c.match(path)||Response.error();}})());return;}if(urls.includes(u.pathname+u.search)){e.respondWith((async()=>{try{const res=await fetch(r);return res;}catch{return await (await caches.open(CACHE)).match(r)||Response.error();}})());}});
 
 // V136: Web Push uses the system notification API, including on a locked iPhone.
 self.addEventListener('push',event=>event.waitUntil((async()=>{
@@ -23,8 +23,8 @@ self.addEventListener('push',event=>event.waitUntil((async()=>{
 function pushDevice136(){return new Promise((resolve,reject)=>{const req=indexedDB.open('mcs-push-device-v136',1);req.onupgradeneeded=()=>req.result.createObjectStore('settings');req.onerror=()=>reject(req.error);req.onsuccess=()=>{const db=req.result,tx=db.transaction('settings','readonly'),op=tx.objectStore('settings').get('device');tx.oncomplete=()=>{db.close();resolve(op.result);};tx.onerror=()=>{db.close();reject(tx.error);};};});}
 self.addEventListener('notificationclick',event=>{event.notification.close();event.waitUntil((async()=>{
  let record;try{record=await pushDevice136();}catch{}
- const token=record?.token;const target=path+(/^[a-f0-9]{64}$/.test(token||'')?'#'+token:'');
+ const token=record?.token;const target=path+'?modo=app';
  const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
- const existing=windows.find(c=>{const u=new URL(c.url);return u.pathname===path&&!u.search&&(!token||u.hash==='#'+token);});
+ const existing=windows.find(c=>{const u=new URL(c.url);return u.pathname===path&&u.searchParams.get('modo')!=='central'&&(u.searchParams.get('modo')==='app'||!u.search)&&(!u.hash||!token||u.hash==='#'+token);});
  if(existing){await existing.focus();return;}await self.clients.openWindow(target);
 })());});

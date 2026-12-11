@@ -1,7 +1,7 @@
 // V136: private, per-device Web Push settings. Never request permission on load.
 (()=>{'use strict';
  const home=document.querySelector('#home126 .home-grid126');if(!home)return;
- const token=location.hash.slice(1),preview=new URLSearchParams(location.search).has('preview'),endpoint='/.netlify/functions/push-v136',scope='/.netlify/functions/scanner-v68',release=new URL(document.currentScript.src).searchParams.get('release')||'V136';
+ const token=window.MKSDevice142?.token||location.hash.slice(1),preview=new URLSearchParams(location.search).has('preview'),endpoint='/.netlify/functions/push-v136',scope='/.netlify/functions/scanner-v68',release=new URL(document.currentScript.src).searchParams.get('release')||'V136';
  const valid=/^[a-f0-9]{64}$/.test(token),supported='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window&&window.isSecureContext;
  const el=(tag,text)=>{const n=document.createElement(tag);if(text)n.textContent=text;return n;};
  const btn=(label,fn,cls='secondary')=>{const b=el('button',label);b.type='button';b.className=cls;b.onclick=fn;return b;};
@@ -27,14 +27,14 @@
  const hex=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),n=>n.toString(16).padStart(2,'0')).join('');
  const decode=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4)),c=>c.charCodeAt(0));
  const sameKey=(s,key)=>{const a=s?.options?.applicationServerKey;if(!a)return true;const x=new Uint8Array(a),y=decode(key);return x.length===y.length&&x.every((v,i)=>v===y[i]);};
- async function api(action,body={}){if(preview||!valid)throw Error('Abra o link privado original da Central.');const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({action,...body}),cache:'no-store',signal:AbortSignal.timeout(20000)});let j;try{j=await res.json();}catch{throw Error('Resposta inválida da Central (HTTP '+res.status+'). Confira a publicação V136.');}if(!res.ok||!j.ok)throw Error(j.error||'Operação não confirmada.');return j;}
+ async function api(action,body={}){if(preview||!valid)throw Error('Entre na Central para autorizar este dispositivo.');const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({action,...body}),cache:'no-store',signal:AbortSignal.timeout(20000)});let j;try{j=await res.json();}catch{throw Error('Resposta inválida da Central (HTTP '+res.status+'). Confira a publicação V136.');}if(!res.ok||!j.ok)throw Error(j.error||'Operação não confirmada.');return j;}
  // A private launch address stays only on this device, not in the cloud or in backups.
  function localRecord(mode,value){return new Promise((resolve,reject)=>{const request=indexedDB.open('mcs-push-device-v136',1);request.onupgradeneeded=()=>request.result.createObjectStore('settings');request.onerror=()=>reject(request.error);request.onsuccess=()=>{const db=request.result,tx=db.transaction('settings',mode==='read'?'readonly':'readwrite'),st=tx.objectStore('settings');const op=mode==='read'?st.get('device'):mode==='delete'?st.delete('device'):st.put(value,'device');tx.oncomplete=()=>{db.close();resolve(op.result);};tx.onerror=()=>{db.close();reject(tx.error);};tx.onabort=()=>{db.close();reject(tx.error);};};});}
  async function ensureWorker(){const r=await navigator.serviceWorker.register('/weekly-sw-v127.js?release='+encodeURIComponent(release),{scope,updateViaCache:'none'});if(r.active?.scriptURL.includes('release='+release))return r;try{await r.update();}catch{}for(let i=0;i<60;i++){if(r.active?.scriptURL.includes('release='+release))return r;await new Promise(resolve=>setTimeout(resolve,250));}throw Error('O aplicativo ainda está atualizando. Feche e abra novamente pelo ícone.');}
  async function open(){if(!dialog.open)dialog.showModal();await prepare();}
  async function prepare(){if(busy)return;pending=readPrefs()||pending;const remembered=pending||readPrefs(lastKey);if(remembered)applyPrefs(remembered);busy=true;active=false;cfg=null;reg=null;paint();try{
-  if(preview)throw Error('Prévia do aplicativo. Abra seu link privado no iPhone para ativar.');
-  if(!valid)throw Error('Abra o link privado original da Central.');
+  if(preview)throw Error('Prévia do aplicativo. Abra o aplicativo no iPhone autorizado para ativar.');
+  if(!valid)throw Error('Entre na Central para autorizar este dispositivo.');
   const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
   if(ios&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches)throw Error('No iPhone, adicione o app à Tela de Início pelo Safari e abra pelo ícone instalado (iOS 16.4 ou superior).');
   if(!supported)throw Error('Este navegador não oferece Web Push. Use o app instalado e confira a versão do iOS.');
