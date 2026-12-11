@@ -1,3 +1,4 @@
+import {headerTopV129} from './header-space-v129';
 // Isolated read-only renderer: same A4 styles and rendering helpers as the Central.
 import './style.css';
 import './professional-v45.css';
@@ -158,7 +159,7 @@ function renderSavedPagesV66(mount, source) {
         page.dataset.pageId = String(p.id);
         page.style.setProperty('--page-width', `${dims.width}mm`);
         page.style.setProperty('--page-height', `${dims.height}mm`);
-        page.style.setProperty('--page-margin-top', `${source.margins.top}mm`);
+        page.style.setProperty('--page-margin-top', `${headerTopV129(source,p.id,index,!!normalizeBorder(p.border))}mm`);
         page.style.setProperty('--page-margin-right', `${source.margins.right}mm`);
         page.style.setProperty('--page-margin-bottom', `${source.margins.bottom}mm`);
         page.style.setProperty('--page-margin-left', `${source.margins.left}mm`);
