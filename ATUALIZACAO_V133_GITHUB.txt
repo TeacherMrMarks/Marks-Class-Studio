@@ -1,0 +1,15 @@
+MARKS CLASS STUDIO — V133 (133.0.0)
+Atualização corretiva do aplicativo móvel, baseada na V132.
+
+Arquivos para substituir/adicionar (manter os caminhos):
+- package.json
+- netlify/shared/scanner-mobile-v68.mjs
+- public/mobile-acervo-v126.js
+- public/mobile-notes-v130.js (novo)
+- public/weekly-sw-v127.js
+
+O shell não carregava o módulo mobile-notes-v130.js, que também estava ausente no ZIP. O acervo tentava inicializá-lo antes de registrar os eventos de navegação. A V133 inclui o módulo e um fallback independente caso ele falhe. As anotações locais foram reimplementadas como texto simples, salvas somente no celular, com confirmação de exclusão. A consulta de anotações da Central permanece inalterada. Não há migração de eventual formato local antigo desconhecido; não se apagam chaves existentes. O cache de arquivos públicos passa a usar V133 sem apagar o armazenamento das atividades ou PDFs locais.
+
+Faça backup na Central antes de publicar. Substitua os arquivos acima no repositório, publique como de costume e, no celular conectado à internet, abra o link privado original ou use Atualizar app se disponível. Confirme a versão V133 e teste os seis ícones. Não é necessário limpar dados do navegador nem gerar outro link privado.
+
+Validação: sintaxe JavaScript e shell renderizado conferidos; teste em Chromium com viewport móvel e scripts incorporados, modo prévia, sem acesso à nuvem e com QR simulado. Todos os seis menus abriram e retornaram ao início, com e sem o módulo de anotações. Teste de criação de anotação na prévia também passou. Deploy, instalação do service worker, persistência real e funcionamento no iPhone ainda precisam ser validados. Não houve build completo com dependências npm neste ambiente.
