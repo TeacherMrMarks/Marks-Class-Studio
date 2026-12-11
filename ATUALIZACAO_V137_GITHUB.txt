@@ -1,0 +1,15 @@
+MARKS CLASS STUDIO V137 — interface escolar mobile clara
+
+Base: V136. Antes de atualizar, faça backup completo na Central e guarde o arquivo privado. Use preferencialmente o ZIP de atualização: extraia e substitua os arquivos nas respectivas pastas do repositório V136, incluindo public/ e netlify/. Publique uma vez no Netlify. Não publique backups de alunos nem chaves privadas. Não há necessidade de gerar novas chaves Push, trocar link privado ou reimportar os cadastros que já chegaram à nuvem.
+
+Alterações:
+- Corrige a política CSP do aplicativo: permite folhas de estilo do próprio domínio, mantendo as demais restrições.
+- Home e módulos escolares em tema claro; navegação escolar em tela cheia com abas e botões adequados ao toque. Outros módulos mantêm o visual existente.
+- Horários por dia e turno, cores cadastradas, PDF semanal separado com ajuste à largura. A edição permanece na Central.
+- Turmas com busca por nome de turma/aluno e filtro por série; tela individual com lista alfabética, busca, aniversários, indicadores calculados dos dados reais e detalhes de aluno. Exportação CSV e prévia de impressão da lista. Não cria controles fictícios de frequência/observações ou envio de mensagens; esses dados não existem no modelo atual.
+- Aniversariantes com filtro deste mês/próximos 30 dias e busca por nome, turma ou data. Configurar lembretes abre Notificações, preservando o servidor Push V136.
+- Atualização do service worker para V137. Mantém chaves de armazenamento, registros escolares, endpoints privados, alarmes e scanner. O código da Central e sua sincronização não foram reescritos. A mensagem pendente da Central precisa de diagnóstico separado.
+
+Após publicar, abra o app original instalado, confirme V137 e use o botão de atualização do aplicativo se necessário. Confira turmas, horários e aniversários, e teste Push no iPhone. Não limpe dados locais se houver pendências. Mantenha o backup privado.
+
+Validação: sintaxe JavaScript e teste Chromium com dados simulados, CSS do shell, viewport mobile: abertura de turmas, busca, detalhes, aniversários, horários, prévia de impressão e largura da tela. Não testado em iPhone real, não executado envio Push real, não realizado build completo (dependências npm ausentes no ambiente offline). Teste de impressão efetiva e exportação no iOS ainda pendente. O Netlify fará o build durante a publicação.
