@@ -1,0 +1,21 @@
+/* V134: navigation only; existing controls retain their original IDs and handlers. */
+#globalSettingsDialog.v134-settings{width:min(860px,96vw)!important;max-width:96vw!important;max-height:90dvh;overflow:auto}
+#globalSettingsDialog .v134-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:9px 14px;background:#edf3f9;border-bottom:1px solid #d4e0eb;position:sticky;top:0;z-index:1}
+#globalSettingsDialog .v134-tabs button{min-width:0;min-height:38px;padding:7px!important;font-size:12px!important;line-height:1.25;border:1px solid transparent!important;background:transparent!important;color:#42576d!important;border-radius:7px!important;white-space:normal}
+#globalSettingsDialog .v134-tabs button[aria-selected=true]{background:#dbe8f8!important;color:#174d87!important;border-color:#b8d0ed!important;font-weight:700}
+#globalSettingsDialog .v134-content{display:block!important;padding:12px 16px!important;max-height:none!important;overflow:visible!important}
+#globalSettingsDialog .v134-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start;color:#18334e}
+#globalSettingsDialog .v134-panel[hidden]{display:none!important}
+#globalSettingsDialog .v134-heading,#globalSettingsDialog .v134-wide{grid-column:1/-1}
+#globalSettingsDialog .v134-heading h3{margin:0;font-size:17px;color:#173b60}#globalSettingsDialog .v134-heading p{margin:4px 0 6px;color:#64748b;font-size:12px}
+#globalSettingsDialog .v134-panel>button{padding:10px 12px!important;text-align:left!important;min-height:42px;white-space:normal;background:#f8fafc!important;color:#173b60!important;border:1px solid #d5e2ed!important;border-radius:8px!important;font-weight:600!important}
+#globalSettingsDialog .v134-panel>button:hover{background:#e7f0fc!important}
+#globalSettingsDialog .v134-panel>label{display:grid;gap:7px;padding:10px;border:1px solid #d5e2ed;border-radius:8px;color:#18334e;background:#fff}
+#globalSettingsDialog .v134-panel>label small,#globalSettingsDialog .v134-panel>small{font-size:12px;color:#64748b;line-height:1.35}
+#globalSettingsDialog .v134-status{grid-column:1/-1;padding:11px;border:1px solid #d5e2ed;border-radius:8px;background:#f5f9fc;font-size:13px;overflow-wrap:anywhere}
+#globalSettingsDialog .v134-status[data-state=green]{border-color:#aed9c9;color:#146247}#globalSettingsDialog .v134-status[data-state=red]{border-color:#e5b9b9;color:#9c3030}
+#globalSettingsDialog .v134-interval{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;grid-column:1/-1}
+#globalSettingsDialog .v134-interval button{padding:7px 3px!important;min-width:0;background:#f1f5f9!important;color:#334155!important;border:1px solid #d5e2ed!important;border-radius:7px!important}
+#globalSettingsDialog .v134-interval button[aria-pressed=true]{color:white!important;background:#245c9b!important;border-color:#245c9b!important}
+#globalSettingsDialog #backupStatus{white-space:pre-wrap;overflow-wrap:anywhere;padding:8px 16px;font-size:12px}#globalSettingsDialog #accountLabel{padding:6px 16px;font-size:12px}
+@media(max-width:540px){#globalSettingsDialog .v134-panel{grid-template-columns:1fr}#globalSettingsDialog .v134-tabs{padding:7px;gap:3px}#globalSettingsDialog .v134-content{padding:10px!important}}
