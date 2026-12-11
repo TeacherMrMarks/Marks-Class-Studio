@@ -10,6 +10,8 @@ export default async(req:Request)=>{
   if(req.headers.get('Origin')&&req.headers.get('Origin')!==origin)return fail('Origem inválida.',403);
   const scanner=getStore({name:'marks-class-studio-scanner-v68',consistency:'strong'}),linkId=hash136(token),link=await scanner.get('link/'+linkId,{type:'json'});
   if(!link||link.revoked||(link.origin&&link.origin!==origin))return fail('Acesso revogado ou inválido.',401);
+  const parent=link.parentId?await scanner.get('link/'+link.parentId,{type:'json'}):null;if(link.parentId&&(!parent||parent.revoked||(parent.origin&&parent.origin!==origin)))return fail('Link revogado ou inválido.',401);
+  const pin=await getStore({name:'marks-class-studio-app-pin-v142',consistency:'strong'}).get('config',{type:'json'});if(pin&&(link.invitation||link.pinStamp!==pin.salt))return fail('Valide o PIN do aplicativo novamente.',401);
   const raw=await req.text();if(raw.length>12000)return fail('Solicitação muito grande.',413);let b:any;try{b=JSON.parse(raw);}catch{return fail('Solicitação inválida.');}
   const store=getStore({name:'marks-class-studio-push-v136',consistency:'strong'}),config=config136();
   if(b.action==='config')return json({ok:true,configured:!!config,publicKey:config?.publicKey||'',timeZone:'America/Sao_Paulo'});

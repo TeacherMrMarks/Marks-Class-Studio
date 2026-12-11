@@ -11,10 +11,10 @@ export default async()=>{
   // Remove only old delivery reservations (never school data), once per UTC day.
   if(now.getUTCHours()===4&&now.getUTCMinutes()===0){const before=new Date(now.getTime()-3*86400000).toISOString().slice(0,10);const receipts=await store.list({prefix:'sent/'});for(const r of receipts.blobs.filter(x=>x.key.split('/')[1]<before).slice(0,2000))await store.delete(r.key);}
   if(!groups.length)return new Response('Sem lembretes neste minuto.');
-  const scanner=getStore({name:'marks-class-studio-scanner-v68',consistency:'strong'}),rows=await store.list({prefix:'device/'});let sent=0,failed=0;
+  const pin=await getStore({name:'marks-class-studio-app-pin-v142',consistency:'strong'}).get('config',{type:'json'});const scanner=getStore({name:'marks-class-studio-scanner-v68',consistency:'strong'}),rows=await store.list({prefix:'device/'});let sent=0,failed=0;
   await Promise.all(rows.blobs.slice(0,20).map(async x=>{
    try{const device=await store.get(x.key,{type:'json'}) as Device136|null;if(!device)return;
-    const link=await scanner.get('link/'+device.linkId,{type:'json'});if(!link||link.revoked||(link.origin&&link.origin!==device.origin)){await store.delete(x.key);return;}
+    const link=await scanner.get('link/'+device.linkId,{type:'json'});if(!link||link.revoked||(link.origin&&link.origin!==device.origin)){await store.delete(x.key);return;}const parent=link.parentId?await scanner.get('link/'+link.parentId,{type:'json'}):null;if(link.parentId&&(!parent||parent.revoked||(parent.origin&&parent.origin!==device.origin))){await store.delete(x.key);return;}if(pin&&(link.invitation||link.pinStamp!==pin.salt))return;
     for(const group of groups){if(group.at+60000<device.createdAt)continue;const payload=payload136(group,device.prefs);if(!payload)continue;
      const receipt='sent/'+group.id.slice(0,10)+'/'+device.id+'/'+hash136(group.id);
      // Reserve before send; concurrent cron retries cannot send twice. On ambiguous failures do not replay.

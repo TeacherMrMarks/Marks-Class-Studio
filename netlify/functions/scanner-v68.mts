@@ -20,7 +20,7 @@ type OpticalSheet={layout?:'v97';index:number;copy:number;qr:{x:number;y:number;
 type Print={opticalSheets?:OpticalSheet[];scoreRevisionV79?:boolean;printedCode?:string;registeredAt?:string;id:string;documentCode:string;title:string;grade:string;component:string;pageCount:number;questions:Q[];revision:string};
 type AppKey={id:string;printId:string;year:string;term:string;className:string;version:string;archived:boolean;updatedAt:string;deletedAt?:string;wasActive?:boolean;qrAliases?:string[];linked?:boolean;inLibrary?:boolean;legacyDraft?:boolean};
 type PurgedKey={id:string;documentCode:string;printedCode:string;version:string;purgedAt:string};
-type Link={origin?:string;id:string;name:string;revoked:boolean;createdAt:string};
+type Link={origin?:string;id:string;name:string;revoked:boolean;createdAt:string;pinStamp?:string;invitation?:boolean;parentId?:string};
 type Item={index:number;reading:string;score:number;max:number|null;status:string;reason:string};
 const unit=(x:unknown):x is number=>typeof x==='number'&&Number.isFinite(x)&&x>=0&&x<=1;
 function cleanOptical(raw:any,questions:Q[]):OpticalSheet[]|null{if(raw===undefined)return [];if(!Array.isArray(raw)||raw.length>1000)return null;const byNumber=new Map(questions.map(q=>[String(Number(q.number)),q]));if(raw.length&&byNumber.size!==questions.length)return null;const out:OpticalSheet[]=[];for(const [i,s] of raw.entries()){if(s?.index!==i||!Number.isSafeInteger(s.copy)||s.copy<0||!s.qr||!s.marker||![s.qr.x,s.qr.y,s.qr.w,s.qr.h,s.marker.rx,s.marker.ry].every(unit)||s.qr.w<=0||s.qr.h<=0||s.marker.rx<=0||s.marker.ry<=0||s.qr.x+s.qr.w>1||s.qr.y+s.qr.h>1||!Array.isArray(s.bubbles)||!s.bubbles.length||s.bubbles.length>100)return null;const bubbles:OpticalBubble[]=[];const seen=new Set<string>();for(const b of s.bubbles){if(!/^[1-9]\d*$/.test(b?.number)||!byNumber.get(b.number)?.correct||!/^[A-J]$/.test(b.letter)||![b.x,b.y,b.rx,b.ry].every(unit)||b.rx<=0||b.ry<=0||b.x-b.rx<0||b.x+b.rx>1||b.y-b.ry<0||b.y+b.ry>1||seen.has(b.number+':'+b.letter))return null;seen.add(b.number+':'+b.letter);bubbles.push({number:b.number,letter:b.letter,x:b.x,y:b.y,rx:b.rx,ry:b.ry});}for(const n of new Set(bubbles.map(b=>b.number)))if(!seen.has(n+':'+byNumber.get(n)?.correct))return null;out.push({...(s.layout==='v97'?{layout:'v97' as const}:{}),index:i,copy:s.copy,qr:{x:s.qr.x,y:s.qr.y,w:s.qr.w,h:s.qr.h},marker:{rx:s.marker.rx,ry:s.marker.ry},bubbles});}return out;}
@@ -29,32 +29,38 @@ export default async(req:Request)=>{if(req.method==='GET'&&new URL(req.url).sear
  const raw=await req.text();if(new TextEncoder().encode(raw).length>4300000)return fail('Limite de envio excedido. Reduza a qualidade das capturas.',413);const b=JSON.parse(raw);const mobile=typeof b.action==='string'&&b.action.startsWith('mobile-');const store=getStore({name:'marks-class-studio-scanner-v68',consistency:'strong'});
  const get=async<T,>(k:string)=>await store.get(k,{type:'json'}) as T|null;
  const list=async<T,>(prefix:string)=>{const a=await store.list({prefix});return (await Promise.all(a.blobs.map(x=>get<T>(x.key)))).filter((v):v is NonNullable<typeof v>=>v!==null);};
+ const pins=pinStore142({name:'marks-class-studio-app-pin-v142',consistency:'strong'});
+ const pinConfig=()=>pins.get('config',{type:'json'}) as Promise<{salt:string;hash:string;updatedAt:number}|null>;
+ const origin=new URL(req.url).origin;
+ const usable=(x:Link|null)=>!!x&&!x.revoked&&(!x.origin||x.origin===origin);
  // PIN configuration is owner-only; anonymous login can issue a mobile credential, never an Identity session.
- if(['app-pin-status142','app-pin-login142','app-pin-admin142'].includes(b.action)){
+ if(['app-pin-status142','app-pin-login142','app-pin-admin142','app-link-status143'].includes(b.action)){
   if(req.headers.get('Origin')&&req.headers.get('Origin')!==new URL(req.url).origin)return fail('Origem inválida.',403);
-  const pins=pinStore142({name:'marks-class-studio-app-pin-v142',consistency:'strong'});
   if(b.action==='app-pin-admin142'){
    const denied=await authorize(req);if(denied)return denied;
-   if(b.op==='set'){if(!validPin142(b.pin))return fail('Use de 4 a 12 dígitos.');await pins.setJSON('config',await makePin142(b.pin));}
-   else if(b.op==='remove'){await pins.delete('config');}else if(b.op!=='status')return fail('Operação inválida.');
-   return json({ok:true,enabled:!!await pins.get('config',{type:'json'})});
+   if(b.op==='set'){if(!validPin142(b.pin))return fail('Use de 4 a 12 dígitos.');const record=await makePin142(b.pin);await pins.setJSON('config',record);if((await pinConfig())?.salt!==record.salt)return fail('PIN não confirmado na nuvem. Tente novamente.',503);}
+   else if(b.op==='remove'){await pins.delete('config');if(await pinConfig())return fail('Desativação não confirmada.',503);}else if(b.op!=='status')return fail('Operação inválida.');
+   return json({ok:true,enabled:!!await pinConfig()});
   }
-  const config=await pins.get('config',{type:'json'});
+  if(b.action==='app-link-status143'){const supplied=req.headers.get('Authorization')?.replace(/^Bearer /,'')||'';const x=idOk(supplied)?await get<Link>('link/'+await hex(supplied)):null;if(!x||!usable(x)||(x.parentId&&!usable(await get<Link>('link/'+x.parentId))))return fail('Link revogado ou inválido. Solicite um novo acesso.',401);return json({ok:true});}
+  const config=await pinConfig();
   if(b.action==='app-pin-status142')return json({ok:true,enabled:!!config});
   if(!config)return fail('PIN ainda não definido na Central.',403);
   if(!validPin142(b.pin))return fail('Informe de 4 a 12 dígitos.',400);
   if(!await reservePinAttempt142(pins))return fail('Limite de tentativas atingido. Tente novamente em até 15 minutos.',429);
   if(!await verifyPin142(b.pin,config))return fail('PIN incorreto.',401);
+  if((await pinConfig())?.salt!==config.salt)return fail('PIN alterado durante o acesso. Tente novamente.',409);
   // Preserve an already-issued device token, including its notification subscription.
   const supplied=req.headers.get('Authorization')?.replace(/^Bearer /,'')||'';
   const prior=idOk(supplied)?await get<Link>('link/'+await hex(supplied)):null;
-  const origin=new URL(req.url).origin;
-  if(prior&&!prior.revoked&&(!prior.origin||prior.origin===origin))return json({ok:true,token:supplied,origin,version:APP_VERSION});
-  const token=random(),id=await hex(token),value:Link={id,origin,name:text(b.name,100)||'Dispositivo PIN',revoked:false,createdAt:new Date().toISOString()};
+  const parent=prior?.parentId?await get<Link>('link/'+prior.parentId):null;
+  if(b.viaLink===true&&(!prior||!usable(prior)||prior.parentId&&!usable(parent)))return fail('Link revogado ou inválido.',401);
+  if(prior&&usable(prior)&&!prior.invitation&&b.viaLink!==true&&(!prior.parentId||usable(parent))){await store.setJSON('link/'+prior.id,{...prior,pinStamp:config.salt});return json({ok:true,token:supplied,origin,version:APP_VERSION});}
+  const token=random(),id=await hex(token),value:Link={id,origin,name:text(b.name,100)||'Dispositivo PIN',revoked:false,createdAt:new Date().toISOString(),pinStamp:config.salt,...(prior&&usable(prior)&&(prior.invitation||b.viaLink===true)?{parentId:prior.parentId||prior.id}:{})};
   await store.setJSON('link/'+id,value);return json({ok:true,token,origin,version:APP_VERSION});
  }
  let link:Link|null=null;
- if(mobile){const token=req.headers.get('Authorization')?.replace(/^Bearer /,'')||'';if(!idOk(token))return fail('Acesso inválido.',401);link=await get<Link>('link/'+await hex(token));if(!link||link.revoked||(link.origin&&link.origin!==new URL(req.url).origin))return fail('Acesso revogado ou inválido.',401);}else{const denied=await authorize(req);if(denied)return denied;}
+ if(mobile){const token=req.headers.get('Authorization')?.replace(/^Bearer /,'')||'';if(!idOk(token))return fail('Acesso inválido.',401);link=await get<Link>('link/'+await hex(token));if(!link||!usable(link)||(link.parentId&&!usable(await get<Link>('link/'+link.parentId))))return fail('Acesso revogado ou inválido.',401);const config=await pinConfig();if(config&&(link.invitation||link.pinStamp!==config.salt))return fail('PIN necessário. Entre novamente no aplicativo.',401);}else{const denied=await authorize(req);if(denied)return denied;}
  
  if(mobile&&b.action==='mobile-device-check142')return json({ok:true,version:APP_VERSION});
  if(!mobile&&['weekly-backup135','weekly-restore135'].includes(b.action))return await weeklyBackup135(b);
@@ -192,8 +198,9 @@ export default async(req:Request)=>{if(req.method==='GET'&&new URL(req.url).sear
   const key:AppKey={id,printId:print.id,year,term,className,version,linked,inLibrary:b.source==='backup'?b.inLibrary!==false:b.inLibrary===true?true:existing?belongs(existing):b.inLibrary===false?false:b.source!=='activity',...(b.source==='backup'&&b.legacyDraft===true?{legacyDraft:true}:{}),qrAliases:b.source==='backup'&&Array.isArray(b.qrAliases)?b.qrAliases.filter(idOk).slice(-100):qrAliases,archived:b.source==='backup'?b.archived===true:existing?.archived||false,...(b.source==='backup'&&typeof b.deletedAt==='string'?{deletedAt:b.deletedAt,wasActive:b.wasActive===true}:{}),updatedAt:new Date().toISOString()};await store.setJSON('app-key/'+id,key);const verified=await get<AppKey>('app-key/'+id);if(verified?.printId!==print.id)return fail('Gabarito não confirmado.',503);if(!key.deletedAt&&belongs(key)&&!key.legacyDraft&&await get<AppKey>('app-active/'+id))await store.setJSON('app-active/'+id,{...key,archived:false});return json({ok:true,key});
  }
  if(b.action==='app-keys-archive'){if(!idOk(b.id))return fail('Gabarito inválido.');const k=await get<AppKey>('app-key/'+b.id);if(!k||k.deletedAt)return fail('Gabarito não encontrado.',404);await store.setJSON('app-key/'+b.id,{...k,archived:b.archived===true,updatedAt:new Date().toISOString()});return json({ok:true});}
- if(b.action==='create-link'){if(b.expectedVersion!==undefined&&b.expectedVersion!==APP_VERSION)return fail('Versão do Scanner diferente da Central. Atualize a página.',409);const token=random(),id=await hex(token),value:Link={id,origin:new URL(req.url).origin,name:text(b.name,100)||'Acesso móvel',revoked:false,createdAt:new Date().toISOString()};await store.setJSON('link/'+id,value);return json({ok:true,token,origin:value.origin,version:APP_VERSION});}
- if(b.action==='links')return json({ok:true,links:await list<Link>('link/'),version:APP_VERSION});
+ if(b.action==='create-link'){if(b.expectedVersion!==undefined&&b.expectedVersion!==APP_VERSION)return fail('Versão do Scanner diferente da Central. Atualize a página.',409);const config=await pinConfig();const token=random(),id=await hex(token),value:Link={id,origin,name:text(b.name,100)||'Acesso móvel',revoked:false,createdAt:new Date().toISOString(),...(b.invitation===true?{invitation:true}:config?{pinStamp:config.salt}:{})};await store.setJSON('link/'+id,value);return json({ok:true,token,id,origin:value.origin,version:APP_VERSION});}
+ if(b.action==='authorize-device143'){const supplied=text(b.token,64),prior=idOk(supplied)?await get<Link>('link/'+await hex(supplied)):null;if(!prior||!usable(prior)||prior.invitation||prior.parentId&&!usable(await get<Link>('link/'+prior.parentId)))return fail('Dispositivo inválido.',404);const config=await pinConfig();await store.setJSON('link/'+prior.id,{...prior,pinStamp:config?.salt||''});return json({ok:true,token:supplied,origin,version:APP_VERSION});}
+ if(b.action==='links')return json({ok:true,links:(await list<Link>('link/')).map(({pinStamp,...row})=>row),version:APP_VERSION});
  if(b.action==='revoke'||b.action==='delete-link'){if(!idOk(b.id))return fail('Link inválido.');const old=await get<Link>('link/'+b.id);if(old){if(b.action==='delete-link')await store.delete('link/'+b.id);else await store.setJSON('link/'+b.id,{...old,revoked:true});}return json({ok:true});}
  if(b.action==='results')return json({ok:true,results:await list('result/')});
 
