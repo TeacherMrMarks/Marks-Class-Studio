@@ -1,5 +1,5 @@
 /* V141: phone-only chrome and dialog refinements; no document geometry rules. */
-@media screen and (max-width:700px){
+@media screen and (max-width:700px), screen and (max-width:1100px) and (pointer:coarse){
  html.mks-phone141.v84-workspace .v84-chrome .v84-rail-switch{height:auto!important;min-height:44px;padding:5px 6px;gap:5px;background:#edf3fa;border-bottom:1px solid #c5d7eb;}
  html.mks-phone141.v84-workspace .v84-chrome .v84-rail-switch button{flex:1 1 0;justify-content:center;min-width:0;min-height:34px;padding:5px 4px;color:#183b63;background:#fff;border:1px solid #c6d8ed;font-size:11px;white-space:normal;line-height:1.2}
  html.mks-phone141.v84-workspace .v84-chrome .v84-rail-switch :is(.mks-return141,.mks-switch141){background:#205fc4;color:white;border-color:#205fc4;}
@@ -27,7 +27,7 @@
 .mks-switch-settings141 svg{width:18px;height:18px;vertical-align:middle;margin-right:6px}
 /* V144: phone-only, loaded after workspace CSS. Keep the original controls and page geometry. */
 .mks-panel-head144{display:none}
-@media screen and (max-width:700px){
+@media screen and (max-width:700px), screen and (max-width:1100px) and (pointer:coarse){
  html.mks-phone141.v84-workspace{--v84-nav:#f7fafc;--v84-nav-border:#d6e1eb;--v84-tools-bg:#f7fafc;--v84-tools-ink:#193248;--v84-top:50px}
  html.mks-phone141.v84-workspace .v84-chrome{background:#f5f8fc!important;box-shadow:0 2px 12px #19324818!important;}
  html.mks-phone141.v84-workspace .v84-chrome .topbar{background:#f5f8fc!important;grid-template-columns:minmax(0,1fr) minmax(84px,29%)!important;grid-template-rows:50px 30px!important;height:80px!important;min-height:80px!important;}
@@ -81,4 +81,15 @@
  html.mks-phone141.v84-workspace dialog.modal[open] .form-row>*{min-width:0;max-width:100%;}
 }
 
-@media screen and (max-width:700px){html.mks-phone141.v84-workspace .v84-chrome .v84-left .ribbon-panel [hidden]{display:none!important;}html.mks-phone141.v84-workspace .v84-chrome :is(.v84-left,.v84-right){max-height:max(100px,calc(var(--mks-vh144,100dvh) - var(--mks-chrome-bottom141,168px) - 8px))!important;}html.mks-phone141.v84-workspace .v84-chrome .v84-tools .v84-direct button{overflow:visible!important;}html.mks-phone141.v84-workspace .v84-chrome .v84-left .ribbon-panel .dropdown-field{color:#193248!important;}}
+@media screen and (max-width:700px), screen and (max-width:1100px) and (pointer:coarse){html.mks-phone141.v84-workspace .v84-chrome .v84-left .ribbon-panel [hidden]{display:none!important;}html.mks-phone141.v84-workspace .v84-chrome :is(.v84-left,.v84-right){max-height:max(100px,calc(var(--mks-vh144,100dvh) - var(--mks-chrome-bottom141,168px) - 8px))!important;}html.mks-phone141.v84-workspace .v84-chrome .v84-tools .v84-direct button{overflow:visible!important;}html.mks-phone141.v84-workspace .v84-chrome .v84-left .ribbon-panel .dropdown-field{color:#193248!important;}}
+
+/* V146 — desktop is a fixed three-column workspace, irrespective of access route. */
+@media screen and (min-width:701px) and (pointer:fine), screen and (min-width:1101px){
+ html.v84-workspace:not(.mks-phone141) .v84-chrome .v84-rail-switch,
+ html.v84-workspace:not(.mks-phone141) .v84-chrome .mks-mobile-tools,
+ html.v84-workspace:not(.mks-phone141) .v84-chrome .mks-panel-head144,
+ html.v84-workspace:not(.mks-phone141) .v84-chrome #restoreMenusBtn{display:none!important;}
+ html.v84-workspace:not(.mks-phone141) .v84-chrome :is(.v84-left,.v84-right){display:flex!important;top:var(--v84-top)!important;bottom:0;}
+ html.v84-workspace:not(.mks-phone141) .app-shell>.workspace{margin:0 var(--v84-rail)!important;}
+ html.v84-workspace:not(.mks-phone141) #pagesMount>.page{zoom:1!important;}
+}

@@ -1,0 +1,7 @@
+MARKS CLASS STUDIO V146 — base V145
+- Central desktop: painéis fixos, sem barra móvel; breakpoint unificado entre CSS e editor.
+- Central mobile: menus retráteis e zoom preservados.
+- Alternância: login do app separado; retorno explícito App → Central abre formulário administrativo (e-mail/senha).
+- Tela de escolha preservada para acesso inicial/saída.
+- Nenhuma mudança no scanner, gabaritos, notificações ou persistência.
+- Backup recomendado antes de substituir os arquivos. Testar no permalink e depois na produção.

@@ -1,5 +1,5 @@
 // V28: display-only zoom. Document geometry and persisted content stay in mm/pt.
-export const mobileMedia = matchMedia('(max-width: 900px), (max-width: 1100px) and (pointer: coarse)');
+export const mobileMedia = matchMedia('(max-width: 700px), (max-width: 1100px) and (pointer: coarse)');
 export function setupMobile(onLayout:()=>void){
  const wrap=document.getElementById('documentWrap')!, canvas=document.getElementById('documentCanvas')!, mount=document.getElementById('pagesMount')!, chrome=document.querySelector<HTMLElement>('.top-chrome')!;
  const bar=document.createElement('div');bar.className='mks-mobile-tools';bar.setAttribute('role','toolbar');bar.setAttribute('aria-label','Exibição no celular');bar.innerHTML='<button type="button" data-mobile="minus" aria-label="Diminuir zoom">−</button><button type="button" data-mobile="fit" aria-label="Ajustar folha à tela">Ajustar</button><button type="button" data-mobile="plus" aria-label="Aumentar zoom">+</button><span data-mobile-zoom aria-live="polite"></span><button type="button" data-mobile="save">Salvar</button><button type="button" data-mobile="focus" aria-expanded="false">Foco</button>';

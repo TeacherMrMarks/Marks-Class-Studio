@@ -65,7 +65,7 @@ html.v84-workspace .v84-chrome.v84-focus :is(.v84-left,.v84-right){display:none!
 html.v84-workspace .app-shell:has(.v84-chrome.v84-focus)>.workspace{margin:0!important}
 html.v84-workspace .v84-chrome #restoreMenusBtn:not([hidden]){position:fixed;top:calc(var(--v84-top) + 5px);left:5px;z-index:100;border:1px solid #7395b9;background:#194b83;color:white;border-radius:6px;padding:5px 10px}
 /* Small screens: no permanent sidebar width is taken from the A4 editor. */
-@media(max-width:1140px){
+@media screen and (max-width:700px), screen and (max-width:1100px) and (pointer:coarse){
 html.v84-workspace{--v84-rail:160px}
 html.v84-workspace .app-shell>.workspace{margin:0!important}
 html.v84-workspace .v84-chrome .v84-left,html.v84-workspace .v84-chrome .v84-right{display:none!important;top:calc(var(--v84-top) + 30px);width:184px;box-shadow:0 10px 35px #0005}
@@ -88,13 +88,13 @@ html.v84-workspace .v84-chrome .v84-left #v45ActionList:not([hidden]){left:189px
 @media print{.v84-chrome{display:none!important}.v84-workspace .workspace{margin:0!important}}
 /* Keep the desktop ruler in the header while retaining the original 210mm page.
    Very narrow touch devices use a full-width ruler row so neither edge is obscured. */
-@media screen and (min-width:901px) and (max-width:1140px){
+@media screen and (min-width:901px) and (max-width:1100px) and (pointer:coarse){
  html.v84-workspace .v84-chrome .topbar{grid-template-columns:110px minmax(0,1fr) 90px!important}
  html.v84-workspace .v84-chrome .brand-mark{display:none!important}
  html.v84-workspace .v84-chrome .brand strong{font-size:10px!important}
  html.v84-workspace .v84-chrome #v55SyncStatus .v84-sync-label{font-size:10px}
 }
-@media screen and (max-width:900px){
+@media screen and (max-width:700px), screen and (max-width:1100px) and (pointer:coarse){
  html.v84-workspace .v84-chrome .topbar{grid-template-columns:minmax(0,1fr) 125px!important;grid-template-rows:40px 40px!important;height:80px!important;min-height:80px!important}
  html.v84-workspace .v84-chrome .topbar>.brand{grid-column:1;grid-row:1;border-right:0}
  html.v84-workspace .v84-chrome .topbar>#fixedRulerTrack{grid-column:1/-1;grid-row:2;height:40px}

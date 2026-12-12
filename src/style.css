@@ -265,7 +265,7 @@
 
 /* V28 — mobile UI only. Paper zoom is visual and never stored in the document. */
 .mks-mobile-tools{display:none}
-@media screen and (max-width:900px), screen and (max-width:1100px) and (pointer:coarse){
+@media screen and (max-width:700px), screen and (max-width:1100px) and (pointer:coarse){
  html,body,#app,.app-shell,.workspace,.main,.top-chrome{min-width:0;max-width:100%;width:100%}body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);padding-bottom:env(safe-area-inset-bottom,0px)}.page{zoom:1}
  .main{padding:5px 0 32px}.top-chrome{top:0;padding-top:env(safe-area-inset-top,0px)}
