@@ -1,5 +1,5 @@
 import {getStore} from '@netlify/blobs-push';
-import {config136,hash136,id136,cleanSubscription136,prefs136,send136,type Device136} from '../shared/push-v136.mjs';
+import {config136,diagnosePush147,hash136,id136,cleanSubscription136,prefs136,send136,type Device136} from '../shared/push-v136.mjs';
 const json=(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer'}});
 const fail=(error:string,status=400)=>json({ok:false,error},status);
 export default async(req:Request)=>{
@@ -14,7 +14,7 @@ export default async(req:Request)=>{
   const pin=await getStore({name:'marks-class-studio-app-pin-v142',consistency:'strong'}).get('config',{type:'json'});if(pin&&(link.invitation||link.pinStamp!==pin.salt))return fail('Valide o PIN do aplicativo novamente.',401);
   const raw=await req.text();if(raw.length>12000)return fail('Solicitação muito grande.',413);let b:any;try{b=JSON.parse(raw);}catch{return fail('Solicitação inválida.');}
   const store=getStore({name:'marks-class-studio-push-v136',consistency:'strong'}),config=config136();
-  if(b.action==='config')return json({ok:true,configured:!!config,publicKey:config?.publicKey||'',timeZone:'America/Sao_Paulo'});
+  if(b.action==='config')return json({ok:true,configured:!!config,diagnostic:diagnosePush147().code,publicKey:config?.publicKey||'',timeZone:'America/Sao_Paulo'});
   if(!id136(b.id))return fail('Dispositivo inválido.');
   const key='device/'+b.id,old=await store.get(key,{type:'json'}) as Device136|null;
   if(old&&(old.linkId!==linkId||old.origin!==origin))return fail('Dispositivo vinculado a outro acesso. Remova a assinatura do navegador e ative novamente.',409);

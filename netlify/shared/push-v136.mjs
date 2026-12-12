@@ -3,10 +3,17 @@ import {createHash,createECDH} from 'node:crypto';
 import {cleanSchool135,schoolEvents135} from './school-v135.mjs';
 export const hash136=s=>createHash('sha256').update(s).digest('hex');
 export const id136=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s);
-export function config136(env=process.env){
- const publicKey=env.MCS_PUSH_PUBLIC_KEY?.trim(),privateKey=env.MCS_PUSH_PRIVATE_KEY?.trim(),subject=env.MCS_PUSH_SUBJECT?.trim()||('mailto:'+String(env.MCS_OWNER_EMAIL||'').trim());
- try{if(!publicKey||!privateKey||Buffer.from(privateKey,'base64url').length!==32||!/^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/.test(subject))return null;const e=createECDH('prime256v1');e.setPrivateKey(Buffer.from(privateKey,'base64url'));if(e.getPublicKey().toString('base64url')!==publicKey)return null;return {publicKey,privateKey,subject};}catch{return null;}
+export function diagnosePush147(env=process.env){
+ const normalize=v=>String(v||'').trim().replace(/^(["'])(.*)\1$/,'$2').trim().replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+ const publicKey=normalize(env.MCS_PUSH_PUBLIC_KEY),privateKey=normalize(env.MCS_PUSH_PRIVATE_KEY);
+ const rawSubject=String(env.MCS_PUSH_SUBJECT||'').trim().replace(/^(["'])(.*)\1$/,'$2');const owner=String(env.MCS_OWNER_EMAIL||'').trim();
+ const subject=rawSubject?(rawSubject.includes(':')?rawSubject:'mailto:'+rawSubject):'mailto:'+owner;
+ if(!publicKey||!privateKey)return {code:!publicKey&&!privateKey?'missing_both':!publicKey?'missing_public':'missing_private',config:null};
+ if(!/^[-_A-Za-z0-9]{87}$/.test(publicKey)||!/^[-_A-Za-z0-9]{43}$/.test(privateKey))return {code:'invalid_format',config:null};
+ if(!/^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/.test(subject)&&!/^https:\/\/[^\s]+$/.test(subject))return {code:'invalid_subject',config:null};
+ try{const e=createECDH('prime256v1');e.setPrivateKey(Buffer.from(privateKey,'base64url'));if(e.getPublicKey().toString('base64url')!==publicKey)return {code:'key_mismatch',config:null};return {code:'ready',config:{publicKey,privateKey,subject}};}catch{return {code:'invalid_format',config:null};}
 }
+export function config136(env=process.env){return diagnosePush147(env).config;}
 export function cleanSubscription136(raw){
  if(!raw||typeof raw.endpoint!=='string'||raw.endpoint.length>2048)return null;
  try{const u=new URL(raw.endpoint);const h=u.hostname;const allowed=h==='web.push.apple.com'||h.endsWith('.push.apple.com')||h==='fcm.googleapis.com'||h==='updates.push.services.mozilla.com'||h==='push.services.mozilla.com'||h.endsWith('.notify.windows.com');if(u.protocol!=='https:'||u.port||u.username||u.password||u.hash||!allowed)return null;const p=raw.keys?.p256dh,a=raw.keys?.auth;if(typeof p!=='string'||typeof a!=='string'||!/^[-_\w]{87}$/.test(p)||!/^[-_\w]{22}$/.test(a)||Buffer.from(p,'base64url').length!==65||Buffer.from(p,'base64url')[0]!==4||Buffer.from(a,'base64url').length!==16)return null;return {endpoint:u.href,keys:{p256dh:p,auth:a}};}catch{return null;}

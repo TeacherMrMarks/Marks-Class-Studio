@@ -1,3 +1,5 @@
+import {applyBorder147} from './page-borders-v147';
+import './page-borders-v147.css';
 import {teacherKeyPages145} from './teacher-key-v145';
 import {headerTopV129} from './header-space-v129';
 // Isolated read-only renderer: same A4 styles and rendering helpers as the Central.
@@ -62,6 +64,7 @@ function numberMarkup(source, index) { if (!source.showPageNumbers || source.ori
     return codeMarkupV75(source, index) ? `<div class="page-number v75-fallback-number" style="bottom:5mm;right:${source.margins.right}mm;left:auto">${ordinal(o.start + index, o.format)}${codeMarkupV75(source, index)}</div>` : ''; const left = o.position === 'margin' ? (o.align === 'left' ? Math.max(1, source.margins.left / 3) + 'mm' : 'auto') : o.align === 'left' ? source.margins.left + 'mm' : o.align === 'right' ? 'auto' : '50%'; const right = o.position === 'margin' ? (o.align === 'left' ? 'auto' : Math.max(1, source.margins.right / 3) + 'mm') : o.align === 'right' ? source.margins.right + 'mm' : 'auto'; const pos = o.position === 'top' ? 'top:3mm;bottom:auto' : o.position === 'margin' ? 'top:50%;bottom:auto' : 'bottom:5mm'; return `<div class="page-number" style="${pos};left:${left};right:${right};transform:${o.align === 'center' && o.position !== 'margin' ? 'translateX(-50%)' : 'none'}">${ordinal(o.start + index, o.format)}${codeMarkupV75(source, index)}</div>`; }
 function updateInlineNumbers(page, source, index) { refreshListCounters(page); const o = pageNumberOptions(source.pageNumberOptions); page.querySelectorAll('[data-mks-page-number]').forEach(n => { n.contentEditable = 'false'; n.textContent = source.showPageNumbers && o.position === 'current' ? ordinal(o.start + index, o.format) : ''; }); }
 function applyPageDesignV57(page, source) {
+    applyBorder147(page,source);
     if (source.originalLayout || source.pageDesignV57 === 'plain' || source.blankDocumentV66 && source.pageDesignV57 !== 'premium')
         return;
     page.classList.add('mks-premium-v57');
@@ -92,7 +95,7 @@ function renderCutSheetV641(mount, source) {
         old?.remove();
         return;
     }
-    const stamp = JSON.stringify([questions, source.pages.length, source.pageDesignV57, source.showPageNumbers, source.pageNumberOptions]);
+    const stamp = JSON.stringify([questions, source.pages.length, source.pageDesignV57, source.borderModelV147, source.showPageNumbers, source.pageNumberOptions]);
     if (old?.dataset.cutStamp === stamp)
         return;
     old?.remove();

@@ -6,6 +6,7 @@ export type Payload136={title:string;body:string;tag:string;kind:string;eventIds
 export type Device136={id:string;linkId:string;origin:string;subscription:Subscription136;prefs:Prefs136;createdAt:number;updatedAt:number;lastTest?:number};
 export function hash136(s:string):string;
 export function id136(s:unknown):s is string;
+export function diagnosePush147(env?:Record<string,string|undefined>):{code:string;config:PushConfig136|null};
 export function config136():PushConfig136|null;
 export function cleanSubscription136(raw:unknown):Subscription136|null;
 export function prefs136(b:unknown):Prefs136;
