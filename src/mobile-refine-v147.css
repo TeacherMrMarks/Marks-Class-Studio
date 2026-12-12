@@ -55,3 +55,12 @@
  html.mks-phone141 .mks-local-status147:not([hidden]){display:block;align-self:center;text-align:center;color:#35536c;font-size:10px;line-height:1.15;overflow-wrap:anywhere}
  html.mks-phone141 .mks-local-status147[data-error=true]{color:#a02828}
 }
+
+@media screen and (max-width:700px), screen and (max-width:1100px) and (pointer:coarse){
+ html.mks-phone141 .mks-toolbar147 .mks-row147{gap:2px;grid-template-columns:repeat(8,minmax(0,1fr))}
+ html.mks-phone141 .mks-toolbar147 .mks-row147:first-child{grid-template-columns:minmax(0,2.2fr) minmax(0,1.15fr) repeat(5,minmax(0,1fr))}
+ html.mks-phone141.v84-workspace .v84-chrome .mks-toolbar147:not([hidden]){padding:3px 4px;gap:2px}
+ html.mks-phone141 .mks-toolbar147 :is(button,select,input[type=color]){height:30px!important;min-height:30px!important}
+ html.mks-phone141 .mks-toolbar147 button svg{width:15px!important;height:15px!important}
+ html.mks-phone141 .mks-toolbar147 button[aria-label="Mais ferramentas"]{font-size:18px!important}
+}
