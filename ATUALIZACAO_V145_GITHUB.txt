@@ -1,0 +1,5 @@
+V145 — base V144
+- Gabarito do professor com identidade institucional e paginação, Central e aplicativo. Respostas e cartão-resposta preservados.
+- Tela inicial do aplicativo com tema de inglês, cards claros e atalhos reais.
+- Arquivo > Salvar / Salvar como, em Minhas atividades: limpa o editor somente após confirmação local; mantém a atividade no acervo e na fila de sincronização. Renomear, salvamento automático e Meus documentos não limpam o editor.
+- Antes de publicar, backup completo. Testar build, Safari, PDF e salvamento.
