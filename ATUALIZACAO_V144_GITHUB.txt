@@ -1,0 +1,7 @@
+MCS V144 — Central responsiva e nova tela de acesso
+Base V143. Atualização incremental.
+- Login com dois modos, formulário administrativo integrado, recuperação de senha e PIN existente. Sem texto informativo inferior; mensagens de erro necessárias permanecem.
+- Central mobile até 700px: menus originais com contraste, submenus internos roláveis, painel de ferramentas e cabeçalho compactos, botões de fechar, zoom e área de edição preservados.
+- Scanner, motor de correção, serviços Push e armazenamento não modificados. Layout desktop autenticado preservado por CSS específico para celular.
+- Testes isolados Chromium: larguras 320, 414, 430 e 1440px; abertura de Arquivo, Ferramentas, diálogo de tabela (ação simulada), zoom e acionamento de salvar (simulado), formulário de login (callback simulado). Sem novos erros TypeScript além dos módulos ausentes já presentes na V143. Não é teste integral em produção; validar build Netlify, autenticação, edição, PDF e gestos reais no Safari.
+- Antes de publicar, exportar backup completo. Substituir os arquivos do ZIP incremental sobre a V143. Não alterar variáveis do Netlify.
