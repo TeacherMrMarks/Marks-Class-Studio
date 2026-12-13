@@ -6,3 +6,23 @@ body.mks-editor148{margin:0!important;padding:0!important;min-width:0!important;
 .mks-editor148 .ed148-viewport{flex:1;min-height:0;min-width:0;overflow:auto;padding:6px;overscroll-behavior:contain;touch-action:pan-x pan-y}.mks-editor148 #paper126{display:block!important;width:max-content!important;max-width:none!important;margin:0 auto!important;padding:0!important;overflow:visible!important;transform-origin:top left}.mks-editor148 #paper126>.page{margin:0 auto 10px!important;box-shadow:0 2px 8px #34516b44!important;flex:none}.mks-editor148 .editor{outline:none;touch-action:manipulation;-webkit-user-select:text;user-select:text}.mks-editor148 .ed148-dialog{max-height:80vh;width:min(94%,420px);overflow:auto;border:1px solid #aebfd0;border-radius:12px;padding:12px;background:#f5f9fd;color:#183b60}.ed148-dialog button{display:block;width:100%;margin:4px 0}.ed148-dialog::backdrop{background:#172d4866}
 
 .ed148-border-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.mks-editor148 .ed148-border-grid button{height:auto;min-height:0;display:grid;justify-items:center;gap:3px;padding:5px;white-space:normal;font-size:11px}.ed148-border-grid img{width:100%;aspect-ratio:210/297;object-fit:fill;background:white}.ed148-border-grid button[aria-pressed=true]{outline:2px solid #2869a8}
+
+/* V150: the shared PDF preview intentionally disables page hit-testing.
+   Only the interactive App editor may receive text-selection and editing events. */
+body.mks-editor148 #paper126 > .page:not(.mks-cut-page-v641){pointer-events:auto!important;}
+body.mks-editor148 #paper126 > .page:not(.mks-cut-page-v641) .editor[contenteditable="true"]{pointer-events:auto!important;cursor:text;-webkit-user-select:text;user-select:text;}
+
+/* V151: isolated editable A4. The host is the only scaled element. */
+html.mks-editor-document151,html.mks-editor-document151 body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow:hidden;}
+body.mks-editor148 #paper126.mks-editable-pages151>.page{zoom:1!important;transform:none!important;pointer-events:auto!important;}
+body.mks-editor148 #paper126.mks-editable-pages151 .page-flow{pointer-events:auto;}
+body.mks-editor148 #paper126.mks-editable-pages151 .editor[contenteditable=true]{touch-action:manipulation;pointer-events:auto!important;-webkit-user-select:text;user-select:text;-webkit-user-modify:read-write;}
+body.mks-editor148 .ed148-viewport{touch-action:pan-x pan-y;}
+body.mks-editor148 :is(input:not([type=color]):not([type=file]),select,textarea){font-size:16px!important;}
+
+/* V153: interactive document only. Keep decorative layers transparent to hit testing. */
+body.mks-editor148 #paper126.mks-editable-pages151>.page:not(.mks-cut-page-v641) .editor[contenteditable=true],
+body.mks-editor148 #paper126.mks-editable-pages151>.page:not(.mks-cut-page-v641) .editor[contenteditable=true] :not([contenteditable=false]):not([contenteditable=false] *){pointer-events:auto!important;user-select:text!important;-webkit-user-select:text!important;-webkit-user-modify:read-write!important;}
+body.mks-editor148 #paper126.mks-editable-pages151>.page>:is(.mks-page-decor-v57,.mks-border-v147,.page-print-border,.floating-layer,.mks-behind-layer){pointer-events:none!important;}
+body.mks-editor148 #paper126.mks-editable-pages151 .editor[contenteditable=true]:focus{outline:none;caret-color:#183b60;}
+body.mks-editor148 #paper126.mks-editable-pages151 .editor [contenteditable=false]{-webkit-user-modify:read-only!important;}
