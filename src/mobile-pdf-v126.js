@@ -231,6 +231,37 @@ async function draftPages138(a){
  return 'Prévia da produção local em A4. O cabeçalho personalizado da Central pode mudar após a importação.';
 }
 // Weekly schedule rendered as one complete landscape A4 page, not a clipped mobile iframe.
+// Notes from the Central use the same 180 x 267 mm content area as makeNotePdfV53.
+async function notesPDF128(data){
+ if(typeof data?.html!=='string')throw Error('Conteúdo da anotação indisponível.');
+ const title=String(data.title||'Anotação'),html=data.html;
+
+ const root=document.createElement('div');root.className='v53-note-export v53-note-content';
+ const head=document.createElement('h1');head.textContent=title;head.className='v65-note-heading';
+ const body=document.createElement('div');body.innerHTML=cleanHtml(html);root.append(head,body);document.body.append(root);
+ try{
+  await document.fonts.ready;
+  await Promise.all(Array.from(root.querySelectorAll('img')).map(async img=>{if(!img.complete){await Promise.race([img.decode().catch(()=>{}),new Promise(resolve=>window.setTimeout(resolve,5000))]);}if(!img.complete||!img.naturalWidth)throw Error('Uma imagem não pôde ser carregada. Revise a anotação antes de exportar.');}));
+  const rect=root.getBoundingClientRect(),width=Math.ceil(rect.width),height=Math.ceil(Math.max(rect.height,root.scrollHeight));const pxPerMm=width/180;const limit=Math.floor(267*pxPerMm);
+  if(root.scrollWidth>width+3)throw Error('Há conteúdo mais largo que a folha A4. Reduza a largura da tabela ou imagem.');
+  const occupied=[];const add=(r)=>{if(r.height>0&&r.width>0)occupied.push([r.top-rect.top,r.bottom-rect.top]);};
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;while((node=walker.nextNode())){if(!node.textContent?.trim())continue;const r=document.createRange();r.selectNodeContents(node);Array.from(r.getClientRects()).forEach(add);}
+  root.querySelectorAll('img,tr,hr').forEach(e=>add(e.getBoundingClientRect()));
+  const cuts=[0];let y=0;while(y<height){let end=Math.min(height,y+limit);if(end<height){let prev=-1;while(prev!==end){prev=end;for(const [a,b] of occupied)if(a<end&&b>end)end=Math.min(end,Math.floor(a));}if(end<=y+3)throw Error('Um bloco não cabe em uma folha A4 sem cortes. Reduza seu tamanho ou reorganize a anotação.');}cuts.push(end);y=end;}
+  const pages=[];const pdf=new jsPDF('p','mm','a4');for(let i=0;i<cuts.length-1;i++){const start=cuts[i],h=cuts[i+1]-start;const captureOptions={scale:1.6,useCORS:false,backgroundColor:'#ffffff',x:0,y:start,width,height:h};const canvas=await html2canvas(root,captureOptions);if(i)pdf.addPage('a4','p');pdf.addImage(canvas.toDataURL('image/jpeg',0.96),'JPEG',15,15,180,h/pxPerMm);pdf.setFontSize(9);pdf.text(String(i+1),105,290,{align:'center'});
+   const thumb=document.createElement('canvas');
+   thumb.width=840;thumb.height=1188;
+   const ctx=thumb.getContext('2d');
+   ctx.fillStyle='#fff';ctx.fillRect(0,0,840,1188);
+   ctx.drawImage(canvas,60,60,720,4*h/pxPerMm);
+   ctx.fillStyle='#222';ctx.font='13px Arial';ctx.textAlign='center';
+   ctx.fillText(String(i+1),420,1160);
+   pages.push(thumb.toDataURL('image/jpeg',.89));
+   thumb.width=thumb.height=canvas.width=canvas.height=0;
+ }
+  return {blob:pdf.output('blob'),pages,warning:''};
+ }finally{root.remove();}
+}
 async function schedulePDF138(s){
  const E=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n;};
  const sheet=E('div');sheet.style.cssText='width:1122px;height:793px;padding:22px 26px;box-sizing:border-box;background:white;color:#173047;font:14px Arial,sans-serif;overflow:hidden;';
