@@ -64,3 +64,16 @@
  html.mks-phone141 .mks-toolbar147 button svg{width:15px!important;height:15px!important}
  html.mks-phone141 .mks-toolbar147 button[aria-label="Mais ferramentas"]{font-size:18px!important}
 }
+
+@media screen and (max-width:700px), screen and (max-width:1100px) and (pointer:coarse){
+ html.mks-phone141,html.mks-phone141 body{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation;}
+ html.mks-phone141 .mks-mobile-tools{display:none!important;}
+ html.mks-phone141 #documentWrap .editor[contenteditable=true]{touch-action:manipulation;}
+}
+/* V160 mobile: full general menu in the existing left drawer, two compact columns. */
+html.mks-phone141.v84-workspace .v84-chrome .v84-left #v45Nav:not([hidden]){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:auto!important;width:100%!important;max-width:100%!important;min-width:0!important;max-height:none!important;position:static!important;inset:auto!important;gap:6px!important;padding:6px!important;overflow:visible!important;box-sizing:border-box}
+html.mks-phone141.v84-workspace .v84-chrome .v84-left #v45Nav>button:not([hidden]){min-height:70px!important;flex-direction:column!important;justify-content:center!important;text-align:center!important;align-items:center!important;gap:4px!important;padding:6px 4px!important;font-size:11px!important;line-height:1.15!important}
+html.mks-phone141.v84-workspace .v84-chrome .v84-left #v45Nav>button:not([hidden])>.ui-icon{width:32px!important;height:32px!important;flex:0 0 32px!important;padding:6px!important;stroke:var(--tile)!important}
+html.mks-phone141.v84-workspace .v84-chrome .v84-left #v45Nav>button>.mks-nav-count-v61{position:absolute;top:4px;right:4px;font-size:9px!important}
+html.mks-phone141.v84-workspace .v84-chrome .v84-left #v45Nav>button>.mks-arrow135{position:absolute;top:4px;left:6px}
+html.mks-phone141.v84-workspace .v84-chrome .v84-left #v45Nav>.mks-fly135:not([hidden]){grid-column:1/-1!important;min-width:0!important;max-width:100%!important;overflow:visible!important;position:static!important}

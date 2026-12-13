@@ -10,3 +10,9 @@ html body .mks-access144 .mks-app-entry144{width:100%;display:flex;align-items:c
 .mks-access144[data-access-mode=admin] :is(#chooseApp142,#pinForm142,#accessStatus142,.mks-or144){display:none!important;}
 .mks-access144:is([data-access-mode=app],[data-access-mode=admin]) .mks-back146{display:block;}
 .mks-access144[data-access-mode=app]:has(#pinForm142:not([hidden])) #chooseApp142{display:none!important;}
+/* V160: PIN label and remembered-device message occupy their own rows. */
+html body .mks-access144 #pinForm142:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;align-items:stretch!important;margin:16px 0 0!important}
+html body .mks-access144 #pinForm142 .mks-pin-label160{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:7px!important;align-items:stretch!important;position:static!important;margin:0!important;padding:0!important;height:auto!important;line-height:1.4!important;font-size:14px!important;transform:none!important}
+html body .mks-access144 #pinForm142 .mks-pin-label160>span{position:static!important;display:block!important;transform:none!important;font-size:13px!important;font-weight:600!important;color:#40566b!important;line-height:1.4!important}
+html body .mks-access144 #pinForm142 #appPin142{position:static!important;display:block!important;margin:0!important;min-height:47px!important;transform:none!important}
+html body .mks-access144 #pinForm142 .mks-remember144{display:flex!important;justify-content:flex-start!important;align-items:center!important;text-align:left!important;gap:8px!important;margin:0!important;padding:3px 0!important;line-height:1.4!important;color:#526779!important;white-space:normal!important}
