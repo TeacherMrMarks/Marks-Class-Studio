@@ -1,7 +1,7 @@
 // Separate store: never rewrites legacy activities, scanner snapshots or school records.
 import {getStore} from '@netlify/blobs-push';
 const store=()=>getStore({name:'mcs-pedagogical-v158',consistency:'strong'});
-const kinds=new Set(['agenda','bingo','result','settings','draw']);
+const kinds=new Set(['agenda','bingo','result','settings','draw','freeDraw']);
 const idOk=x=>typeof x==='string'&&/^[\w-]{1,150}$/.test(x);
 const str=(x,n=300)=>typeof x==='string'?x.trim().slice(0,n):'';
 const subject=x=>['english','life-project','other'].includes(x)?x:'other';
@@ -11,6 +11,12 @@ export function clean158(r){if(!r||!idOk(r.id)||!kinds.has(r.kind))throw Error('
  if(r.kind==='bingo'){if(!Array.isArray(d.items)||d.items.length>200)throw Error('Lista inválida.');const items=d.items.map(x=>({word:str(x.word,100),clue:str(x.clue,500)}));if(items.some(x=>!x.word||!x.clue)||new Set(items.map(x=>x.word.toLocaleLowerCase('pt-BR'))).size!==items.length)throw Error('Palavras vazias ou repetidas.');const size=Number(d.size),free=d.free===true&&size%2===1,count=Number(d.count),per=Number(d.per),cards=d.cards||[];if(![3,4,5].includes(size)||items.length<size*size-Number(free)||!Number.isInteger(count)||count<1||count>300||![1,2,4].includes(per)||!Array.isArray(cards)||cards.length!==count)throw Error('Configuração de cartelas inválida.');const signatures=new Set();for(const c of cards){if(!Array.isArray(c)||c.length!==size*size||c.some((v,i)=>free&&i===Math.floor(c.length/2)?v!==-1:!Number.isInteger(v)||v<0||v>=items.length)||new Set(c).size!==c.length||signatures.has(c.join(',')))throw Error('Cartela inválida ou repetida.');signatures.add(c.join(','));}const mode=['numbers','translation','words','clues'].includes(d.mode)?d.mode:undefined;
  if(mode==='numbers'&&(items.length!==76||items.some((x,i)=>x.word!==String(i)||x.clue!==x.word)))throw Error('O bingo numérico deve conter todos os números de 0 a 75.');
  return {...base,data:{...(mode?{mode}:{}),...(mode==='numbers'?{numberLang:['en-US','en-GB'].includes(d.numberLang)?d.numberLang:'pt-BR'}:{}),items,size,free,count,per,cards,theme:['blue','green','mono','purple'].includes(d.theme)?d.theme:'blue'}};}
+ if(r.kind==='freeDraw'){
+  const {people,quantity,mode}=d;
+  if(!Array.isArray(people)||!people.length||people.length>500||people.some(x=>!idOk(x?.id)||!str(x.name,150)||x.name.length>150)||new Set(people.map(x=>x.id)).size!==people.length||
+   !['individual','size','groups'].includes(mode)||!Number.isInteger(quantity)||quantity<1||quantity>people.filter(x=>x.checked===true).length)throw Error('Confira os participantes e a quantidade.');
+  return {...base,data:{people:people.map(x=>({id:x.id,name:x.name.trim(),checked:x.checked===true})),mode,quantity,repeat:d.repeat===true,sound:d.sound===true}};
+ }
  if(r.kind==='draw'){
   const {participants,mode,quantity}=d;
   if(!Array.isArray(participants)||!participants.length||participants.length>500||!participants.every(idOk)||new Set(participants).size!==participants.length||

@@ -127,3 +127,11 @@ html body .p158-dialog>.p158-body{flex:1 1 auto!important;height:auto!important;
 .p158-dialog .pace165 select{width:auto;max-width:100%}
 .pace165 output{font-weight:700;font-variant-numeric:tabular-nums}
 .pace165 output:empty{display:none}
+.p158-dialog .p159-draw-stage .p158-card [hidden]{display:none!important}
+.p158-dialog .p159-draw-stage .p158-card>:is(label,details){min-width:0}
+.p158-dialog .p159-draw-stage .fold162>div>:is(textarea,.people168){grid-column:1/-1}
+.p158-dialog .people168{max-height:36vh;overflow:auto}
+.p158-dialog .people168>div{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:6px;padding:5px;border-bottom:1px solid #dae6ef;font-size:14px;overflow-wrap:anywhere}
+.p158-dialog .people168 button{font-size:12px!important;padding:6px!important;min-height:35px}
+.p158-dialog .people168 input{width:18px;height:18px}
+.p158-dialog .p159-draw-stage .fold162 textarea{min-height:68px}

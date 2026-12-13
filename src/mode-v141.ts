@@ -28,7 +28,8 @@ export function accessScreen142(host:HTMLElement,loginAdmin:(email:string,passwo
  const screen=host.querySelector<HTMLElement>('.mks-access144')!, heading=screen.querySelector<HTMLElement>('h2')!;
  const back=document.createElement('button');back.type='button';back.className='mks-back146';back.textContent='← Voltar à escolha de acesso';back.onclick=()=>chooseAccess142();screen.querySelector('.mks-access-card144')!.append(back);
  const showMode=(mode:'choice'|'app'|'admin')=>{screen.dataset.accessMode=mode;heading.textContent=mode==='app'?'Modo Aplicativo':mode==='admin'?'Central do Professor':'Escolha seu modo de acesso';};
- showMode(initialMode==='admin'?'admin':initialMode==='app'||new URLSearchParams(location.search).get('entrar')==='app'?'app':'choice');
+ const installed168=(window.matchMedia('(display-mode: standalone)').matches||(navigator as Navigator & {standalone?:boolean}).standalone)&&!location.search&&!location.hash;
+ showMode(initialMode==='admin'?'admin':installed168||initialMode==='app'||new URLSearchParams(location.search).get('entrar')==='app'?'app':'choice');
  const go=()=>location.assign(path141+'?modo=app');
  const linkCandidate=()=>{try{const t=sessionStorage.getItem('mks-invite143')||'';return valid(t)?t:'';}catch{return '';}};
  const candidate=()=>{try{const t=linkCandidate()||localStorage.getItem(candidateKey143)||'';return valid(t)?t:'';}catch{return '';}};
@@ -45,8 +46,26 @@ export function accessScreen142(host:HTMLElement,loginAdmin:(email:string,passwo
  host.querySelector<HTMLButtonElement>('#recover144')!.onclick=async()=>{if(!email.reportValidity())return;try{await recoverAdmin(email.value.trim());adminStatus.textContent='Se a conta existir, você receberá um link de recuperação.';}catch(e){adminStatus.textContent=e instanceof Error?e.message:String(e);}};
  if(screen.dataset.accessMode==='app')void btn.click();
 }
+declare const __MKS_SITE_URL__:string;
+function installLink168(form:HTMLFormElement){
+ const section=document.createElement('section'),field=document.createElement('input'),btn=document.createElement('button'),hint=document.createElement('p');
+ const title=document.createElement('strong');title.textContent='Instalar no iPhone';
+ const origin=__MKS_SITE_URL__.startsWith('https://')?new URL(__MKS_SITE_URL__).origin:location.origin;
+ const preview=/--.+\.netlify\.app$/i.test(new URL(origin).hostname);
+ section.append(title);
+ if(preview)hint.textContent='Abra o domínio principal publicado para obter o link de instalação.';
+ else{
+  field.readOnly=true;field.value=origin+'/?entrar=app';field.setAttribute('aria-label','Link para o aplicativo');field.style.width='100%';
+  btn.type='button';btn.textContent='Copiar link do aplicativo';
+  btn.onclick=async()=>{try{await navigator.clipboard.writeText(field.value);btn.textContent='Link copiado';}catch{field.select();btn.textContent='Selecione Copiar';}};
+  section.append(field,btn);
+  hint.textContent='Abra no Safari. Na tela do Marks Class Studio, use Compartilhar → Adicionar à Tela de Início. O link não inclui o PIN.';
+ }
+ section.append(hint);form.prepend(section);
+}
 export function openAppPin142(){const d=document.createElement('dialog');d.className='modal small-modal';d.innerHTML=`<div class="modal-head"><strong>Senha do aplicativo (PIN)</strong><button type="button" data-close>✕</button></div><form class="ai-form" style="padding:16px"><p data-state role="status">Consultando configuração…</p><label>Novo PIN (4 a 12 dígitos)<input type="password" name="pin" inputmode="numeric" pattern="[0-9]{4,12}" minlength="4" maxlength="12" autocomplete="new-password" required></label><label>Confirmar PIN<input type="password" name="confirm" inputmode="numeric" pattern="[0-9]{4,12}" minlength="4" maxlength="12" autocomplete="new-password" required></label><button type="submit" class="btn primary">Salvar PIN</button><button type="button" data-remove>Desativar PIN</button><small>O PIN permite autorizar novos dispositivos sem login administrativo. Ao alterar o PIN, autorizações anteriores precisam validar a nova senha; gerencie acessos em Aplicativo → Dispositivos autorizados. Recomendamos 6 ou mais dígitos.</small></form>`;document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.querySelector<HTMLButtonElement>('[data-close]')!.onclick=()=>d.close();d.showModal();const f=d.querySelector('form')!,msg=d.querySelector<HTMLElement>('[data-state]')!,remove=d.querySelector<HTMLButtonElement>('[data-remove]')!,save=f.querySelector<HTMLButtonElement>('button[type=submit]')!;const pin=f.elements.namedItem('pin') as HTMLInputElement,confirmPin=f.elements.namedItem('confirm') as HTMLInputElement;
  const run=async(op:string,value='')=>{save.disabled=remove.disabled=true;try{const j=await pinRequest142('app-pin-admin142',{op,...(value?{pin:value}:{})});msg.textContent=j.enabled?(op==='set'?'PIN salvo e confirmado na nuvem. Dispositivos anteriores precisam validar a nova senha.':'PIN ativo e confirmado na nuvem.'):(op==='remove'?'PIN desativado com confirmação.':'PIN desativado. Somente dispositivos autorizados podem entrar.');if(op==='set'||op==='remove')lockApp143();pin.value=confirmPin.value='';}catch(e){msg.textContent=e instanceof Error?e.message:String(e);}finally{save.disabled=remove.disabled=false;}};
+ installLink168(f);
  f.onsubmit=e=>{e.preventDefault();if(pin.value!==confirmPin.value){msg.textContent='Os PINs não coincidem.';return;}void run('set',pin.value);};remove.onclick=()=>{if(window.confirm('Desativar entrada de novos dispositivos pelo PIN?'))void run('remove');};void run('status');}
 export function addAuthReturn141(host:HTMLElement){const b=document.createElement('button');b.type='button';b.className='btn ghost';b.textContent='← Voltar à escolha de acesso';b.onclick=()=>chooseAccess142();host.querySelector('.auth-card')?.append(b);}
 let exitHandler:((switchOnly:boolean)=>Promise<boolean>)|null=null;let switching=false;

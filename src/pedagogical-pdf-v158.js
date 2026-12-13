@@ -11,7 +11,7 @@ window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==
 function teams163({groups,kind,className,identity={}}){
  if(!Array.isArray(groups)||!groups.length||groups.some(g=>!Array.isArray(g)||!g.length||g.some(n=>typeof n!=='string')))throw Error('Sorteio inválido.');
  const doc=new jsPDF({unit:'mm',format:'a4'}),single=kind==='individual';
- const title=single?'Alunos sorteados':'Equipes formadas',total=groups.reduce((n,g)=>n+g.length,0);
+ const title=single?(identity.freeDraw?'Participantes sorteados':'Alunos sorteados'):'Equipes formadas',total=groups.reduce((n,g)=>n+g.length,0);
  doc.setProperties({title:title+' - '+className});
  const font=(size,color,bold=false)=>doc.setFont('helvetica',bold?'bold':'normal').setFontSize(size).setTextColor(color);
  let y,top,col,x;
