@@ -4,7 +4,7 @@
  const E=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
  const B=(text,fn,cls)=>{const b=E('button',text,cls);b.type='button';b.onclick=fn;return b;};
  let current=null;
- window.mksPreviewPdf138=(kind,data,title)=>{
+ window.mksPreviewPdf138=(kind,data,title,options={})=>{
   if(current?.open)return;
   const d=E('dialog',null,'sc137-detail pdf-view138');d.setAttribute('aria-label','Visualizar PDF');current=d;
   const h=E('div',null,'pdf-head138'),heading=E('h2',title),status=E('p','Preparando PDF no aparelho…','pdf-status138'),pages=E('div',null,'pdf-pages138'),tools=E('div',null,'pdf-tools138');status.setAttribute('role','status');
@@ -12,7 +12,7 @@
   const f=E('iframe',null,'pdf-render126');f.title='Gerador local de PDF';f.setAttribute('aria-hidden','true');f.src='/mobile-pdf-v126.html?release='+encodeURIComponent(release);
   // Keep the renderer outside the dialog, with a measurable desktop-width viewport.
   f.style.cssText='position:fixed;left:-12000px;top:0;width:1200px;height:1000px;opacity:0;pointer-events:none;border:0;';
-  const close=B('Fechar',()=>d.close()),download=B('Baixar PDF',()=>{if(!file)return;const a=E('a');a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove();}),open=B('Abrir PDF',()=>{if(url)window.open(url,'_blank','noopener');}),share=B('Compartilhar',async()=>{if(!file)return;try{if(navigator.canShare?.({files:[file]}))await navigator.share({files:[file],title:file.name});else status.textContent='Baixe o PDF e encaminhe pelo WhatsApp.';}catch(e){if(e.name!=='AbortError')status.textContent='Não foi possível compartilhar. Baixe o PDF.';}});
+  const close=B('Fechar',()=>d.close()),download=B('Baixar PDF',()=>{if(!file)return;const a=E('a');a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove();}),open=B('Abrir PDF',()=>{if(url)window.open(url,'_blank','noopener');}),share=B(options.whatsapp?'Enviar PDF pelo WhatsApp':'Compartilhar',async()=>{if(!file)return;try{if(navigator.canShare?.({files:[file]}))await navigator.share({files:[file],title:file.name});else status.textContent='Baixe o PDF e encaminhe pelo WhatsApp.';}catch(e){if(e.name!=='AbortError')status.textContent='Não foi possível compartilhar. Baixe o PDF.';}});
   [download,open,share].forEach(b=>b.disabled=true);
   h.append(heading,close);tools.append(download,open,share);d.append(h,status,tools,pages);document.body.append(d);d.showModal();
   function stop(){if(finished)return;finished=true;clearTimeout(timer);window.removeEventListener('message',onmsg);f.remove();}

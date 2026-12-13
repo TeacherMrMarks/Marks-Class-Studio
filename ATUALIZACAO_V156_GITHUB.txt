@@ -1,0 +1,1 @@
+V156 — Base V155. Editor do App: redimensionamento de imagens no texto, seleção e exclusão de páginas com confirmação e desfazer, compartilhamento nativo de .mcs e PDF (escolher WhatsApp). Download .mcs continua em Mais ferramentas. Sem sincronização nova. Central, Push, scanner preservados.

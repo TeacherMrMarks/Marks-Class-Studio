@@ -40,3 +40,33 @@ body.mks-editor148 .ed154-fields label{display:grid;grid-template-columns:1fr mi
 body.mks-editor148 .ed154-fields input{width:100%;}body.mks-editor148 .ed148-top button:last-child{background:#155b98;color:white;white-space:nowrap;padding-inline:8px;}
 body.mks-editor148 .ed148-footer button{white-space:nowrap;font-size:12px;}
 @media(max-width:420px){body.mks-editor148 .ed148-top button:last-child{font-size:11px;padding-inline:4px;}body.mks-editor148 .ed148-footer small{font-size:10px;}body.mks-editor148 .ed148-footer button{font-size:10px;}}
+
+/* V155 — App editor chrome only. Keep the ruler fixed above the scrollable A4 area. */
+body.mks-editor148 .ed148-chrome{position:relative;flex-shrink:0;z-index:3;}
+body.mks-editor148 .ed148-top{min-height:44px;gap:8px;}
+body.mks-editor148 .ed148-top .ed155-back{flex:0 0 44px;width:44px;height:44px;min-height:44px;padding:0;background:#fff;color:#21466d;border:1px solid #c4d4e5;border-radius:7px;font-size:27px;line-height:1;}
+body.mks-editor148 .ed148-tools[hidden]{display:none!important;}
+body.mks-editor148 .ed155-actions{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:4px;min-width:0;}
+body.mks-editor148 .ed155-actions button{min-height:38px;height:auto;padding:5px 9px;white-space:normal;line-height:1.15;font-size:12px;}
+body.mks-editor148 .ed155-toggle{flex:0 1 auto;}
+body.mks-editor148 .ed155-save{flex:0 0 auto;margin-left:auto;background:#155b98;color:white;border-color:#155b98;}
+body.mks-editor148 .ed148-viewport{position:relative;z-index:0;}
+@media(pointer:coarse){body.mks-editor148 .ed155-actions button{min-height:44px;}}
+@media(max-width:340px){body.mks-editor148 .ed155-actions button{padding-inline:5px;font-size:11px;}}
+
+/* V156 — controls are outside the editable document and never printed. */
+body.mks-editor148 .ed156-image-box{position:fixed;box-sizing:border-box;border:2px solid #237ad5;z-index:2;pointer-events:none;}
+body.mks-editor148 .ed156-image-box[hidden]{display:none!important;}
+body.mks-editor148 .ed156-handle{position:absolute;pointer-events:auto;width:24px;height:24px;padding:0;border:0;background:transparent;touch-action:none;transform:translate(-50%,-50%);}
+body.mks-editor148 .ed156-handle::before{content:'';display:block;width:10px;height:10px;margin:auto;background:white;border:2px solid #237ad5;border-radius:2px;}
+.ed156-nw{left:5px;top:5px;cursor:nwse-resize}.ed156-ne{left:calc(100% - 5px);top:5px;cursor:nesw-resize}.ed156-sw{left:5px;top:calc(100% - 5px);cursor:nesw-resize}.ed156-se{left:calc(100% - 5px);top:calc(100% - 5px);cursor:nwse-resize}
+body.mks-editor148 .ed156-image-tools{position:fixed;z-index:2;display:flex;gap:2px;max-width:calc(100% - 12px);pointer-events:auto;background:white;border:1px solid #237ad5;border-radius:6px;padding:2px;}
+body.mks-editor148 .ed156-image-tools[hidden]{display:none!important;}
+body.mks-editor148 .ed156-image-tools button{background:#fff;border:1px solid #c4d4e5;border-radius:4px;min-height:30px;color:#21466d;font:600 11px Arial;padding:2px 4px;touch-action:manipulation;white-space:nowrap;}
+body.mks-editor148 .ed156-page-dialog input[type=text]{width:100%;min-height:38px;}
+body.mks-editor148 .ed156-page-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;max-height:35vh;overflow:auto;margin:8px 0;}
+body.mks-editor148 .ed156-page-list label{display:flex;align-items:center;gap:4px;padding:3px;background:white;border:1px solid #c4d4e5;border-radius:4px;}
+body.mks-editor148 .ed156-page-list input{width:22px;height:22px;min-height:22px;}
+body.mks-editor148 .ed156-danger:not(:disabled){background:#b52d35;color:white;border-color:#b52d35;}
+body.mks-editor148 .ed148-footer{flex-wrap:wrap;}
+@media(max-width:420px){body.mks-editor148 .ed148-footer small{flex:1 1 100%;}}
