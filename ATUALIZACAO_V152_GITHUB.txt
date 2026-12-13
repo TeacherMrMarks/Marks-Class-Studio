@@ -1,0 +1,7 @@
+V152 — base V151; revisão exclusiva de notificações Push e identificação de versão.
+O diagnóstico distingue chave pública, privada, ambas, par divergente e contato inválido. Aceita valores Base64 padrão/URL-safe, com aspas, espaços de quebra de linha e prefixo de variável correto. Nenhuma chave é publicada ou registrada em logs.
+Netlify: variáveis MCS_PUSH_PUBLIC_KEY, MCS_PUSH_PRIVATE_KEY no escopo Functions e contexto Production; contato MCS_PUSH_SUBJECT ou MCS_OWNER_EMAIL. Não gere outro par sem necessidade: trocar chaves exige reativação das assinaturas.
+O botão de teste fica visível e é habilitado após ativação. Envia exemplo fictício e informa aceite, não confirmação de entrega.
+Alertas de aulas expandem LI/PV, intervalos em português, aniversários mostram nome e turma quando a preferência estiver marcada. Preserve a escolha de privacidade do usuário.
+No iPhone instalado, confira V152, permita notificações e pré-visualizações, abra Configurações > Notificações > Verificar novamente; ative e envie teste. A rotina automática só roda em produção, com grade sincronizada.
+Central, editor, Scanner, gabaritos e armazenamento mantidos. Validação real no Netlify e iPhone necessária.

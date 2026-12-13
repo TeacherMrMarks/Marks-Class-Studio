@@ -1,7 +1,7 @@
 {
   "name": "marks-class-studio",
   "private": true,
-  "version": "149.0.0",
+  "version": "152.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
