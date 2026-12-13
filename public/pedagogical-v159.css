@@ -47,3 +47,15 @@ html body .p158-dialog>.p158-body{flex:1 1 auto!important;height:auto!important;
 .solo161 .p159-team>:is(h3,small),.solo161 .p159-person span{display:none}
 .solo161 .p159-person{justify-content:center;text-align:center;background:white}
 .solo161 .p159-person strong{font:800 clamp(30px,min(7vw,11vh),112px)/1.1 system-ui;color:#164b84;text-wrap:balance}
+.p158-dialog .p159-draw-stage>.p158-card{margin:0;text-align:left;padding:9px;min-width:0}
+.p159-draw-stage.p159-full>.p158-card,.p159-draw-stage.p159-full>.p158-actions>button:last-child,.p159-draw-stage small:empty{display:none!important}
+.p158-dialog .p159-draw-stage>.p158-actions{position:sticky;top:0;z-index:5;background:#edf5fc;padding:5px;justify-content:center;border-radius:10px}
+.p158-dialog .p159-draw-stage button:disabled{opacity:.55;cursor:default}
+.p158-dialog .fold162{border:1px solid #ccdeee;border-radius:9px;min-width:0;background:#fff}
+.fold162>summary{padding:10px 12px;background:#ebf4fd;color:#154d81;border-radius:8px;font-weight:650;cursor:pointer;font-size:14px}
+.fold162>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));padding:10px;gap:10px;align-items:end}
+.fold162>div>:is(details,p,button,label:has(textarea)){grid-column:1/-1}
+.p158-dialog .fold162 label:has(input[type=checkbox]){display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:36px}
+.p158-dialog .fold162 input[type=checkbox]{width:18px;flex:none}
+.p158-dialog .fold162 label{min-width:0}
+@media(max-width:560px){.p158-dialog .p159-draw-stage>.p158-actions{display:grid;grid-template-columns:1fr 1fr}.p158-dialog .p159-draw-stage{padding:7px;gap:7px}}

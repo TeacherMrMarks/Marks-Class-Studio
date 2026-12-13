@@ -2114,9 +2114,12 @@ function setupProfessionalV45(){
  trigger.addEventListener('pointerdown',captureRange);
  trigger.addEventListener('click',()=>{setRibbon('');setNav(nav.hidden);});
  nav.addEventListener('pointerdown',captureRange);
- nav.addEventListener('click',e=>{if((e.target as Element).closest('button')&&!(e.target as Element).closest('[data-subject-toggle131]')){setNav(false);if(document.documentElement.classList.contains('mks-phone141'))nav.closest('.v84-chrome')?.classList.remove('v84-open-left');}});
- document.addEventListener('pointerdown',e=>{if(!nav.hidden&&!(e.target as Element).closest('#v45Nav,#v45NavToggle'))setNav(false);});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!nav.hidden){
+ // Keep the originating menu underneath nested modal windows.
+ nav.addEventListener('click',e=>{
+  if((e.target as Element).closest('#v45Editor')&&document.documentElement.classList.contains('mks-phone141'))nav.closest('.v84-chrome')?.classList.remove('v84-open-left');
+ });
+ document.addEventListener('pointerdown',e=>{if(!nav.hidden&&!(e.target as Element).closest('#v45Nav,#v45NavToggle,dialog')&&!document.querySelector('dialog:modal'))setNav(false);});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!nav.hidden&&!document.querySelector('dialog:modal')&&!(e.target as Element)?.closest?.('dialog')){
  if(activeSubject135){const parent=activeSubjectParent135;closeSubject135();parent?.focus({preventScroll:true});e.preventDefault();return;}
  setNav(false);trigger.focus({preventScroll:true});e.preventDefault();}});
  collapse.addEventListener('click',()=>setNav(false));
