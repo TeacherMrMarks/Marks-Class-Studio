@@ -1,7 +1,8 @@
+import {createHash} from 'node:crypto';
 import { authorize } from '../shared/auth.mjs';
 import { getStore } from '@netlify/blobs';
 const json=(value:unknown,status=200)=>Response.json(value,{status,headers:{'Cache-Control':'private, no-store'}});
-const valid=(id:unknown):id is string=>typeof id==='string'&&/^[\w-]{1,100}$/.test(id);
+const valid=(id:unknown):id is string=>typeof id==='string'&&/^[\w-]{1,150}$/.test(id);
 const activityValid=(a:any,id:string)=>a&&a.id===id&&typeof a.title==='string'&&Array.isArray(a.pages)&&a.pages.length>0&&a.pages.every((p:any)=>p&&typeof p.html==='string'&&valid(p.id));
 const restoredId=async(id:string)=>'mcs-restored-'+Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(id)))).slice(0,20).map(x=>x.toString(16).padStart(2,'0')).join('');
 export default async(req:Request)=>{
@@ -24,12 +25,54 @@ export default async(req:Request)=>{
   if(b.action==='seed-complete'){await trash.setJSON('migration/recovery-v33',{done:true});return json({ok:true});}
   const id=b.id;if(!valid(id))return json({ok:false,error:'ID inválido'},400);
   const key='item/'+id;const existing=await trash.get(key,{type:'json'});const purged=await trash.get('purged/'+id,{type:'json'});
+  // The check and upload phases never modify an activity or a trash record.
+  const segmented=b.action==='commit-167';
+  const hashOk=(h:unknown):h is string=>typeof h==='string'&&/^[a-f0-9]{64}$/.test(h);
+  const hash=(s:string)=>createHash('sha256').update(s,'utf8').digest('hex');
+  const partKey=(h:string)=>'transfer167/'+id+'/'+h;
+  if(b.action==='part-167'){
+   if(!hashOk(b.hash)||typeof b.data!=='string'||!b.data.length||b.data.length>480000||hash(b.data)!==b.hash)return json({ok:false,error:'Parte da lixeira inválida.'},400);
+   if(!purged)await trash.setJSON(partKey(b.hash),b.data);
+   return json({ok:true,hash:b.hash});
+  }
+  if(b.action==='check-167'||segmented){
+   if(!hashOk(b.digest)||!Array.isArray(b.hashes)||!b.hashes.length||b.hashes.length>400||!b.hashes.every(hashOk))return json({ok:false,error:'Lista de partes inválida.'},400);
+   const hashes:string[]=b.hashes;
+   if(b.action==='check-167'){
+    const keys=purged||existing?[]:(await trash.list({prefix:'transfer167/'+id+'/'})).blobs.map(x=>x.key);
+    return json({ok:true,digest:b.digest,missing:purged||existing?[]:hashes.filter(h=>!keys.includes(partKey(h)))});
+   }
+   if(!['delete','archive'].includes(b.operation))return json({ok:false,error:'Operação inválida.'},400);
+   b.action=b.operation;b.snapshot=undefined;
+   if(!purged&&!existing){
+    const parts:string[]=[];
+    for(let i=0;i<hashes.length;i+=8){
+     const batch=await Promise.all(hashes.slice(i,i+8).map(async h=>{
+      const text=await trash.get(partKey(h),{type:'json'});
+      if(typeof text!=='string'||hash(text)!==h)throw Error('Parte da lixeira ausente ou inválida.');
+      return text;
+     }));
+     parts.push(...batch);
+    }
+    const raw=parts.join('');
+    if(hash(raw)!==b.digest)return json({ok:false,error:'A cópia da lixeira está incompleta.'},409);
+    b.snapshot=JSON.parse(raw);
+    if(!activityValid(b.snapshot,id))return json({ok:false,error:'Cópia inválida.'},400);
+   }
+  }
+  async function confirmed(){
+   if(segmented){
+    const hashes=Array.from(new Set<string>(b.hashes));
+    for(let i=0;i<hashes.length;i+=12)await Promise.allSettled(hashes.slice(i,i+12).map(h=>trash.delete(partKey(h))));
+   }
+   return json({ok:true,id,...(segmented?{digest:b.digest}:{})});
+  }
   if(b.action==='purge'){if(b.confirm!==true||!await deleted.get(id,{type:'json'})||await store.get(id,{type:'json'}))return json({ok:false,error:'Exclusão da atividade ainda não confirmada.'},409);if(!existing&&!purged)return json({ok:false,error:'Cópia não localizada na lixeira.'},404);await trash.setJSON('purged/'+id,{id});await trash.delete(key);if(await trash.get(key,{type:'json'}))return json({ok:false,error:'Exclusão definitiva pendente.'},503);return json({ok:true});}
-  if(purged){if(b.action==='restore')return json({ok:false,error:'Atividade excluída definitivamente.'},409);return json({ok:true,purged:true});}
+  if(purged){if(b.action==='restore')return json({ok:false,error:'Atividade excluída definitivamente.'},409);return json({ok:true,purged:true,id,...(segmented?{digest:b.digest}:{})});}
   if(b.action==='archive'){
-   if(!activityValid(b.snapshot,id))return json({ok:false,error:'Cópia inválida'},400);
+   if(!existing&&!activityValid(b.snapshot,id))return json({ok:false,error:'Cópia inválida'},400);
    if(!existing)await trash.setJSON(key,{id,activity:b.snapshot,deletedAt:b.deletedAt||new Date().toISOString()});
-   return json({ok:true});
+   return await confirmed();
   }
   if(b.action==='restore'){
    if(existing?.restoredId){const restored=await store.get(existing.restoredId,{type:'json'});if(!restored||await deleted.get(existing.restoredId,{type:'json'}))return json({ok:false,error:'Esta cópia já foi restaurada anteriormente.'},409);return json({ok:true,data:restored,record:existing});}
@@ -46,9 +89,10 @@ export default async(req:Request)=>{
   const old=await store.get(id,{type:'json'});
   const supplied=activityValid(b.snapshot,id)?b.snapshot:null;
   const snapshot=old&&(!supplied||String(old.updatedAt||'')>String(supplied.updatedAt||''))?old:supplied||old;
+  if(b.snapshot!=null&&!supplied&&!existing)return json({ok:false,error:'Cópia local inválida. Original preservado.'},409);
   if(!existing&&snapshot)await trash.setJSON(key,{id,activity:snapshot,deletedAt:b.deletedAt||new Date().toISOString()});
   // Nunca apagar o original antes de gravar uma cópia recuperável.
   if(!existing&&!snapshot){if(await deleted.get(id,{type:'json'}))return json({ok:true,legacy:true});return json({ok:false,error:'Cópia não localizada. Exclusão cancelada.'},409);}
-  await deleted.setJSON(id,{deleted:true});await store.delete(id);return json({ok:true});
+  await deleted.setJSON(id,{deleted:true});await store.delete(id);return await confirmed();
  }catch(error){return json({ok:false,error:String(error)},500);}
 };
