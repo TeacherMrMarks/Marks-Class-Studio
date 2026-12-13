@@ -6,3 +6,67 @@ function generate(d,title){const doc=new jsPDF({unit:'mm',format:'a4',orientatio
  for(let index=0;index<d.cards.length;index++){if(index&&index%per===0)doc.addPage();const k=index%per,x=10+(k%cols)*(w+5),y=10+Math.floor(k/cols)*(h+5);doc.setDrawColor(color);doc.setTextColor(color);doc.setLineWidth(.45);doc.roundedRect(x,y,w,h,2,2);fit('MARKS CLASS STUDIO · BINGO',x+2,y+2,w-4,6,10,8);fit(title,x+2,y+8,w-4,14,13,8);const cellW=(w-8)/n,cellH=(h-35)/n;for(let j=0;j<n*n;j++){const cx=x+4+(j%n)*cellW,cy=y+23+Math.floor(j/n)*cellH;doc.setLineWidth(.22);doc.rect(cx,cy,cellW,cellH);const value=d.cards[index][j];fit(value===-1?'LIVRE':d.items[value].word,cx,cy,cellW,cellH,per===4?10:14,8);}fit('Cartela nº '+String(index+1).padStart(3,'0'),x+2,y+h-10,w-4,8,10,8);}
  return doc.output('blob');}
 window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent||e.data?.type!=='mks-bingo-pdf158')return;try{const blob=generate(e.data.data,e.data.title);parent.postMessage({type:'mks-bingo-done158',blob},location.origin);}catch(err){parent.postMessage({type:'mks-bingo-done158',error:err.message},location.origin);}});parent.postMessage({type:'mks-bingo-ready158'},location.origin);
+
+// V163 — render the exact draw snapshot, keeping short teams together.
+function teams163({groups,kind,className,identity={}}){
+ if(!Array.isArray(groups)||!groups.length||groups.some(g=>!Array.isArray(g)||!g.length||g.some(n=>typeof n!=='string')))throw Error('Sorteio inválido.');
+ const doc=new jsPDF({unit:'mm',format:'a4'}),single=kind==='individual';
+ const title=single?'Alunos sorteados':'Equipes formadas',total=groups.reduce((n,g)=>n+g.length,0);
+ doc.setProperties({title:title+' - '+className});
+ const font=(size,color,bold=false)=>doc.setFont('helvetica',bold?'bold':'normal').setFontSize(size).setTextColor(color);
+ let y,top,col,x;
+ function page(){
+  const blue='#154872',gold='#cd9539',school=identity.school||'MARKS CLASS STUDIO';
+  doc.setDrawColor(blue).setLineWidth(.75).line(12,10,198,10);
+  doc.setDrawColor(gold).setLineWidth(.75).line(86,10,124,10);
+  let y0=19;
+  if(identity.logo)try{
+   const img=doc.getImageProperties(identity.logo),scale=Math.min(39/img.width,13/img.height);
+   doc.addImage(identity.logo,'JPEG',105-img.width*scale/2,12,img.width*scale,img.height*scale,'school163');
+   y0=30;
+  }catch{}
+  const lines=font(12,blue,true).splitTextToSize(school,182);
+  doc.text(lines,105,y0,{align:'center'});y0+=lines.length*5;
+  doc.setFillColor(blue).roundedRect(65,y0,80,9,2,2,'F');
+  font(12,'#ffffff',true).text(title.toUpperCase(),105,y0+6,{align:'center'});
+  doc.setDrawColor('#a9bdce').setLineWidth(.25).line(12,y0+4,62,y0+4).line(148,y0+4,198,y0+4);
+  y0+=16;
+  const meta=font(10,'#224561',true).splitTextToSize('Turma: '+className+(identity.teacher?'    /    Prof.: '+identity.teacher:''),138);
+  doc.text(meta,12,y0);font(10,blue).text(total+' participante(s)',198,y0,{align:'right'});
+  top=y0+meta.length*4.5+2;y=top;x=12;col=0;
+ }
+ function advance(){if(!col){col=1;x=108;y=top;}else{doc.addPage();page();}}
+ page();
+ groups.forEach((group,i)=>{
+  const color=['#1b6395','#166c5d','#825716','#634991'][i%4];
+  const heading=single?'Resultado':'Equipe '+String(i+1).padStart(2,'0');
+  const entries=group.map(name=>{const lines=font(10,'#163955').splitTextToSize(name,75);return {lines,h:4+lines.length*4.25};});
+  function header(cont){
+   doc.setFillColor(color).roundedRect(x,y,90,9,1.5,1.5,'F');
+   font(11,'#ffffff',true).text(heading+(cont?' (continuação)':''),x+3,y+6);
+   font(9,'#ffffff').text(String(group.length),x+86,y+6,{align:'right'});y+=10;
+  }
+  const height=entries.reduce((sum,r)=>sum+r.h,10);
+  if(y>top&&y+Math.min(height,278-top)>278)advance();
+  header(false);
+  entries.forEach(({lines,h},j)=>{
+   if(y+h>278){advance();header(true);}
+   if(j%2===0)doc.setFillColor('#edf4fa').rect(x,y,90,h,'F');
+   font(9,color,true).text(String(j+1).padStart(2,'0'),x+2,y+5.5);
+   font(10,'#17344e').text(lines,x+11,y+5.5,{lineHeightFactor:1.2});y+=h;
+  });
+  y+=5;
+ });
+ const pages=doc.getNumberOfPages();
+ for(let i=1;i<=pages;i++){
+  doc.setPage(i);doc.setDrawColor('#ccdae5').line(12,282,198,282);
+  font(9,'#496781').text('Marks Class Studio',12,289).text(i+' / '+pages,198,289,{align:'right'});
+ }
+ return doc.output('blob');
+}
+window.addEventListener('message',e=>{
+ if(e.origin!==location.origin||e.source!==parent||e.data?.type!=='mks-teams-pdf159')return;
+ const type='mks-teams-done159';
+ try{parent.postMessage({type,blob:teams163(e.data.data)},location.origin);}
+ catch(err){parent.postMessage({type,error:err.message},location.origin);}
+});

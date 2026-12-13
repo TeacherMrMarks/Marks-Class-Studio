@@ -13,7 +13,8 @@ export function clean158(r){if(!r||!idOk(r.id)||!kinds.has(r.kind))throw Error('
   const {participants,mode,quantity}=d;
   if(!Array.isArray(participants)||!participants.length||participants.length>500||!participants.every(idOk)||new Set(participants).size!==participants.length||
      !['individual','size','groups'].includes(mode)||!Number.isInteger(quantity)||quantity<1||quantity>participants.length)throw Error('Confira a modalidade, a quantidade e os participantes.');
-  return {...base,data:{participants,mode,quantity,repeat:d.repeat===true,sound:d.sound===true}};
+  const h=d.identity||{},identity={school:str(h.school,200),teacher:str(h.teacher,120),logo:typeof h.logo==='string'&&h.logo.length<120000&&/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(h.logo)?h.logo:''};
+  return {...base,data:{identity,participants,mode,quantity,repeat:d.repeat===true,sound:d.sound===true}};
  }
  if(r.kind==='settings'){if(r.id!=='settings')throw Error('Configuração inválida.');const names={};for(const [k,v] of Object.entries(d.names||{}).slice(0,150)){if(idOk(k)&&str(v,80))names[k]=str(v,80);}return {...base,data:{names,hidden:['english','life-project'].filter(x=>d.hidden?.includes(x))}};}
  if(!idOk(d.studentId)||!idOk(d.classId)||!idOk(d.keyId)||!idOk(d.printId)||!Array.isArray(d.items)||d.items.length>1000||!d.items.length)throw Error('Resultado inválido.');const items=d.items.map(x=>({number:str(x.number,20),score:Number(x.score),max:Number(x.max),skills:Array.isArray(x.skills)?x.skills.map(v=>str(v,100)).slice(0,30):[]}));if(items.some(x=>!Number.isFinite(x.score)||!Number.isFinite(x.max)||x.score<0||x.max<0||x.score>x.max))throw Error('Pontuação inválida.');return {...base,data:{studentId:d.studentId,student:str(d.student,180),classId:d.classId,className:str(d.className,150),keyId:d.keyId,printId:d.printId,year:str(d.year,10),term:str(d.term,20),items}};
