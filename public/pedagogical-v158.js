@@ -24,7 +24,7 @@ function fold162(label,...nodes){
  const update=()=>summary.textContent=(box.open?'Esconder ':'Mostrar ')+label;
  box.ontoggle=update;update();grid.append(...nodes);box.append(summary,grid);return box;
 }
-// V164. Each presentation owns its playback and cleanup. No recorded audio is stored.
+// V165. Each presentation owns its playback and cleanup. No recorded audio is stored.
 function audio163(stage,game){
  const bingo=!!game, synth=window.speechSynthesis;
  const key='mcs-audio163-'+(bingo?'bingo':'draw'),langs=[['pt-BR','Português (Brasil)'],['en-US','Inglês (EUA)'],['en-GB','Inglês (Reino Unido)']];
@@ -38,15 +38,15 @@ function audio163(stage,game){
  const save=()=>{try{localStorage.setItem(key,JSON.stringify(pref));}catch{}};
  const gameKey='id-'+game?.id,english=game?.subject==='english';
  const direct=game?.data.items.every(x=>x.word===x.clue);
- const language=pref.languages[gameKey]||{cue:english&&direct?'en-US':'pt-BR',answer:english?'en-US':'pt-BR'};
- let ctx,bus,utterance,serial=0,last=null,enabled=pref.enabled??true,closed=false;
+ const language=pref.languages[gameKey]|| (game?.data.mode==='numbers'?{cue:game.data.numberLang||'pt-BR',answer:game.data.numberLang||'pt-BR'}:null)||{cue:english&&direct?'en-US':'pt-BR',answer:english?'en-US':'pt-BR'};
+ let pending=false,cleanup=()=>{},ctx,bus,utterance,serial=0,last=null,enabled=pref.enabled??true,closed=false;
  const bar=E('div',null,'sound163'),note=E('small'),buttons=E('div'),options=fold162('opções de áudio'),grid=options.lastChild;
  const mute=B('',()=>setEnabled(!enabled,true)),again=B('Ouvir novamente',()=>say(last));
  note.setAttribute('role','status');buttons.append(mute,again);bar.append(buttons,options,note);
  stage.insertBefore(bar,bingo?stage.firstChild:stage.children[1]);
  function alive(){return !closed&&dialog.open&&stage.isConnected;}
  function stop(){
-  serial++;
+  serial++;pending=false;
   if(bus){bus.disconnect();bus=null;}
   if(utterance){utterance=null;synth?.cancel();}
  }
@@ -69,7 +69,7 @@ function audio163(stage,game){
   grid.append(wrap);
  }
  setting('music','Música de suspense');setting('chime','Som do resultado');setting('auto','Narração automática');
- if(bingo)setting('reveal','Narrar ao revelar');
+ if(bingo&&game.data.mode!=='numbers')setting('reveal','Narrar ao revelar');
  setting('volume','Volume da música',0,100,5);setting('voiceVolume','Volume da voz',0,100,5);setting('ratePT','Velocidade · Português',.6,1.4,.05);
  if(bingo)setting('rateEN','Velocidade · Inglês',.6,1.4,.05);
  const pickers=[];
@@ -93,10 +93,10 @@ function audio163(stage,game){
    choice.value=chosen?voiceId(chosen):'';
   }
  }
- for(const role of bingo?['cue','answer']:['cue']){
+ for(const role of bingo&&game.data.mode!=='numbers'?['cue','answer']:['cue']){
   const choice=select([]),line=E('div',null,'voice163'),who=role==='cue'?'pista':'resposta';
   if(bingo){
-   const lang=select(langs,language[role]);line.append(field('Idioma da '+who,lang));
+   const lang=select(langs,language[role]);line.append(field(game.data.mode==='numbers'?'Idioma dos números':'Idioma da '+who,lang));
    lang.onchange=()=>{stop();language[role]=lang.value;pref.languages[gameKey]=language;save();refresh();};
   }
   pickers.push({role,choice});choice.onchange=()=>{stop();pref.voices[language[role]]=choice.value;save();refresh();};
@@ -132,7 +132,8 @@ function audio163(stage,game){
    if(rest)parts.push(rest);
    return parts;
   }
-  const parts=(Array.isArray(item.text)?item.text:[item.text]).flatMap(chunks);
+  const value=game?.data.mode==='numbers'&&/^[0-9]+$/.test(item.text)&&Number(item.text)<=75?numberName165(Number(item.text),lang):item.text;
+  const parts=(Array.isArray(value)?value:[value]).flatMap(chunks);
   const token=serial;
   function next(){
    if(token!==serial||!alive()||!enabled||!parts.length)return;
@@ -171,15 +172,24 @@ function audio163(stage,game){
   const chime=pref.chime&&role==='cue';
   if(chime)play([62,69,74,78],.085,.29);
   const token=serial;
-  if(pref.auto&&(role!=='answer'||pref.reveal))setTimeout(()=>{if(serial===token)say(last);},chime?640:0);
+  pending=pref.auto&&(role!=='answer'||pref.reveal);if(pending)setTimeout(()=>{if(serial===token)say(last);},chime?640:0);
  }
  function dispose(){
-  closed=true;stop();if(ctx)void ctx.close().catch(()=>{});watch.disconnect();
+  cleanup();closed=true;stop();if(ctx)void ctx.close().catch(()=>{});watch.disconnect();
   synth?.removeEventListener?.('voiceschanged',refresh);dialog.removeEventListener('close',dispose);
  }
  const watch=new MutationObserver(()=>{if(!stage.isConnected)dispose();});
  watch.observe(dialog,{childList:true,subtree:true});dialog.addEventListener('close',dispose);
- return {start,result,reset,alive,resetSpeech:stop,load:value=>setEnabled(pref.enabled??value),enabled:()=>enabled};
+ return {start,result,reset,alive,reading:()=>pending||!!utterance,onDispose:fn=>{cleanup=fn;},
+  languages:()=>language,
+  changeLanguages:(cue,answer)=>{
+   stop();Object.assign(language,{cue,answer});pref.languages[gameKey]=language;save();
+   for(const {role,choice} of pickers){
+    const lang=choice.closest('.voice163').querySelector('select');
+    lang.value=language[role];lang.dispatchEvent(new Event('change'));
+   }
+   refresh();
+  },resetSpeech:stop,load:value=>setEnabled(pref.enabled??value),enabled:()=>enabled};
 }
 
 async function identity163(){
@@ -267,7 +277,11 @@ async function draw(){
  const saved=key=>live('draw').find(r=>r.id===key);
  const classes=data.classes.filter(x=>(!mobile||saved(x.id))&&x.students.length&&!/^sem (turma|v.nculo)/i.test(x.name));if(!classes.length){c.append(E('p',mobile?'Nenhuma roleta disponível. Salve uma roleta na Central e toque em Atualizar.':'Nenhuma turma com alunos cadastrados.'));return;}
  const cls=select(classes.map(x=>[x.id,x.name])),mode=select([['individual','Sortear alunos'],['size','Alunos por equipe'],['groups','Quantidade de grupos']]),n=input('1','number'),absent=E('details'),list=E('div'),used=new Set(),repeat=input('','checkbox');repeat.checked=true;absent.append(E('summary','Selecionar alunos presentes'),list);list.className='p159-roster';const config=fold162('configurações do sorteio',field('Turma',cls),field('Modalidade',mode),field('Quantidade',n),field('Evitar repetição (sorteio individual)',repeat),absent);
- const stage=E('section',null,'p159-draw-stage'),head=E('header'),title=E('h2','Sorteio de alunos'),exit=B('Sair da tela cheia',()=>{if(document.fullscreenElement===stage)void document.exitFullscreen();stage.classList.remove('p159-full');},'p159-exit');head.append(title,exit);const wheelWrap=E('div',null,'p159-wheel-wrap'),wheel=E('div',null,'p159-wheel'),pin=E('div',null,'p159-pin'),hub=E('div','SORTEIO','p159-hub'),status=E('p','Pronto para sortear','p159-draw-status'),out=E('div',null,'p159-teams'),stageButtons=E('div',null,'p158-actions');wheel.append(hub);wheelWrap.append(wheel,pin);stage.append(stageButtons,c,head,wheelWrap,status,out);host.append(stage);let current=[],kind='individual',className='',busy=false,angle=0,run=0,file=null;
+ const stage=E('section',null,'p159-draw-stage'),head=E('header'),title=E('h2','Sorteio de alunos'),exit=B('Sair',()=>{if(document.fullscreenElement===stage)void document.exitFullscreen();stage.classList.remove('p159-full');},'p159-exit');
+ exit.title='Sair da tela cheia';
+ exit.setAttribute('aria-label',exit.title);
+ exit.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1466bd" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v6H3m12-6v6h6M3 15h6v6m6 0v-6h6"/></svg>');
+ head.append(title,exit);const wheelWrap=E('div',null,'p159-wheel-wrap'),wheel=E('div',null,'p159-wheel'),pin=E('div',null,'p159-pin'),hub=E('div','SORTEIO','p159-hub'),status=E('p','Pronto para sortear','p159-draw-status'),out=E('div',null,'p159-teams'),stageButtons=E('div',null,'p158-actions');wheel.append(hub);wheelWrap.append(wheel,pin);stage.append(stageButtons,c,head,wheelWrap,status,out);host.append(stage);let current=[],kind='individual',className='',busy=false,angle=0,run=0,file=null;
  const palette=['#2875b6','#25977d','#d9a33d','#815bb6','#e16e73','#3b9ebc','#566e9c','#70a65e'];wheel.style.background=`conic-gradient(${palette.map((x,i)=>`${x} ${i*45}deg ${(i+1)*45}deg`).join(',')})`;
  const audio=audio163(stage);
  const retry=B('Tentar gerar PDF novamente',()=>preparePdf(run)),pdfStatus=E('small');
@@ -349,12 +363,13 @@ async function draw(){
  stage.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)stage.classList.remove('p159-full');});
 }
 function download159(file){const u=URL.createObjectURL(file),a=E('a');a.href=u;a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);}
-function teamPdf159(data){return new Promise((resolve,reject)=>{const f=E('iframe');f.hidden=true;const cleanup=()=>{clearTimeout(t);window.removeEventListener('message',receive);f.remove();};const receive=e=>{if(e.origin!==location.origin||e.source!==f.contentWindow)return;if(e.data?.type==='mks-bingo-ready158')f.contentWindow.postMessage({type:'mks-teams-pdf159',data},location.origin);if(e.data?.type==='mks-teams-done159'){cleanup();if(e.data.error)reject(Error(e.data.error));else if(e.data.blob instanceof Blob)resolve(new File([e.data.blob],'Equipes-'+data.className.replace(/[^\p{L}\p{N} -]/gu,'-')+'.pdf',{type:'application/pdf'}));else reject(Error('PDF inválido.'));}};const t=setTimeout(()=>{cleanup();reject(Error('Gerador indisponível.'));},30000);window.addEventListener('message',receive);f.src='/pedagogical-pdf-v158.html?release=V164';document.body.append(f);});}
+function teamPdf159(data){return new Promise((resolve,reject)=>{const f=E('iframe');f.hidden=true;const cleanup=()=>{clearTimeout(t);window.removeEventListener('message',receive);f.remove();};const receive=e=>{if(e.origin!==location.origin||e.source!==f.contentWindow)return;if(e.data?.type==='mks-bingo-ready158')f.contentWindow.postMessage({type:'mks-teams-pdf159',data},location.origin);if(e.data?.type==='mks-teams-done159'){cleanup();if(e.data.error)reject(Error(e.data.error));else if(e.data.blob instanceof Blob)resolve(new File([e.data.blob],'Equipes-'+data.className.replace(/[^\p{L}\p{N} -]/gu,'-')+'.pdf',{type:'application/pdf'}));else reject(Error('PDF inválido.'));}};const t=setTimeout(()=>{cleanup();reject(Error('Gerador indisponível.'));},30000);window.addEventListener('message',receive);f.src='/pedagogical-pdf-v158.html?release=V165';document.body.append(f);});}
 async function fullscreen(el){try{if(el.requestFullscreen){await el.requestFullscreen();return;}}catch{}el.classList.toggle('p158-project');}
 function bingo(){if(!mobile)actions(body,B('+ Novo bingo',()=>editBingo()),B('Lixeira',()=>open('trash')));else body.append(E('p','Bingos preparados na Central, prontos para jogar.','p160-hint'));for(const sub of Object.keys(labels)){if(settings.hidden.includes(sub))continue;const group=live('bingo').filter(r=>r.subject===sub).sort((a,b)=>cmp(a.title,b.title));const c=panel(subjectLabel(sub),group.length+' bingo(s)');for(const r of group){const a=E('article',null,'p158-inner');a.append(E('strong',r.title),E('small',r.data.items.length+' itens · '+r.data.count+' cartelas'));actions(a,B('Jogar',()=>play(r),'primary'),...(mobile?[B('Cartelas / PDF',()=>cards(r))]:[B('Editar',()=>editBingo(r)),B('Cartelas / PDF',()=>cards(r)),B('Duplicar',()=>editBingo({...r,id:null,title:r.title+' — cópia'})),B('Excluir',()=>remove(r),'danger')]));c.append(a);}}}
 function generate(items,size,free,count,first){const seen=new Set(),cards=[];if(first){cards.push(first);seen.add(first.join(','));}for(let i=cards.length;i<count;i++){let c,k,tries=0;do{c=shuffle(items.map((_,i)=>i)).slice(0,size*size-Number(free));if(free)c.splice(Math.floor(size*size/2),0,-1);k=c.join(',');if(++tries>1000)throw Error('Não há combinações suficientes.');}while(seen.has(k));seen.add(k);cards.push(c);}return cards;}
 // V159: direct words, translations or definitions. Commas inside clues are preserved.
 function parseBingo159(raw,mode){
+ if(mode==='numbers')return Array.from({length:76},(_,i)=>({word:String(i),clue:String(i)}));
  const lines=String(raw).split(/\r?\n/).map(x=>x.trim()).filter(Boolean),out=[],seen=new Set();
  const add=(word,clue)=>{word=word.trim();clue=clue.trim();if(!word||!clue)throw Error('Preencha palavra e pista em cada item.');if(word.length>100||clue.length>500)throw Error('Palavra ou pista muito longa.');const key=word.toLocaleLowerCase('pt-BR');if(seen.has(key))throw Error('Palavra repetida: '+word);seen.add(key);out.push({word,clue});};
  if(mode==='words'){for(const line of lines)for(const word of line.split(/[,;]+/).map(x=>x.trim()).filter(Boolean))add(word,word);}
@@ -364,9 +379,11 @@ function parseBingo159(raw,mode){
 function editBingo(r){
  body.replaceChildren();const c=panel(r?'Editar bingo':'Criar bingo','Escolha o tipo de conteúdo, confira a lista e gere as cartelas.');
  const initialMode=r?.data.mode||(r?.data.items.every(x=>x.word===x.clue)?'words':r?'clues':'words');
- const title=input(r?.title),sub=subjectSelect(r?.subject),mode=select([['words','Palavras (sorteio direto)'],['translation','Palavra e tradução'],['clues','Palavra e definição / pista']],initialMode),items=area(r?.data.items.map(x=>initialMode==='words'?x.word:x.word+' | '+x.clue).join('\n')||''),size=select([['3','3 × 3'],['4','4 × 4'],['5','5 × 5']],String(r?.data.size||5)),count=input(String(r?.data.count||40),'number'),per=select([['1','1'],['2','2'],['4','4']],String(r?.data.per||4)),free=input('','checkbox'),theme=select([['blue','Azul'],['green','Verde'],['purple','Roxo'],['mono','Preto e branco']],r?.data.theme||'blue');free.checked=r?.data.free??true;
+ const title=input(r?.title),sub=subjectSelect(r?.subject),mode=select([['words','Palavras (sorteio direto)'],['numbers','Números de 0 a 75'],['translation','Palavra e tradução'],['clues','Palavra e definição / pista']],initialMode),items=area(initialMode==='numbers'?'':r?.data.items.map(x=>initialMode==='words'?x.word:x.word+' | '+x.clue).join('\n')||''),size=select([['3','3 × 3'],['4','4 × 4'],['5','5 × 5']],String(r?.data.size||5)),count=input(String(r?.data.count||40),'number'),per=select([['1','1'],['2','2'],['4','4']],String(r?.data.per||4)),free=input('','checkbox'),theme=select([['blue','Azul'],['green','Verde'],['purple','Roxo'],['mono','Preto e branco']],r?.data.theme||'blue');free.checked=r?.data.free??true;
  const hint=E('p',null,'p159-bingo-hint'),status=E('p',null,'p159-bingo-status'),preview=E('div',null,'p159-bingo-preview');status.setAttribute('role','status');items.rows=8;
- const details=fold162('dados do bingo',field('Nome do bingo',title),field('Disciplina',sub),field('Tipo de bingo',mode),hint,field('Conteúdo do bingo',items));
+ const numberLang=select([['pt-BR','Português (Brasil)'],['en-US','Inglês (EUA)'],['en-GB','Inglês (Reino Unido)']],r?.data.numberLang||'pt-BR');
+ const numberField=field('Idioma dos números',numberLang);
+ const details=fold162('dados do bingo',field('Nome do bingo',title),field('Disciplina',sub),field('Tipo de bingo',mode),numberField,hint,field('Conteúdo do bingo',items));
  const format=fold162('formato da cartela',field('Formato da cartela',size),field('Quantidade de cartelas',count),field('Cartelas por folha A4',per),field('Centro livre (formato ímpar)',free),field('Modelo visual',theme));
  c.append(details,format,status,preview);
  details.open=!r;
@@ -390,11 +407,68 @@ function editBingo(r){
   card.append(E('small','MARKS CLASS STUDIO · BINGO'),E('strong',title.value.trim()||'Nome do bingo'),grid);
   sample.replaceChildren(E('strong','Prévia da cartela 01'),card);
  }
- function inspect(){const n=Number(size.value),f=free.checked&&n%2===1,need=n*n-Number(f);free.disabled=n%2===0;hint.textContent=mode.value==='words'?'Cole palavras separadas por vírgula, ponto e vírgula ou uma por linha. A palavra sorteada é a mesma da cartela.':mode.value==='translation'?'Uma dupla por linha: palavra em inglês | tradução. A cartela mostra a palavra; o sorteio mostra a tradução.':'Uma dupla por linha: palavra | definição. A cartela mostra a palavra; o sorteio mostra a pista.';items.placeholder=mode.value==='words'?'House, School, Family, Dream…':mode.value==='translation'?'House | Casa\nSchool | Escola':'Empatia | Compreender os sentimentos do outro';preview.replaceChildren();sample.replaceChildren();try{const parsed=parseBingo159(items.value,mode.value);showSample(parsed,n,f);status.textContent=parsed.length+' palavras reconhecidas · mínimo '+need+' para este formato'+(parsed.length<need?' · faltam '+(need-parsed.length):' · lista pronta');status.dataset.ok=String(parsed.length>=need);for(const x of parsed.slice(0,8))preview.append(E('span',mode.value==='words'?x.word:x.word+' · '+x.clue));if(parsed.length>8)preview.append(E('small','+'+(parsed.length-8)+' itens'));return parsed;}catch(e){status.textContent=e.message;status.dataset.ok='false';return null;}}
+ function inspect(){const n=Number(size.value),f=free.checked&&n%2===1,need=n*n-Number(f);free.disabled=n%2===0;const numeric=mode.value==='numbers';items.parentElement.hidden=numeric;numberField.hidden=!numeric;
+ hint.textContent=numeric?'Os 76 números de 0 a 75 já estão incluídos.':mode.value==='words'?'Cole palavras separadas por vírgula, ponto e vírgula ou uma por linha. A palavra sorteada é a mesma da cartela.':mode.value==='translation'?'Uma dupla por linha: palavra em inglês | tradução. Escolha a ordem da leitura ao jogar e o idioma das cartelas ao gerar o PDF.':'Uma dupla por linha: palavra | definição. A cartela mostra a palavra; o sorteio mostra a pista.';items.placeholder=mode.value==='words'?'House, School, Family, Dream…':mode.value==='translation'?'House | Casa\nSchool | Escola':'Empatia | Compreender os sentimentos do outro';preview.replaceChildren();sample.replaceChildren();try{const parsed=parseBingo159(items.value,mode.value);showSample(parsed,n,f);status.textContent=numeric?'76 números · lista pronta':parsed.length+' palavras reconhecidas · mínimo '+need+' para este formato'+(parsed.length<need?' · faltam '+(need-parsed.length):' · lista pronta');status.dataset.ok=String(parsed.length>=need);for(const x of parsed.slice(0,8))preview.append(E('span',numeric||mode.value==='words'?x.word:x.word+' · '+x.clue));if(parsed.length>8)preview.append(E('small','+'+(parsed.length-8)+' itens'));return parsed;}catch(e){status.textContent=e.message;status.dataset.ok='false';return null;}}
  title.addEventListener('input',inspect);for(const el of [mode,size,free,theme,per])el.addEventListener('change',inspect);items.addEventListener('input',inspect);inspect();
- async function save(showCards){const words=inspect(),n=Number(size.value),f=free.checked&&n%2===1,k=Number(count.value);if(!title.value.trim())throw Error('Informe o nome do bingo.');if(!words||words.length<n*n-Number(f))throw Error('Confira a lista: são necessárias pelo menos '+(n*n-Number(f))+' palavras diferentes.');if(!Number.isInteger(k)||k<1||k>300)throw Error('Escolha de 1 a 300 cartelas.');const same=r&&JSON.stringify(words)===JSON.stringify(r.data.items)&&n===r.data.size&&f===r.data.free&&k===r.data.count;const d={mode:mode.value,items:words,size:n,free:f,count:k,per:Number(per.value),theme:theme.value,cards:same?r.data.cards:generate(words,n,f,k,first)};if(r?.id&&!same&&!confirm('Alterar palavras ou formato gera novas cartelas. Continuar?'))return;const record={id:r?.id||id(),kind:'bingo',title:title.value.trim(),subject:sub.value,data:d};await put(record,r?.id?r:undefined);if(showCards)cards(rows.find(x=>x.id===record.id)||record);else render();}
+ async function save(showCards){const words=inspect(),n=Number(size.value),f=free.checked&&n%2===1,k=Number(count.value);if(!title.value.trim())throw Error('Informe o nome do bingo.');if(!words||words.length<n*n-Number(f))throw Error('Confira a lista: são necessárias pelo menos '+(n*n-Number(f))+' palavras diferentes.');if(!Number.isInteger(k)||k<1||k>300)throw Error('Escolha de 1 a 300 cartelas.');const same=r&&JSON.stringify(words)===JSON.stringify(r.data.items)&&n===r.data.size&&f===r.data.free&&k===r.data.count;const d={mode:mode.value,numberLang:numberLang.value,items:words,size:n,free:f,count:k,per:Number(per.value),theme:theme.value,cards:same?r.data.cards:generate(words,n,f,k,first)};if(r?.id&&!same&&!confirm('Alterar palavras ou formato gera novas cartelas. Continuar?'))return;const record={id:r?.id||id(),kind:'bingo',title:title.value.trim(),subject:sub.value,data:d};await put(record,r?.id?r:undefined);if(showCards)cards(rows.find(x=>x.id===record.id)||record);else render();}
  actions(c,B('Cancelar',render),B('Salvar na biblioteca',()=>save(false)),B('Gerar bingo',()=>save(true),'primary'));
 }
+function numberName165(n,lang){
+ const en=lang.startsWith('en');
+ const units=(en?'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen':'zero um dois três quatro cinco seis sete oito nove dez onze doze treze quatorze quinze dezesseis dezessete dezoito dezenove').split(' ');
+ if(n<20)return units[n];
+ const tens=(en?'twenty thirty forty fifty sixty seventy':'vinte trinta quarenta cinquenta sessenta setenta').split(' ');
+ return tens[Math.floor(n/10)-2]+(n%10?(en?'-':' e ')+units[n%10]:'');
+}
+function timer165(screen,audio,game,next,getBusy,getRemaining){
+ const bar=E('div',null,'pace165'),seconds=input('10','number'),readout=E('output');
+ const key='mcs-interval165-'+game.id;
+ seconds.min='1';seconds.max='3600';seconds.step='1';seconds.required=true;
+ try{seconds.value=localStorage.getItem(key)||'10';}catch{}
+ let running=false,handle,deadline=0,remaining=0,since=0;
+ const button=B('Iniciar automático',()=>{
+  if(running){pause();return;}
+  if(!seconds.reportValidity()||!getRemaining())return;
+  running=true;button.textContent='Pausar';deadline=0;
+  if(getRemaining()===game.data.items.length&&!getBusy())next.click();
+  handle=setInterval(tick,100);tick();
+ },'primary');
+ function pause(){
+  if(!running)return;
+  if(deadline)remaining=Math.max(0,deadline-window.performance.now());
+  running=false;clearInterval(handle);deadline=0;since=0;
+  button.textContent='Retomar';readout.textContent='Pausado';
+ }
+ function reset(){
+  pause();remaining=deadline=since=0;button.disabled=false;button.textContent='Iniciar automático';readout.textContent='';
+ }
+ function drawn(){
+  remaining=deadline=since=0;
+  if(!getRemaining()){reset();button.disabled=true;readout.textContent='Fim do bingo';}
+ }
+ function tick(){
+  if(!audio.alive()||document.hidden){pause();return;}
+  const now=window.performance.now();
+  if(getBusy()){deadline=remaining=0;readout.textContent='Sorteando…';return;}
+  if(audio.reading()){
+   since=since||now;deadline=remaining=0;readout.textContent='Narrando…';
+   if(now-since>60000){pause();readout.textContent='Verifique a voz ou desative o som.';}
+   return;
+  }
+  since=0;
+  if(!deadline){deadline=now+(remaining||Number(seconds.value)*1000);remaining=0;}
+  if(now>=deadline){deadline=0;next.click();return;}
+  const text='Próximo em '+Math.ceil((deadline-now)/1000)+' s';
+  if(readout.textContent!==text)readout.textContent=text;
+ }
+ seconds.oninput=()=>{if(!seconds.validity.valid){pause();return;}deadline=remaining=0;try{localStorage.setItem(key,seconds.value);}catch{}};
+ const visibility=()=>{if(document.hidden)pause();};
+ document.addEventListener('visibilitychange',visibility);
+ audio.onDispose(()=>{pause();document.removeEventListener('visibilitychange',visibility);});
+ bar.append(field('Intervalo (s)',seconds),button,readout);screen.append(bar);
+ return {pause,reset,drawn};
+}
+
 function play(r){body.replaceChildren();const c=panel(r.title,'Sorteio sem repetição'),screen=E('div',null,'p158-stage p159-bingo-stage'),hist=E('p'),verify=input('','number');let drawn=[],current=-1;const clue=E('h2','Vamos começar?'),answer=E('p');screen.append(E('small','MARKS CLASS BINGO · '+r.title),clue,answer);
  function fit(){
   if(!screen.isConnected)return;
@@ -410,7 +484,25 @@ function play(r){body.replaceChildren();const c=panel(r.title,'Sorteio sem repet
  new ResizeObserver(fit).observe(screen);
  new MutationObserver(fit).observe(screen,{childList:true,subtree:true});
  c.append(screen);
- const audio=audio163(screen,r);let ticket=0,busy=false;
+ const audio=audio163(screen,r);let ticket=0,busy=false,pace,reverse=false,direction;
+ const direct=r.data.items.every(x=>x.word===x.clue),numbers=r.data.mode==='numbers';
+ if(r.data.mode==='translation'||(!r.data.mode&&!direct)){
+  const row=E('div',null,'pace165');
+  const key='mcs-order165-'+r.id,originalLanguages={...audio.languages()};
+  direction=select([['pt','Português → Inglês'],['en','Inglês → Português']]);
+  if(!r.data.mode){direction.prepend(new Option('Pista → Resposta','default'));direction.value='default';}
+  try{const saved=localStorage.getItem(key);if(saved==='en'||saved==='pt')direction.value=saved;}catch{}
+  const hint=E('small');
+  function order(){
+   reverse=direction.value==='en';
+   const english=Object.values(audio.languages()).find(x=>x.startsWith('en'))||'en-US';
+   if(direction.value==='default')audio.changeLanguages(originalLanguages.cue,originalLanguages.answer);else audio.changeLanguages(reverse?english:'pt-BR',reverse?'pt-BR':english);
+   hint.textContent=direction.value==='default'?'':reverse?'Use cartelas em português.':'Use cartelas em inglês.';
+   try{localStorage.setItem(key,direction.value);}catch{}
+  }
+  direction.onchange=order;order();row.append(field('Ordem da leitura',direction),hint);screen.append(row);
+ }
+
  function full(){
   if(screen.classList.contains('p159-full'))return;
   screen.classList.add('p159-full');
@@ -418,7 +510,7 @@ function play(r){body.replaceChildren();const c=panel(r.title,'Sorteio sem repet
   requestAnimationFrame(fit);
  }
  function exit(){
-  if(document.fullscreenElement===screen)void document.exitFullscreen().catch(()=>{});
+  pace?.pause();if(document.fullscreenElement===screen)void document.exitFullscreen().catch(()=>{});
   screen.classList.remove('p159-full');
  }
  function idle(){
@@ -428,6 +520,7 @@ function play(r){body.replaceChildren();const c=panel(r.title,'Sorteio sem repet
   if(busy)return;
   const pool=r.data.items.map((_,i)=>i).filter(i=>!drawn.includes(i));
   if(!pool.length)throw Error('Todas as pistas foram sorteadas.');
+  if(direction)direction.disabled=true;
   const turn=++ticket,ms=matchMedia('(prefers-reduced-motion: reduce)').matches?350:3000;
   busy=next.disabled=reveal.disabled=true;current=-1;
   clue.textContent='Sorteando…';answer.textContent='';screen.classList.add('drawing163');
@@ -435,21 +528,27 @@ function play(r){body.replaceChildren();const c=panel(r.title,'Sorteio sem repet
   await new Promise(resolve=>setTimeout(resolve,ms));
   if(turn!==ticket||!audio.alive())return;
   current=shuffle(pool)[0];drawn.push(current);
-  clue.textContent=r.data.items[current].clue;
+  clue.textContent=r.data.items[current][reverse?'word':'clue'];
   hist.textContent=drawn.length+' / '+r.data.items.length+' sorteados';
-  idle();audio.result(clue.textContent);
+  idle();audio.result(clue.textContent);pace?.drawn();if(pool.length===1&&pace)next.disabled=true;
  });
  const reveal=B('Revelar resposta',()=>{
   if(current<0||busy)return;
-  answer.textContent=r.data.items[current].word;audio.result(answer.textContent,'answer');
+  answer.textContent=r.data.items[current][reverse?'clue':'word'];audio.result(answer.textContent,'answer');
  });
  reveal.disabled=true;
+ if(numbers)reveal.hidden=true;
+ if(numbers||r.data.mode==='words'||(!r.data.mode&&direct))pace=timer165(screen,audio,r,next,()=>busy,()=>r.data.items.length-drawn.length);
  actions(screen,next,reveal,B('Tela cheia',full),B('Sair da tela cheia',exit,'p159-exit'),B('Reiniciar',()=>{
   if(!confirm('Reiniciar esta partida?'))return;
-  ticket++;audio.reset();drawn=[];current=-1;idle();clue.textContent='Vamos começar?';answer.textContent=hist.textContent='';
+  ticket++;pace?.reset();if(direction)direction.disabled=false;audio.reset();drawn=[];current=-1;idle();clue.textContent='Vamos começar?';answer.textContent=hist.textContent='';
  }),B('Voltar',()=>{ticket++;audio.reset();exit();render();}));
-screen.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)screen.classList.remove('p159-full');});screen.append(hist);c.append(field('Número da cartela',verify));actions(c,B('Conferir bingo',()=>{const card=r.data.cards[Number(verify.value)-1];if(!card)throw Error('Cartela inexistente.');const n=r.data.size,ok=x=>x===-1||drawn.includes(x),lines=[];for(let i=0;i<n;i++){lines.push(card.slice(i*n,i*n+n),Array.from({length:n},(_,j)=>card[j*n+i]));}lines.push(Array.from({length:n},(_,i)=>card[i*n+i]),Array.from({length:n},(_,i)=>card[i*n+n-i-1]));alert(card.every(ok)?'Cartela cheia!':lines.some(l=>l.every(ok))?'Bingo em linha ou diagonal!':'Ainda não completou uma linha.');}));}
-function cards(r){body.replaceChildren();const d=r.data;const longest=Math.max(...d.items.map(x=>x.word.length));const per=longest>25&&d.per===4?2:d.per;const c=panel('Cartelas · '+r.title,`${d.count} cartelas · ${Math.ceil(d.count/per)} folhas A4${per!==d.per?' · 2 por folha para legibilidade':''}`);const print=E('div',null,'p158-print');print.style.setProperty('--bingo-color',({blue:'#215a96',green:'#267552',purple:'#8053a0',mono:'#111'})[d.theme]);for(let start=0;start<d.cards.length;start+=per){const sheet=E('section',null,'p158-sheet');sheet.dataset.per=per;for(const [i,card] of d.cards.slice(start,start+per).entries()){const a=E('article',null,'p158-bcard');a.append(E('strong','MARKS CLASS STUDIO · BINGO'),E('h3',r.title));const grid=E('div',null,'p158-bgrid');grid.style.gridTemplateColumns=`repeat(${d.size},minmax(0,1fr))`;for(const n of card){const word=n===-1?'LIVRE':d.items[n].word;const cell=E('div',word);cell.style.fontSize=(per===4?(word.length>17?8:10):(word.length>25?10:13))+'pt';grid.append(cell);}a.append(grid,E('small','Cartela nº '+String(start+i+1).padStart(3,'0')));sheet.append(a);}print.append(sheet);}const info=E('small','Preparando PDF vetorial…');c.append(info);let file;const download=B('Baixar PDF',()=>{if(!file)return;const url=URL.createObjectURL(file),a=E('a');a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}),share=B('WhatsApp PDF',async()=>{if(!file)return;if(!navigator.canShare?.({files:[file]}))throw Error('Compartilhamento direto indisponível neste navegador. Baixe o PDF e anexe no WhatsApp.');try{await navigator.share({files:[file]});}catch(e){if(e.name!=='AbortError')throw e;}});download.disabled=share.disabled=true;actions(c,B('Voltar',render),download,share);body.append(print);const frame=E('iframe');frame.hidden=true;const cleanup=()=>{clearTimeout(timeout);window.removeEventListener('message',receive);frame.remove();};const receive=e=>{if(e.origin!==location.origin||e.source!==frame.contentWindow)return;if(e.data?.type==='mks-bingo-ready158')frame.contentWindow.postMessage({type:'mks-bingo-pdf158',data:{...d,per},title:r.title},location.origin);if(e.data?.type==='mks-bingo-done158'){if(e.data.error)info.textContent=e.data.error;else if(e.data.blob instanceof Blob){file=new File([e.data.blob],r.title.replace(/[\\/:*?"<>|]/g,'-')+'.pdf',{type:'application/pdf'});info.textContent='PDF pronto · texto vetorial';download.disabled=share.disabled=false;}cleanup();}};const timeout=setTimeout(()=>{info.textContent='PDF não respondeu. Reabra as cartelas.';cleanup();},60000);window.addEventListener('message',receive);frame.src='/pedagogical-pdf-v158.html?release=V164';document.body.append(frame);}
+screen.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){pace?.pause();screen.classList.remove('p159-full');}});screen.append(hist);c.append(field('Número da cartela',verify));actions(c,B('Conferir bingo',()=>{const card=r.data.cards[Number(verify.value)-1];if(!card)throw Error('Cartela inexistente.');const n=r.data.size,ok=x=>x===-1||drawn.includes(x),lines=[];for(let i=0;i<n;i++){lines.push(card.slice(i*n,i*n+n),Array.from({length:n},(_,j)=>card[j*n+i]));}lines.push(Array.from({length:n},(_,i)=>card[i*n+i]),Array.from({length:n},(_,i)=>card[i*n+n-i-1]));alert(card.every(ok)?'Cartela cheia!':lines.some(l=>l.every(ok))?'Bingo em linha ou diagonal!':'Ainda não completou uma linha.');}));}
+function cards(r,translated=false){body.replaceChildren();
+ const d=translated?{...r.data,items:r.data.items.map(x=>({...x,word:x.clue}))}:r.data;const longest=Math.max(...d.items.map(x=>x.word.length));const per=longest>25&&d.per===4?2:d.per;const c=panel('Cartelas · '+r.title,`${d.count} cartelas · ${Math.ceil(d.count/per)} folhas A4${per!==d.per?' · 2 por folha para legibilidade':''}`);if(r.data.mode==='translation'||(!r.data.mode&&r.data.items.some(x=>x.word!==x.clue))){
+ const lang=select([['word',r.data.mode?'Inglês · palavra':'Palavra original'],['clue',r.data.mode?'Português · tradução':'Tradução ou pista']],translated?'clue':'word');
+ lang.onchange=()=>cards(r,lang.value==='clue');c.append(field('Idioma das cartelas',lang));
+ }const print=E('div',null,'p158-print');print.style.setProperty('--bingo-color',({blue:'#215a96',green:'#267552',purple:'#8053a0',mono:'#111'})[d.theme]);for(let start=0;start<d.cards.length;start+=per){const sheet=E('section',null,'p158-sheet');sheet.dataset.per=per;for(const [i,card] of d.cards.slice(start,start+per).entries()){const a=E('article',null,'p158-bcard');a.append(E('strong','MARKS CLASS STUDIO · BINGO'),E('h3',r.title));const grid=E('div',null,'p158-bgrid');grid.style.gridTemplateColumns=`repeat(${d.size},minmax(0,1fr))`;for(const n of card){const word=n===-1?'LIVRE':d.items[n].word;const cell=E('div',word);cell.style.fontSize=(per===4?(word.length>17?8:10):(word.length>25?10:13))+'pt';grid.append(cell);}a.append(grid,E('small','Cartela nº '+String(start+i+1).padStart(3,'0')));sheet.append(a);}print.append(sheet);}const info=E('small','Preparando PDF vetorial…');c.append(info);let file;const download=B('Baixar PDF',()=>{if(!file)return;const url=URL.createObjectURL(file),a=E('a');a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}),share=B('WhatsApp PDF',async()=>{if(!file)return;if(!navigator.canShare?.({files:[file]}))throw Error('Compartilhamento direto indisponível neste navegador. Baixe o PDF e anexe no WhatsApp.');try{await navigator.share({files:[file]});}catch(e){if(e.name!=='AbortError')throw e;}});download.disabled=share.disabled=true;actions(c,B('Voltar',render),download,share);body.append(print);const frame=E('iframe');frame.hidden=true;const cleanup=()=>{clearTimeout(timeout);window.removeEventListener('message',receive);frame.remove();};const receive=e=>{if(e.origin!==location.origin||e.source!==frame.contentWindow)return;if(e.data?.type==='mks-bingo-ready158')frame.contentWindow.postMessage({type:'mks-bingo-pdf158',data:{...d,per},title:r.title},location.origin);if(e.data?.type==='mks-bingo-done158'){if(e.data.error)info.textContent=e.data.error;else if(e.data.blob instanceof Blob){file=new File([e.data.blob],r.title.replace(/[\\/:*?"<>|]/g,'-')+(translated?'-PT':r.data.mode==='translation'?'-EN':'')+'.pdf',{type:'application/pdf'});info.textContent='PDF pronto · texto vetorial';download.disabled=share.disabled=false;}cleanup();}};const timeout=setTimeout(()=>{info.textContent='PDF não respondeu. Reabra as cartelas.';cleanup();},60000);window.addEventListener('message',receive);frame.src='/pedagogical-pdf-v158.html?release=V165';document.body.append(frame);}
 function trash(){for(const r of rows.filter(r=>r.deleted&&!r.purged)){const c=panel(r.title,r.kind+' · '+subjectLabel(r.subject));actions(c,B('Restaurar',async()=>{await put({...r,deleted:false},r);render();}),B('Excluir definitivamente',async()=>{if(confirm('Excluir definitivamente? Só um backup anterior poderá recuperar o conteúdo.')){await put({...r,purged:true},r);render();}},'danger'));}if(!rows.some(r=>r.deleted&&!r.purged))body.append(E('p','Lixeira pedagógica vazia.'));}
 const mobileKeys={scanner:'correctionApp158',activities:'myActivitiesBtn',keys:'answerKeyBtn',questions:'bankTopBtn',weekly:'weeklyMenu127',notes:'v53Notes',build:'mobileBuild158',backup:'mobileBackup158'};
 const menuIds=()=>{const nav=document.querySelector(mobile?'#home126 .home-grid126':'#v45Nav');if(!nav)return [];const buttons=[...nav.children].filter(b=>b.tagName==='BUTTON');if(mobile)for(const b of buttons){if(!b.id&&b.dataset.area126)b.id=mobileKeys[b.dataset.area126]||'app158-'+b.dataset.area126;if(!b.id&&b.classList.contains('sc137-home-tile')){const t=b.querySelector('span:not(.sc137-icon)')?.textContent||'';b.id=/Turmas/i.test(t)?'schoolClasses135':/Hor.rio/i.test(t)?'schoolSchedule135':/Aniversariantes/i.test(t)?'schoolBirthdays135':'';}}return buttons.filter(b=>b.id&&!b.hidden&&!['v45Settings','ped158-settings','ped158-trash'].includes(b.id));};const original=new Map();function menuLabel(b){return (b.querySelector('strong')||[...b.children].find(x=>x.tagName==='SPAN'&&!x.classList.contains('mks-nav-count-v61')&&!x.classList.contains('mks-arrow135')&&!x.classList.contains('sc137-icon')&&!x.classList.contains('sc140-home-count')&&x.textContent.trim()))?.textContent?.trim()||[...b.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent.trim()).join(' ').trim()||b.textContent.trim();}
@@ -457,7 +556,7 @@ function applyNames(){document.documentElement.dataset.mksLifeArchived159=String
 async function renameMenu(b){try{await refresh();const k=b.id,old=settings.names[k]||original.get(k)||menuLabel(b);const value=prompt('Novo nome do menu',old)?.trim();if(!value||value===old)return;if(menuIds().some(x=>x.id!==k&&cmp(settings.names[x.id]||original.get(x.id)||menuLabel(x),value)===0))throw Error('Já existe um menu com esse nome.');const record=live('settings')[0];await put({id:'settings',kind:'settings',title:'Personalização',subject:'other',data:{...settings,names:{...settings.names,[k]:value}}},record);}catch(e){alert(e.message);}}
 async function saveSettings(data){const old=live('settings')[0];await put({id:'settings',kind:'settings',title:'Personalização',subject:'other',data},old);render();}
 function personalize(){const c=panel('Nomes e organização','Identificadores internos permanecem estáveis. Inglês é permanente. Arquive ou reative Projeto de Vida sem apagar materiais.');for(const b of menuIds()){const k=b.id,v=input(settings.names[k]||original.get(k)||menuLabel(b));const line=field(original.get(k)||menuLabel(b),v);actions(line,B('Salvar nome',async()=>{const value=v.value.trim();if(!value)throw Error('Informe o nome.');if(menuIds().some(x=>x.id!==k&&cmp(settings.names[x.id]||original.get(x.id)||menuLabel(x),value)===0))throw Error('Já existe um menu com esse nome.');await saveSettings({...settings,names:{...settings.names,[k]:value}});}));c.append(line);}for(const k of ['english','life-project']){const v=input(subjectLabel(k)),line=field(labels[k],v);actions(line,B('Renomear',()=>saveSettings({...settings,names:{...settings.names,['subject-'+k]:v.value.trim()||labels[k]}})),...(k==='english'?[E('small','Disciplina permanente')]:[B(settings.hidden.includes(k)?'Reativar':'Arquivar',async()=>{if(confirm('Alterar a visibilidade desta disciplina? Nenhum material será apagado.'))await saveSettings({...settings,hidden:settings.hidden.includes(k)?settings.hidden.filter(x=>x!==k):[...settings.hidden,k]});})]),B('Excluir dados pedagógicos',async()=>{const list=rows.filter(r=>r.subject===k&&!r.deleted);if(confirm('Enviar '+list.length+' novos registros pedagógicos à lixeira? Materiais antigos da Central não serão alterados.')){for(const r of list)await put({...r,deleted:true},r);render();}},'danger'));c.append(line);}actions(c,B('Conferir contador de atividades',async()=>{const j=await call('counts'),local=window.mksActivityCounts158?.();alert(Object.keys(labels).map(k=>labels[k]+': '+j.counts[k]+' na nuvem (App)'+(local?' · '+local[k].local+' na Central local · '+local[k].appEligible+' elegíveis · '+local[k].pending+' pendentes':'')).join('\n'));}),B('Restaurar nomes originais',()=>saveSettings({...settings,names:{}})),B('Lixeira pedagógica',()=>open('trash')));}
-const style=E('style');style.textContent=`.p158-dialog{position:fixed;inset:0;margin:auto;width:min(880px,100%);height:min(94dvh,900px);max-width:100%;max-height:100%;padding:0;border:1px solid #c8d9eb;border-radius:14px;background:#edf3f9;color:#183451;font:15px system-ui;z-index:2147483000;box-sizing:border-box}.p158-dialog::backdrop{background:#102b4866}.p158-dialog>header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;background:#183e66;color:white;position:static}.p158-body{padding:12px;overflow:auto;height:calc(100% - 65px);box-sizing:border-box}.p158-card{background:white;border:1px solid #d4e0ed;border-radius:12px;padding:14px;margin:10px 0;display:grid;gap:8px}.p158-card h3,.p158-card p{margin:0;overflow-wrap:anywhere}.p158-card small{color:#526982;display:block}.p158-dialog button{background:#e8f0fa!important;color:#194e80!important;border:1px solid #c8d9eb!important;border-radius:8px!important;padding:9px!important;min-height:40px;font:600 13px system-ui!important;white-space:normal}.p158-dialog button.primary{background:#185b98!important;color:#fff!important}.p158-dialog button.danger{color:#a32b39!important}.p158-actions{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0}.p158-dialog label{display:grid;gap:4px;font-size:13px}.p158-dialog input:not([type=checkbox]),.p158-dialog select,.p158-dialog textarea{width:100%;box-sizing:border-box;background:white;color:#183451;border:1px solid #c8d9eb;border-radius:7px;padding:8px;font-size:16px}.p158-inner{border-top:1px solid #d4e0ed;padding-top:10px}.p158-metric{display:grid;gap:4px}.p158-metric progress{width:100%}.p158-stage,.p158-project,.p158-stage:fullscreen{background:#173b61;color:white;text-align:center;padding:30px;border-radius:12px}.p158-stage h2{font-size:clamp(24px,5vw,65px)}.p158-stage p{font-size:clamp(18px,4vw,40px)}.p158-sheet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4mm;padding:5mm;background:white;margin:10px auto;box-sizing:border-box;max-width:210mm}.p158-sheet[data-per='1'],.p158-sheet[data-per='2']{grid-template-columns:1fr}.p158-bcard{border:1px solid var(--bingo-color);padding:3mm;text-align:center;color:var(--bingo-color);break-inside:avoid}.p158-bcard h3{margin:2mm 0;font-size:12pt}.p158-bgrid{display:grid;gap:1px}.p158-bgrid>div{border:1px solid var(--bingo-color);min-height:12mm;display:grid;place-items:center;overflow-wrap:anywhere;line-height:1.1;padding:1mm}.p158-sheet[data-per='1'] .p158-bgrid>div{min-height:30mm}@media print{body.p158-printing>*:not(.p158-dialog){display:none!important}body.p158-printing .p158-dialog{position:static!important;display:block!important;width:auto!important;height:auto!important;max-height:none!important;overflow:visible!important;border:none!important}body.p158-printing .p158-dialog>header,body.p158-printing .p158-body>.p158-card{display:none!important}body.p158-printing .p158-body{height:auto!important;overflow:visible!important;padding:0!important}body.p158-printing .p158-sheet{width:190mm;min-height:0;break-after:page;margin:0;padding:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}body.p158-printing .p158-sheet:last-child{break-after:auto}}`;document.head.append(style);const css159=E('link');css159.rel='stylesheet';css159.href='/pedagogical-v159.css?release=V164';document.head.append(css159);
+const style=E('style');style.textContent=`.p158-dialog{position:fixed;inset:0;margin:auto;width:min(880px,100%);height:min(94dvh,900px);max-width:100%;max-height:100%;padding:0;border:1px solid #c8d9eb;border-radius:14px;background:#edf3f9;color:#183451;font:15px system-ui;z-index:2147483000;box-sizing:border-box}.p158-dialog::backdrop{background:#102b4866}.p158-dialog>header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;background:#183e66;color:white;position:static}.p158-body{padding:12px;overflow:auto;height:calc(100% - 65px);box-sizing:border-box}.p158-card{background:white;border:1px solid #d4e0ed;border-radius:12px;padding:14px;margin:10px 0;display:grid;gap:8px}.p158-card h3,.p158-card p{margin:0;overflow-wrap:anywhere}.p158-card small{color:#526982;display:block}.p158-dialog button{background:#e8f0fa!important;color:#194e80!important;border:1px solid #c8d9eb!important;border-radius:8px!important;padding:9px!important;min-height:40px;font:600 13px system-ui!important;white-space:normal}.p158-dialog button.primary{background:#185b98!important;color:#fff!important}.p158-dialog button.danger{color:#a32b39!important}.p158-actions{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0}.p158-dialog label{display:grid;gap:4px;font-size:13px}.p158-dialog input:not([type=checkbox]),.p158-dialog select,.p158-dialog textarea{width:100%;box-sizing:border-box;background:white;color:#183451;border:1px solid #c8d9eb;border-radius:7px;padding:8px;font-size:16px}.p158-inner{border-top:1px solid #d4e0ed;padding-top:10px}.p158-metric{display:grid;gap:4px}.p158-metric progress{width:100%}.p158-stage,.p158-project,.p158-stage:fullscreen{background:#173b61;color:white;text-align:center;padding:30px;border-radius:12px}.p158-stage h2{font-size:clamp(24px,5vw,65px)}.p158-stage p{font-size:clamp(18px,4vw,40px)}.p158-sheet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4mm;padding:5mm;background:white;margin:10px auto;box-sizing:border-box;max-width:210mm}.p158-sheet[data-per='1'],.p158-sheet[data-per='2']{grid-template-columns:1fr}.p158-bcard{border:1px solid var(--bingo-color);padding:3mm;text-align:center;color:var(--bingo-color);break-inside:avoid}.p158-bcard h3{margin:2mm 0;font-size:12pt}.p158-bgrid{display:grid;gap:1px}.p158-bgrid>div{border:1px solid var(--bingo-color);min-height:12mm;display:grid;place-items:center;overflow-wrap:anywhere;line-height:1.1;padding:1mm}.p158-sheet[data-per='1'] .p158-bgrid>div{min-height:30mm}@media print{body.p158-printing>*:not(.p158-dialog){display:none!important}body.p158-printing .p158-dialog{position:static!important;display:block!important;width:auto!important;height:auto!important;max-height:none!important;overflow:visible!important;border:none!important}body.p158-printing .p158-dialog>header,body.p158-printing .p158-body>.p158-card{display:none!important}body.p158-printing .p158-body{height:auto!important;overflow:visible!important;padding:0!important}body.p158-printing .p158-sheet{width:190mm;min-height:0;break-after:page;margin:0;padding:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}body.p158-printing .p158-sheet:last-child{break-after:auto}}`;document.head.append(style);const css159=E('link');css159.rel='stylesheet';css159.href='/pedagogical-v159.css?release=V165';document.head.append(css159);
 function init(){const nav=document.querySelector(mobile?'#home126 .home-grid126':'#v45Nav');if(!nav)return false;for(const [key,title] of Object.entries(titles)){if(['settings','trash'].includes(key))continue;if(document.getElementById('ped158-'+key))continue;const b=B(title,()=>open(key));b.id='ped158-'+key;const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('class','ui-icon v471-nav-icon');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.7');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',({agenda:'M3 5h18v16H3zM7 3v4M17 3v4M3 10h18M7 14h3m4 0h3M7 17h3',performance:'M3 20h18M5 16V9h3v7M11 16V5h3v11M17 16v-5h3v5',draw:'M3 6h3c5 0 5 12 12 12h3m-4-4 4 4-4 4M3 18h3c5 0 5-12 12-12h3m-4-4 4 4-4 4',bingo:'M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18'})[key]);svg.append(path);b.replaceChildren(svg,E(mobile?'strong':'span',title));if(mobile)b.className='home-card126 p160-home-tile';nav.append(b);}applyNames();void refreshSettings().catch(()=>{});window.addEventListener('focus',()=>void refreshSettings().catch(()=>{}));document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refreshSettings().catch(()=>{});});return true;}
 if(!init()){const observer=new MutationObserver(()=>{if(init())observer.disconnect();});observer.observe(document.body,{childList:true,subtree:true});}
 })();

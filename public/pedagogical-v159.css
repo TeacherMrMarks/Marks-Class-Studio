@@ -111,3 +111,19 @@ html body .p158-dialog>.p158-body{flex:1 1 auto!important;height:auto!important;
 .project163 section b{color:var(--team);font-size:1.13em;display:block;margin-bottom:5px}
 .project163 section div{padding:4px 0;border-top:1px solid #dce5ef}
 @media(max-width:550px){.project163>div:first-child{gap:3px;font-size:12px}.p158-dialog .project163 button{padding:4px!important;font-size:12px!important}}
+
+.p158-dialog .p159-draw-stage:is(.p159-full,:fullscreen)>header>.p159-exit{
+ display:inline-flex!important;align-items:center;justify-content:center;gap:6px;
+ flex:0 0 auto;width:auto!important;min-width:0;min-height:42px;box-sizing:border-box;
+ padding:8px 12px!important;white-space:nowrap!important;line-height:1.2!important;
+ margin-left:auto;color:#15548f!important;background:#f5faff!important;border-color:#b9d4ee!important
+}
+.p159-draw-stage>header>.p159-exit svg{display:block;flex:none;width:18px;height:18px}
+.p159-draw-stage:is(.p159-full,:fullscreen)>header>h2{min-width:0;flex:1 1 120px;text-align:left}
+.p158-dialog .fold162 label[hidden],.p158-dialog .p159-bingo-stage button[hidden]{display:none!important}
+.p158-dialog .pace165{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:7px 12px;max-width:100%;border-radius:10px;background:#dcebf8;padding:7px 10px;font-size:14px;color:#154876}
+.p158-dialog .pace165 label{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-weight:600}
+.p158-dialog .pace165 input[type=number]{width:78px;min-height:38px;background:#fff}
+.p158-dialog .pace165 select{width:auto;max-width:100%}
+.pace165 output{font-weight:700;font-variant-numeric:tabular-nums}
+.pace165 output:empty{display:none}
