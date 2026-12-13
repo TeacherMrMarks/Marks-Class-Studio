@@ -21,3 +21,29 @@ html body .p158-dialog>.p158-body{flex:1 1 auto!important;height:auto!important;
 /* Preserve standalone presentation layers. */
 .p158-dialog .p159-full{overscroll-behavior:contain}
 @media print{html body.p158-printing .p158-dialog{display:block!important;overflow:visible!important;width:auto!important;max-width:none!important;height:auto!important}html body.p158-printing .p158-dialog>header{display:none!important}html body.p158-printing .p158-dialog>.p158-body{height:auto!important;overflow:visible!important}}
+
+/* V161 */
+.p158-dialog .sample161{display:grid;gap:12px;justify-items:center;background:#edf4fc;padding:14px;border-radius:12px;min-width:0;color:#234669}
+.p158-dialog .card161{box-sizing:border-box;width:min(100%,480px);color:var(--ink161);border:2px solid;border-radius:9px;background:white;padding:12px;text-align:center;display:grid;gap:9px;overflow-wrap:anywhere;min-width:0}
+.p158-dialog .card161[data-per="4"]{width:min(100%,340px)}
+.p158-dialog .card161 :is(small,strong){color:inherit}
+.grid161{display:grid;border:1px solid;grid-auto-rows:1fr}
+.grid161 span{display:grid;place-items:center;min-height:43px;border:1px solid var(--ink161);padding:3px;font:600 clamp(11px,1.5vw,14px)/1.2 Arial;color:#182c42;min-width:0}
+.grid161 .free161{background:var(--ink161);color:white}
+.p158-dialog .p159-bingo-stage{grid-template-columns:minmax(0,1fr);text-align:center}
+.p158-dialog .p159-bingo-stage>small{font:700 15px/1.3 system-ui;letter-spacing:.08em;overflow-wrap:anywhere}
+.p158-dialog .p159-bingo-stage>h2{font:800 48px/1.07 system-ui;color:#123f73;text-wrap:balance}
+.p158-dialog .p159-bingo-stage>h2+p{font:700 32px/1.1 system-ui;color:#13765c}
+.p158-dialog .p159-bingo-stage>.p158-actions button:first-child{background:#175796!important;color:white!important}
+.p158-dialog .p159-bingo-stage.p159-full{align-content:safe center;gap:clamp(8px,2.5vh,30px)}
+.p158-dialog .p159-bingo-stage.p159-full .p158-actions button{font-size:clamp(14px,1.35vw,21px)!important;padding:12px!important;white-space:normal}
+.p158-dialog .p159-bingo-stage.p159-full .p158-actions button:nth-child(3){display:none!important}
+.p158-dialog .p159-draw-stage{grid-template-columns:minmax(0,1fr)}
+.p158-dialog .p159-draw-stage.result161 .p159-wheel-wrap{width:clamp(64px,12vh,125px);margin:2px auto}
+.result161 .p159-hub{font-size:0}
+.result161 .p159-person strong{font-size:clamp(18px,2vw,32px);min-width:0}
+.result161 .p159-team h3{font-size:clamp(20px,2vw,32px)}
+.solo161 .p159-team{padding:10px}
+.solo161 .p159-team>:is(h3,small),.solo161 .p159-person span{display:none}
+.solo161 .p159-person{justify-content:center;text-align:center;background:white}
+.solo161 .p159-person strong{font:800 clamp(30px,min(7vw,11vh),112px)/1.1 system-ui;color:#164b84;text-wrap:balance}

@@ -19,3 +19,27 @@
 #globalSettingsDialog .v134-interval button[aria-pressed=true]{color:white!important;background:#245c9b!important;border-color:#245c9b!important}
 #globalSettingsDialog #backupStatus{white-space:pre-wrap;overflow-wrap:anywhere;padding:8px 16px;font-size:12px}#globalSettingsDialog #accountLabel{padding:6px 16px;font-size:12px}
 @media(max-width:540px){#globalSettingsDialog .v134-panel{grid-template-columns:1fr}#globalSettingsDialog .v134-tabs{padding:7px;gap:3px}#globalSettingsDialog .v134-content{padding:10px!important}}
+
+/* V161 */
+#globalSettingsDialog.v134-settings{width:min(980px,96vw)!important;background:#fff!important;border-radius:16px}
+#globalSettingsDialog.v134-settings>.modal-head{background:linear-gradient(112deg,#123e75,#2168ac)!important;color:white!important;padding:16px 20px!important}
+#globalSettingsDialog.v134-settings>.modal-head strong{color:white!important;font-size:18px}
+#globalSettingsDialog .settings161{display:grid!important;grid-template-columns:215px minmax(0,1fr);background:white;align-items:stretch}
+#globalSettingsDialog .settings161 .v134-tabs{grid-template-columns:1fr;position:static;align-content:start;padding:12px 9px;border-right:1px solid #d7e3f0}
+#globalSettingsDialog .settings161 .v134-tabs button{display:flex;align-items:center;gap:9px;text-align:left;font-size:13px!important;min-height:44px}
+#globalSettingsDialog .settings161 .v134-tabs span{font:20px/1 system-ui;min-width:22px;text-align:center;color:#2369a5}
+#globalSettingsDialog .settings161 .v134-content{min-width:0;max-height:65dvh!important;overflow:auto!important;padding:18px!important}
+#globalSettingsDialog .settings161 .v134-panel{gap:11px;align-items:stretch}
+#globalSettingsDialog .settings161 button[data-backup-action]{display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;padding:14px!important;font-size:14px!important;line-height:1.3!important;border-left:4px solid #347dc4!important}
+#globalSettingsDialog .settings161 button[data-backup-action] small{font:400 12px/1.45 system-ui;color:#4c6278!important;white-space:normal}
+#globalSettingsDialog .v159-advanced{grid-column:1/-1;padding:13px;background:#eef4fb;border-radius:9px}
+#globalSettingsDialog .v159-advanced summary{font-weight:650;cursor:pointer;color:#184f86}
+#globalSettingsDialog .v159-advanced :is(small,button){display:block;margin-top:9px;white-space:normal}
+#globalSettingsDialog .v134-status:before{content:"●";margin-right:8px;color:#cb8211}
+#globalSettingsDialog .v134-status[data-state=green]:before{color:#188053}
+#globalSettingsDialog .v134-status[data-state=red]:before{color:#c83434}
+@media(max-width:700px){
+ #globalSettingsDialog .settings161{grid-template-columns:1fr}
+ #globalSettingsDialog .settings161 .v134-tabs{grid-template-columns:1fr 1fr;gap:2px}
+ #globalSettingsDialog .settings161 .v134-content{max-height:none!important}
+}

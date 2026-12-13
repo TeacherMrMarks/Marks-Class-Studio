@@ -245,3 +245,28 @@ html.v84-workspace .v84-chrome .v84-left #v45Nav>.mks-fly135>strong{color:#34567
 html.v84-workspace .v84-chrome .v84-left #v45Nav>.mks-fly135>button{background:white!important;color:#173b5b!important;border:1px solid #cedded!important}
 html.v84-workspace .v84-chrome .v84-left #v45Nav>button[hidden],html.v84-workspace .v84-chrome .v84-left #v45Nav>.mks-fly135[hidden]{display:none!important}
 @media (max-width:1000px){html.v84-workspace:not(.mks-phone141) .v84-chrome .v84-left #v45Nav:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;padding:8px!important}html.v84-workspace:not(.mks-phone141) .v84-chrome .v84-left #v45Nav>button:not([hidden]){min-height:58px!important;font-size:11.5px!important;padding:6px!important;gap:5px!important}html.v84-workspace:not(.mks-phone141) .v84-chrome .v84-left #v45Nav>button>.ui-icon{width:30px!important;height:30px!important;flex-basis:30px!important;padding:5px}}
+
+/* V161 — keep the open menu above both tool rails. */
+html.v84-workspace .v84-chrome .v84-left:has(:is(#v45Nav,.ribbon-panel):not([hidden])){z-index:1500!important}
+html.v84-workspace:not(.mks-phone141) .v84-chrome .v84-left #v45Nav:not([hidden]){
+ top:calc(var(--v84-top) + 6px)!important;width:min(790px,calc(100vw - var(--v85-left-width,var(--v84-rail)) - 14px))!important;
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr))!important;grid-auto-rows:minmax(43px,auto);gap:4px!important;padding:7px!important}
+html.v84-workspace:not(.mks-phone141) .v84-chrome .v84-left #v45Nav>button:not([hidden]){
+ min-height:43px!important;padding:5px 6px!important;gap:5px!important;border-radius:7px!important;font-size:12px!important;background:white!important}
+html.v84-workspace:not(.mks-phone141) .v84-chrome .v84-left #v45Nav>button:not([hidden])>.ui-icon{width:28px!important;height:28px!important;flex-basis:28px!important;padding:5px;border-radius:7px}
+html.v84-workspace .v84-chrome .v84-left #v45Nav>.mks-fly135:not([hidden]){padding:16px;gap:9px;border-radius:15px;box-shadow:0 18px 55px #102b5044,0 0 0 100vmax #102b5033}
+html.v84-workspace .v84-chrome #v45Nav .mks-fly135>strong{display:flex;align-items:center;justify-content:space-between;font:700 17px/1.25 system-ui}
+html.v84-workspace .v84-chrome #v45Nav .mks-fly135 .dismiss161{background:#deebf8!important;color:#205182!important;border:0;border-radius:6px;padding:8px;font:600 13px system-ui}
+html.v84-workspace .v84-chrome .v84-left #v45Nav .mks-fly135>button{min-height:50px;font-size:15px!important;padding:10px 14px!important}
+html.v84-workspace .v84-chrome .v84-left #v45Nav .mks-fly135>button:hover{background:#e2effe!important}
+html.v84-workspace:not(.mks-phone141) .v84-chrome .v84-left .ribbon-panel.active{box-sizing:border-box;max-width:calc(100vw - 16px)!important;align-content:start;gap:3px!important}
+html.v84-workspace:not(.mks-phone141) .v84-chrome .v84-left .ribbon-panel.active>.tool-group{padding:4px!important;min-width:0!important;width:auto!important;margin:0!important}
+html.v84-workspace:not(.mks-phone141) .v84-chrome .v84-left .ribbon-panel.active>.tool-group>div:not(.mks-submenu){gap:2px!important}
+html.v84-workspace:not(.mks-phone141) .v84-chrome .v84-left .ribbon-panel.active>.tool-group>div:not(.mks-submenu)>button{white-space:normal!important;height:auto!important;min-height:27px!important;padding:5px 7px!important;font:500 12px/1.2 system-ui!important}
+@media(min-width:560px) and (max-height:950px){
+ html.v84-workspace:not(.mks-phone141) .v84-chrome .v84-left #drop-insert.active{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));width:532px!important;align-items:start!important}
+ html.v84-workspace:not(.mks-phone141) #drop-insert.active>.tool-group:first-child{grid-row:1/span 3}
+}
+@media(max-width:850px){
+ html.v84-workspace:not(.mks-phone141) .v84-chrome .v84-left #v45Nav:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
