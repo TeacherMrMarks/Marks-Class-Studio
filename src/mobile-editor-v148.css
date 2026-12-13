@@ -26,3 +26,17 @@ body.mks-editor148 #paper126.mks-editable-pages151>.page:not(.mks-cut-page-v641)
 body.mks-editor148 #paper126.mks-editable-pages151>.page>:is(.mks-page-decor-v57,.mks-border-v147,.page-print-border,.floating-layer,.mks-behind-layer){pointer-events:none!important;}
 body.mks-editor148 #paper126.mks-editable-pages151 .editor[contenteditable=true]:focus{outline:none;caret-color:#183b60;}
 body.mks-editor148 #paper126.mks-editable-pages151 .editor [contenteditable=false]{-webkit-user-modify:read-only!important;}
+
+/* V154 — App A4: compact toolbar, paragraph controls and draggable ruler. */
+body.mks-editor148 .ed148-ruler{position:relative;display:block;height:21px;overflow:visible;margin:3px 6px;touch-action:none;user-select:none;}
+body.mks-editor148 .ed148-ruler span{position:absolute;top:0;height:100%;width:0;white-space:nowrap;transform:translateX(-2px);pointer-events:none;}
+body.mks-editor148 .ed148-ruler span:after{left:2px;}
+body.mks-editor148 .ed148-ruler .ed154-marker{position:absolute;z-index:2;width:22px;height:19px;min-height:19px;padding:0;border:0;background:transparent;transform:translateX(-50%);touch-action:none;cursor:ew-resize;}
+body.mks-editor148 .ed154-marker:before{content:'';display:block;margin:auto;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;}
+body.mks-editor148 .ed154-first{top:-6px;}body.mks-editor148 .ed154-first:before{border-top:8px solid #245e9b;}
+body.mks-editor148 .ed154-left,body.mks-editor148 .ed154-right{bottom:-5px;}body.mks-editor148 :is(.ed154-left,.ed154-right):before{border-bottom:8px solid #245e9b;}
+body.mks-editor148 .ed154-marker:disabled{opacity:.35;cursor:default;}
+body.mks-editor148 .ed154-fields label{display:grid;grid-template-columns:1fr minmax(72px,100px);align-items:center;gap:8px;margin:7px 0;}
+body.mks-editor148 .ed154-fields input{width:100%;}body.mks-editor148 .ed148-top button:last-child{background:#155b98;color:white;white-space:nowrap;padding-inline:8px;}
+body.mks-editor148 .ed148-footer button{white-space:nowrap;font-size:12px;}
+@media(max-width:420px){body.mks-editor148 .ed148-top button:last-child{font-size:11px;padding-inline:4px;}body.mks-editor148 .ed148-footer small{font-size:10px;}body.mks-editor148 .ed148-footer button{font-size:10px;}}

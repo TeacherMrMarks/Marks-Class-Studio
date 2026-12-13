@@ -1,0 +1,1 @@
+V154 — base V153. Somente editor do App: régua de recuo interativa, diálogo de espaçamento, ferramentas complementares, paginação manual segura, salvar atividade e salvar cópia local, nome no primeiro salvamento. Central PC/mobile, notificações, scanner e gabaritos intactos. Objetos flutuantes/ancorados não são transferidos automaticamente. Valide no Netlify e no iPhone.
