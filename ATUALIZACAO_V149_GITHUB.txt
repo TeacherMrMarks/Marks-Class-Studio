@@ -1,5 +1,0 @@
-V149 — correção exclusiva da abertura do editor A4 no App.
-Atividade sem título abre com título provisório; erros visíveis, carregamento e repetição.
-Mantém o armazenamento local e exportação .mcs da V148.
-Não altera Central, bordas, gabaritos, scanner ou permissões.
-Aplicar sobre V148 e testar no permalink.

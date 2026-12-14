@@ -1,3 +1,0 @@
-V172 — atualização incremental sobre V171
-Importação direta .mcs: margens superior, direita, inferior e esquerda de 20 mm (2 cm), independentemente do arquivo. Mantém orientação e conteúdo. Layout continua editável. Transferência por backup móvel e restauração completa não recebem essa regra. Atividades existentes e duplicatas seguem comportamento anterior.
-Substitua somente os arquivos incluídos, mantendo os caminhos. Testes isolados da importação e sintaxe realizados; build completo e teste no navegador não realizados.

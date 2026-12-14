@@ -1,9 +1,0 @@
-MARKS CLASS STUDIO V179 — atualização cumulativa (V171 a V179)
-
-Extraia e substitua os arquivos no repositório respeitando as pastas. Não exclua arquivos existentes.
-
-V179: menu Ferramentas DOC (Arquivo inclui Salvar, Documento, Gerar PDF, Imprimir, Inserir, Layout, Organizar, Visualizar); Tela cheia e Configurações continuam na lateral. Central de Alertas lateral; aviso superior não modal, duração e volume independentes para horário e aniversário; cores ao lado de alarmes no quadro de horários.
-
-Duração padrão de 5 segundos, volume configurável até 100%, limitado pelo dispositivo. Ao fechar, som e aviso são interrompidos. Alertas em segundo plano continuam sujeitos às permissões e limites do navegador/sistema. Clique na Central uma vez para habilitar o áudio se necessário.
-
-Validação: sintaxe JS, validação e migração das preferências, testes Chromium isolados do módulo escolar e menu. Build completo e dispositivo físico não executados; dependências externas ausentes.

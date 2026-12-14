@@ -1,6 +1,0 @@
-MARKS CLASS STUDIO — V148 (base V147)
-1. Central PC: layout original e painéis fixos, seis novos modelos de bordas; sem mudanças de navegação.
-2. Central celular: ajustes de compactação das três fileiras de ferramentas.
-3. App: Editor A4 em Montar Atividade e Minhas Atividades, com três fileiras compactas, régua visual, formatação, listas, tabelas, imagem no texto, nova página, margens e galeria de bordas. Edições salvas em IndexedDB local independente. Exporte .mcs e importe pela Central (não há escrita automática na nuvem). O original e seu gabarito não são sobrescritos. As cópias não herdam cartões/catálogos/gabaritos do original; revisar questões e cadastrar novo gabarito antes da correção. Não substitui todos os recursos avançados do editor desktop. Paginação adicional manual; revise eventuais avisos de estouro A4. Faça backup das edições exportando cada .mcs.
-4. Gabarito: logo em cima, escola abaixo centralizada, corpo justificado. Cartões e Scanner intactos.
-5. Instalação: extrair atualização sobre a V147; compilar e testar permalink antes de publicar. Verificar login, editor App, salvamento/reabertura, exportação .mcs, PDF, impressão e pinça no iPhone. O ambiente de preparação não dispõe das dependências completas de build/Netlify; testes integrados de navegador e PDF precisam ser feitos no deploy.

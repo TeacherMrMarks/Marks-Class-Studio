@@ -1,1 +1,0 @@
-V153 — base V152. Revisão exclusiva da interação do editor A4 do App: janela não modal com fundo inerte temporário, foco e seleção de texto, diagnóstico de comandos e regras de interação da folha. Mantidos armazenamento local, exportação .mcs, bordas e zoom por pinça. Central PC/mobile e notificações Push sem alterações funcionais. Validar no Netlify e iPhone.

@@ -1,8 +1,0 @@
-MARKS CLASS STUDIO — V160
-Base: V159. Aplique a atualização sobre a V159, ou utilize o pacote completo.
-- General Menu: 18 atalhos originais em grade compacta, ordem alfabética e sem rolagem horizontal. Rolagem vertical em telas menores. Ícones vetoriais coloridos.
-- Configurações acessível pela barra vertical esquerda; Personalizar menus e disciplinas e Lixeira pedagógica ficam em Configurações > Disciplinas. Backup mantém as quatro opções da V159.
-- App: Agenda e Meus Bingos recebem registros da Central (consulta, jogo e cartelas); não exibem controles de criação/edição/exclusão. Sorteador e desempenho mantidos; registro de desempenho pelo Scanner não alterado. A restrição é de interface; permissões do servidor e restauração de backup não foram alteradas.
-- Ícones dos quatro módulos do App usam SVG e paleta suave. Botões Voltar/Atualizar dos módulos pedagógicos alinhados. Rótulo PIN acima do campo e mensagem de acesso persistente em linha própria (sem alterar autenticação).
-- Não altera motores do editor, Scanner, Push, backups ou os dados existentes.
-Validação: testes isolados Chromium com DOM e armazenamento simulados: 18 itens e ausência de rolagem horizontal em 1366, 1024, 390 e 320 px; agenda/bingo no App, jogo, cabeçalho e PIN. TypeScript sem novos erros em relação à V159; dependências ausentes impedem build integral local. Testar permalink e iPhone antes de publicar. Faça backup completo antes de atualizar. Não é necessário trocar chaves Push.

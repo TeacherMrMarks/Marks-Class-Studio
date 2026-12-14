@@ -1,6 +1,0 @@
-V175 — pacote cumulativo V171 a V175. Extraia na raiz do repositório preservando as pastas.
-Importação .mcs: novos IDs, nomes distintos aceitos, conflitos por nome confirmados individualmente e sufixo numérico; backups mantêm fluxo anterior.
-Logos: isolamento por documento, miniatura, remover e restaurar padrão escolar embutido. Logo final sem padrão global preexistente. Cabeçalhos incorporados no conteúdo original importado não são editados.
-Contadores: metadados de acervo no app atualizados ao abrir/retornar e em foco/reconexão com intervalo mínimo de 5 minutos; dados indisponíveis mostram travessão, zero confirmado mostra 0. Montagens locais contam registros do módulo de montagem, não edições A4 separadas. Módulo II conta registros reais do quadro e mostra referência de 2 reuniões/4 horas.
-Configurações: personalização em Preferências; lixeira pedagógica em Backup e recuperação.
-Validação: sintaxe JS e scripts embutidos, 4 testes isolados de nomes, comparação tsc sem novos diagnósticos. Build completo e testes reais de navegador/Netlify/iPhone não executados por dependências ausentes.
