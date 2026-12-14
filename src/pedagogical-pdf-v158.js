@@ -70,3 +70,15 @@ window.addEventListener('message',e=>{
  try{parent.postMessage({type,blob:teams163(e.data.data)},location.origin);}
  catch(err){parent.postMessage({type,error:err.message},location.origin);}
 });
+
+// V181: vector PDF for seating maps; never include birthdays or other roster fields.
+function mapPdf181(m){
+ if(!m||!Array.isArray(m.seats)||m.seats.length>600||!['3','4','5','pairs'].includes(m.layout)||typeof m.name!=='string'||typeof m.className!=='string')throw Error('Mapa inválido.');
+ const doc=new jsPDF({unit:'mm',format:'a4',orientation:'landscape'}),cols=m.layout==='pairs'?6:Number(m.layout),gap=3,pairGap=m.layout==='pairs'?4:0,w=(277-(cols-1)*gap-2*pairGap)/cols;
+ const font=(size,color,bold=false)=>doc.setFont('helvetica',bold?'bold':'normal').setFontSize(size).setTextColor(color);
+ doc.setProperties({title:m.className+' — '+m.name});let y=0;
+ function header(){font(15,'#183c5c',true);const title=doc.splitTextToSize(m.className+' — '+m.name,270);doc.text(title,148.5,13,{align:'center'});let top=15+title.length*5;font(10,'#536e81').text(m.seats.filter(Boolean).length+' alunos · '+(m.layout==='pairs'?'Duplas · 3 grupos':m.layout+' filas'),148.5,top,{align:'center'});top+=5;for(const [label,x,width] of [['Mesa do professor',10,61],['QUADRO BRANCO',74,149],['Porta',226,61]]){doc.setFillColor(label==='QUADRO BRANCO'?'#ffffff':'#f0e1c5').setDrawColor('#819aa6').roundedRect(x,top,width,12,1.5,1.5,'FD');font(10,'#294f60',true).text(label,x+width/2,top+7.5,{align:'center'});}y=top+17;}
+ header();for(let start=0;start<m.seats.length;start+=cols){const row=m.seats.slice(start,start+cols);const cells=row.map(a=>{if(a!==null&&(!a||typeof a.name!=='string'||a.name.length>180))throw Error('Carteira inválida.');const name=a?.name||'Vazia';font(10,'#163c52',true);return {a,lines:doc.splitTextToSize(name,w-5)};});const h=Math.max(18,...cells.map(c=>c.lines.length*4+8));if(y+h>195){doc.addPage();header();}cells.forEach(({a,lines},i)=>{const x=10+i*(w+gap)+Math.floor(i/2)*pairGap;doc.setFillColor(({blue:'#dbeafe',pink:'#fce7f3'})[a?.color]||'#f3f8fa').setDrawColor('#95b0bf').roundedRect(x,y,w,h,1.5,1.5,'FD');font(7,'#536e81').text(String(start+i+1),x+2,y+3.5);font(10,'#163c52',true).text(lines,x+w/2,y+6+(h-8-lines.length*4)/2,{align:'center',lineHeightFactor:1.13});});y+=h+gap;}
+ const total=doc.getNumberOfPages();for(let i=1;i<=total;i++){doc.setPage(i);font(9,'#536e81').text('Marks Class Studio · Mapa de Salas',10,203).text(i+' / '+total,287,203,{align:'right'});}return doc.output('blob');
+}
+window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent||e.data?.type!=='mks-map-pdf181')return;const type='mks-map-done181';try{parent.postMessage({type,blob:mapPdf181(e.data.data)},location.origin);}catch(err){parent.postMessage({type,error:err.message},location.origin);}});
