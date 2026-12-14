@@ -121,7 +121,7 @@ function mount135(adapter){
  const alarm=E('dialog',undefined,'mcs-alarm135');const ah=E('h2'),ad=E('div');alarm.append(ah,ad,B('Confirmar / silenciar',()=>{alarm.close();}));document.body.append(alarm);
  function unlock(test=false){try{audio||=new (window.AudioContext||window.webkitAudioContext)();void audio.resume().then(()=>{if(test)beep(.4);});}catch(e){if(test)alert('Áudio indisponível neste navegador.');}}
  function beep(vol){try{if(!audio||audio.state!=='running')return;const g=audio.createGain();g.gain.value=Math.max(0,Math.min(1,vol))*.22;g.connect(audio.destination);for(let i=0;i<3;i++){const o=audio.createOscillator();o.type='sine';o.frequency.value=[780,990,1170][i];o.connect(g);o.start(audio.currentTime+i*.24);o.stop(audio.currentTime+i*.24+.15);o.onended=()=>o.disconnect();}setTimeout(()=>g.disconnect(),1100);}catch{}}
- document.addEventListener('pointerdown',()=>unlock(),{once:true});
+ document.addEventListener('click',()=>{if(!audio||audio.state!=='running')unlock();},true);
  function played(id){if(seen.has(id))return true;try{return sessionStorage.getItem('mks-school-alarm:'+id)==='1';}catch{return false;}}
  function mark(id){seen.add(id);try{sessionStorage.setItem('mks-school-alarm:'+id,'1');}catch{}}
  function showAlert(){if(alarm.open||!queue.length||document.hidden)return;ring=queue.splice(0);ah.textContent='🔔 '+(ring.length===1?ring[0].title:'Lembretes de hoje');ad.replaceChildren(...ring.map(x=>E('p',x.time+' · '+x.detail)));try{alarm.showModal();beep(adapter.read().settings.volume);ringTimer=setInterval(()=>beep(adapter.read().settings.volume),4500);for(const e of ring)mark(e.id);}catch{queue.unshift(...ring);ring=null;}}
