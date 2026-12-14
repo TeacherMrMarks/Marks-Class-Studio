@@ -1,3 +1,4 @@
+import {placeDocument170} from './compact-v170';
 import {sendTrash167} from './trash-transfer-v167';
 import {setupMobileRefine147} from './mobile-refine-v147';
 import {applyBorder147,borderImage147,borderModels147,normalizeBorder147,type BorderModel147} from './page-borders-v147';
@@ -368,7 +369,7 @@ app.innerHTML = `
   <div class="workspace">
     <aside class="sidebar" id="documentDrawer" hidden>
       <div class="sidebar-title"><h3 id="drawerTitle">Configurações do documento</h3><button class="mini" id="closeDrawerBtn" type="button" aria-label="Fechar">✕</button><button id="newActivityBtn" type="button" hidden>Nova</button></div>
-      <button type="button" id="documentBorders147" class="btn">Bordas da página…</button><details id="documentSettings" class="details-box"><summary>Configurações do documento</summary>
+      <button type="button" id="documentBorders147" class="btn">Bordas da página…</button><details id="documentSettings" class="details-box"><summary>Configurações do documento</summary><div class="fields170">
       <div class="field"><label>Componente</label><select id="componentInput"><option value="none">Sem componente</option><option value="english">Língua Inglesa</option><option value="life-project">Projeto de Vida</option></select></div>
       <div class="field"><label>Escola</label><input id="schoolInput" /></div>
       <div class="field"><label>Professor</label><input id="teacherInput" /></div>
@@ -378,7 +379,7 @@ app.innerHTML = `
       <div class="field"><label>Logo da escola</label><input id="logoInput" type="file" accept="image/*" /></div>
       <div class="field"><label>Minha logo (última página)</label><input id="personalLogoInput" type="file" accept="image/*" /></div>
       <label class="check-line"><input id="showPersonalLogo" type="checkbox" /> Mostrar minha logo na última página</label>
-      <label class="check-line"><input id="noHeaderV66" type="checkbox" /> Ocultar cabeçalho escolar</label><label class="check-line"><input id="originalLayout" type="checkbox" /> Preservar cabeçalho/rodapé importado (sem acrescentar padrão)</label><label class="check-line"><input id="showPageNumbers" type="checkbox" /> Mostrar números de página</label>
+      <label class="check-line"><input id="noHeaderV66" type="checkbox" /> Ocultar cabeçalho escolar</label><label class="check-line"><input id="originalLayout" type="checkbox" /> Preservar cabeçalho/rodapé importado (sem acrescentar padrão)</label><label class="check-line"><input id="showPageNumbers" type="checkbox" /> Mostrar números de página</label></div>
 
       </details>
       <details id="importSettings" class="details-box import-settings"><summary>Importação inteligente</summary><div class="import-zone">
@@ -1466,7 +1467,12 @@ const normalizeImport=$<HTMLInputElement>('normalizeImport');normalizeImport.che
 const documentSettings=$<HTMLDetailsElement>('documentSettings');documentSettings.open=dataStorage.getItem('mcs-doc-open')==='true';documentSettings.addEventListener('toggle',()=>dataStorage.setItem('mcs-doc-open',String(documentSettings.open)));
 const importSettings=$<HTMLDetailsElement>('importSettings');importSettings.open=dataStorage.getItem('mcs-import-open')==='true';importSettings.addEventListener('toggle',()=>dataStorage.setItem('mcs-import-open',String(importSettings.open)));
 const workspace=document.querySelector<HTMLElement>('.workspace')!;
-function openDrawer(mode:'document'|'import'){const drawer=$('documentDrawer');drawer.hidden=false;$('drawerTitle').textContent=mode==='document'?'Configurações do documento':'Importação inteligente';documentSettings.hidden=mode!=='document';importSettings.hidden=mode!=='import';documentSettings.open=mode==='document';importSettings.open=mode==='import';$('toggleSidebar').setAttribute('aria-expanded','true');}
+function openDrawer(mode:'document'|'import'){const drawer=$('documentDrawer');drawer.classList.toggle('document170',mode==='document');drawer.hidden=false;$('drawerTitle').textContent=mode==='document'?'Configurações do documento':'Importação inteligente';documentSettings.hidden=mode!=='document';importSettings.hidden=mode!=='import';documentSettings.open=mode==='document';importSettings.open=mode==='import';$('toggleSidebar').setAttribute('aria-expanded','true');placeDocument170();requestAnimationFrame(placeDocument170);}
+window.addEventListener('resize',placeDocument170);
+document.addEventListener('pointerdown',e=>{
+ if(!$('documentDrawer').hidden&&!documentSettings.hidden&&!(e.target as Element).closest('#documentDrawer,#toggleSidebar,dialog'))closeDrawer();
+},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('documentDrawer').hidden&&!documentSettings.hidden&&!document.querySelector('dialog[open]'))closeDrawer()});
 function closeDrawer(){ $('documentDrawer').hidden=true;$('toggleSidebar').setAttribute('aria-expanded','false');}
 $('toggleSidebar').addEventListener('click',()=>{if(!$('documentDrawer').hidden&&!documentSettings.hidden)closeDrawer();else openDrawer('document');});$('closeDrawerBtn').addEventListener('click',closeDrawer);$('openImportBtn').addEventListener('click',()=>openDrawer('import'));document.querySelector<HTMLElement>('.ruler-shell')!.hidden=dataStorage.getItem('mcs-ruler-hidden')==='true';
 
