@@ -2790,14 +2790,22 @@ function setupWorkspaceV84(){
  const commands=document.createElement('div');commands.className='v84-commands';left.append(commands);
  const file=menus.querySelector<HTMLElement>('[data-ribbon="file"]')!.parentElement!,insert=menus.querySelector<HTMLElement>('[data-ribbon="insert"]')!.parentElement!,layout=menus.querySelector<HTMLElement>('[data-ribbon="layout"]')!.parentElement!,organize=menus.querySelector<HTMLElement>('[data-ribbon="organize"]')!.parentElement!;
  const shortcut=(text:string,target:string,path:string)=>{const b=document.createElement('button');b.type='button';label(b,text,path);b.addEventListener('pointerdown',e=>{captureRange();e.preventDefault();});b.onclick=()=>{$(target).click();};return b;};
- const save=shortcut('Salvar','fileSave','<path d="M4 3h13l3 3v15H4zM8 3v7h8V3M8 21v-7h8v7"/>');
  const print=shortcut('Imprimir','filePrint','<path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7zM17 11h.01"/>');
  const settings=$('globalSettingsBtn'),documentBtn=$('toggleSidebar'),pdf=$('pdfMenuBtn'),preview=$('previewBtn'),more=actions.querySelector<HTMLElement>('.v45-action-menu')!,full=$('v41FullscreenBtn');
  label(documentBtn,'Documento');label(pdf,'Gerar PDF');label(preview,'Visualizar');label(settings,'Configurações','<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/>');label($('v45MoreActions'),'Mais');label(full,'Tela cheia');
  // Keep the original file actions in their dropdown, and use shortcuts to invoke them.
  const share=$('shareBtn'),clear=$('clearActivityBtn'),autoFormat=$('pedFormat');
  autoFormat.before(share);share.textContent='Compartilhar';autoFormat.hidden=true;autoFormat.style.setProperty('display','none','important');
- commands.append(file,documentBtn,pdf,print,insert,layout,organize,save,full,preview,settings);settings.hidden=false;settings.style.removeProperty('display');$('v45Settings').hidden=true;$('v45Settings').setAttribute('aria-hidden','true');more.hidden=true;more.style.setProperty('display','none','important');
+ // V179: retain the original command elements and handlers inside a floating group.
+ const docTools=document.createElement('button');docTools.type='button';docTools.id='docTools179';label(docTools,'Ferramentas DOC','<path d="M14 6a5 5 0 0 0-6 6L3 17l4 4 5-5a5 5 0 0 0 6-6l-4 4-4-4z"/>');docTools.setAttribute('aria-expanded','false');docTools.setAttribute('aria-controls','docToolsPanel179');
+ const docPanel=document.createElement('div');docPanel.id='docToolsPanel179';docPanel.className='v179-doc-panel';docPanel.hidden=true;docPanel.append(file,documentBtn,pdf,print,insert,layout,organize,preview);
+ commands.append(docTools,docPanel,full,settings);
+ const closeDocTools=()=>{docPanel.hidden=true;docTools.setAttribute('aria-expanded','false');setRibbon('');};
+ const placeDocTools=()=>{if(docPanel.hidden||document.documentElement.classList.contains('mks-phone141'))return;const r=docTools.getBoundingClientRect();docPanel.style.left=Math.max(6,Math.min(innerWidth-docPanel.offsetWidth-8,r.right+8))+'px';docPanel.style.top=Math.max(6,Math.min(r.top,innerHeight-docPanel.offsetHeight-8))+'px';};
+ docTools.addEventListener('pointerdown',e=>{captureRange();e.preventDefault();});docTools.onclick=()=>{if(!docPanel.hidden){closeDocTools();return;} $('v45Nav').hidden=true;$('v45NavToggle').setAttribute('aria-expanded','false');docPanel.hidden=false;docTools.setAttribute('aria-expanded','true');placeDocTools();};
+ docPanel.addEventListener('click',e=>{const b=(e.target as Element).closest('button');if(!b)return;if(b.closest('.ribbon-panel')){if(!b.closest('.mks-subtrigger'))closeDocTools();}else if(!b.hasAttribute('data-ribbon'))closeDocTools();});
+ document.addEventListener('pointerdown',e=>{if(!docPanel.hidden&&!(e.target as Element).closest('#docTools179,#docToolsPanel179'))closeDocTools();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!docPanel.hidden&&!activeRibbon){closeDocTools();docTools.focus({preventScroll:true});}});window.addEventListener('resize',placeDocTools);settings.hidden=false;settings.style.removeProperty('display');$('v45Settings').hidden=true;$('v45Settings').setAttribute('aria-hidden','true');more.hidden=true;more.style.setProperty('display','none','important');
  for(const [el,name] of [[file,'Arquivo'],[insert,'Inserir'],[layout,'Layout'],[organize,'Organizar']] as const){label(el.querySelector('button')!,name);}
  const collapseButton=$('collapseMenusBtn');label(collapseButton,'Recolher painéis','<path d="m11 6-6 6 6 6m7-12-6 6 6 6"/>');collapseButton.hidden=true;collapseButton.style.setProperty('display','none','important');
  // In narrow windows, panels overlay the document instead of reducing its width.

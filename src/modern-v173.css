@@ -23,3 +23,19 @@
 .v174-mont-row-actions{display:grid;gap:4px;flex:none}.v174-mont-row-actions button{font-size:12px;padding:5px 8px}.v174-question-preview{max-width:min(860px,96vw)}.v174-question-preview [data-v174-preview]{padding:16px;max-height:60vh;overflow:auto;background:white;color:#172b40}.v174-page-modes{display:grid;gap:12px;border:1px solid #cbd9e8;padding:16px;border-radius:10px}.v174-page-modes label{display:flex;align-items:center;gap:8px}.v174-page-modes input{width:auto}.v174-page-modes small{color:#526a80}
 
 .logo-preview175{display:flex;align-items:center;gap:8px;min-height:35px;margin-bottom:4px}.logo-preview175 img{max-width:100px;max-height:44px;object-fit:contain}.logo-actions175{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}.logo-actions175 button{font-size:12px;padding:5px 8px}
+
+/* V179 — document tools group, retaining the original controls and panels. */
+@media screen {
+html.v84-workspace .v84-chrome .v84-left .v84-commands{flex:0 0 auto!important;overflow:visible!important;gap:3px!important}
+html.v84-workspace .v84-chrome .v84-left #docTools179{background:#20558c!important;border-color:#6086ab!important;white-space:normal!important;text-align:left!important}
+#docTools179::after{content:'›';margin-left:auto;font-size:16px}#docTools179[aria-expanded=true]::after{content:'⌄'}
+html.v84-workspace .v84-chrome .v84-left #docToolsPanel179[hidden]{display:none!important}
+html.v84-workspace .v84-chrome .v84-left #docToolsPanel179:not([hidden]){display:flex;flex-direction:column;gap:4px;position:fixed;z-index:1400;width:208px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);box-sizing:border-box;padding:7px;border:1px solid #597793;border-radius:10px;background:var(--v84-nav,#12283e);box-shadow:0 10px 32px #07192d55;overflow:visible}
+html.v84-workspace .v84-chrome .v84-left:has(#docToolsPanel179:not([hidden])){z-index:1500!important}
+/* Explicit direct-child selector for browsers that reject relative selectors inside :is(). */
+html.v84-workspace .v84-chrome .v84-left #docToolsPanel179>button,html.v84-workspace .v84-chrome .v84-left #docToolsPanel179>.edit-menu>button{width:100%!important;min-width:0!important;max-width:none!important;min-height:31px!important;box-sizing:border-box;display:flex!important;align-items:center;justify-content:flex-start;gap:7px;padding:6px 7px!important;margin:0!important;font:600 12px/1.2 Arial,sans-serif!important;color:#edf4fc!important;background:#ffffff09!important;border:1px solid #49647e!important;border-radius:6px!important;white-space:normal!important;text-align:left!important;cursor:pointer}
+html.v84-workspace .v84-chrome .v84-left #docToolsPanel179>button:hover,html.v84-workspace .v84-chrome .v84-left #docToolsPanel179>.edit-menu>button:hover{background:#ffffff24!important}
+html.v84-workspace .v84-chrome .v84-left #docToolsPanel179 .ribbon-panel:not([hidden]){z-index:1410!important}
+html.mks-phone141.v84-workspace .v84-chrome .v84-left #docToolsPanel179:not([hidden]){position:static!important;inset:auto!important;width:100%!important;max-width:100%!important;max-height:none!important;background:#edf4fa!important;border-color:#c5d7eb;box-shadow:none}
+html.mks-phone141.v84-workspace .v84-chrome .v84-left #docToolsPanel179>button,html.mks-phone141.v84-workspace .v84-chrome .v84-left #docToolsPanel179>.edit-menu>button{background:white!important;color:#193248!important;border-color:#d6e1eb!important;min-height:38px!important}
+}
