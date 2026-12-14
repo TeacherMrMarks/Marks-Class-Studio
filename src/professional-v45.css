@@ -864,3 +864,12 @@ dialog.modal.v113-variants[open]{width:min(1050px,96vw)!important;height:min(86d
 .mks-life-green-v128 .meta.mks-meta-v59.v86-score-meta>:is(.v86-value-row,.v86-grade-row){border-color:#8baa58!important;}
 .mks-life-green-v128 .meta.mks-meta-v59.v86-score-meta>:is(.v86-value-row,.v86-grade-row)>strong{background:#c4df95!important;color:#29461f!important;}
 .mks-life-green-v128 .meta.mks-meta-v59.v86-score-meta>.v86-value-row>span{color:#365428!important;}
+
+/* V185 — the content box stays at the document margins; only intentionally
+   extended paragraphs can occupy the extra lateral space. Keeps vertical clipping. */
+.page[data-page-id]>.page-flow>.editor.cols-1:has(.mks-edge185){
+ width:calc(100% + var(--page-margin-left) + var(--page-margin-right))!important;
+ max-width:none!important;margin-left:calc(0px - var(--page-margin-left))!important;
+ margin-right:calc(0px - var(--page-margin-right))!important;
+ padding-left:var(--page-margin-left)!important;padding-right:var(--page-margin-right)!important;
+}

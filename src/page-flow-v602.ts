@@ -19,9 +19,11 @@ export function overflowIssuesV642(ed:HTMLElement,mode:'all'|'first'|'flow'='all
  const r=ed.getBoundingClientRect();if(!r.width||!r.height||!ed.clientWidth||!ed.clientHeight)return [];
  const scale=ed.offsetWidth?r.width/ed.offsetWidth:1,eps=Math.max(.5,1.5*scale),pxmm=96/25.4*scale;
  const result=new Map<HTMLElement,OverflowIssueV642>();
+ const extended=ed.matches('.cols-1:has(.mks-edge185)');const cs=extended?getComputedStyle(ed):null;
+ const normalLeft=r.left+(cs?parseFloat(cs.paddingLeft)*scale:0),normalRight=r.right-(cs?parseFloat(cs.paddingRight)*scale:0);
  const flowIssue=(i:OverflowIssueV642)=>i.edges.bottom>0||((i.edges.right>0||i.edges.left>0)&&[ed,...ancestorColumnsV642(i.element,ed)].some(e=>Number(getComputedStyle(e).columnCount)>1));
  const done=()=>mode==='first'&&result.size>0||mode==='flow'&&[...result.values()].some(flowIssue);
- const add=(el:HTMLElement,kind:string,b:DOMRect,sample:string)=>{if(!b.width||!b.height)return;const edges={top:r.top-b.top,right:b.right-r.right,bottom:b.bottom-r.bottom,left:r.left-b.left};if(!Object.values(edges).some(v=>v>eps))return;let issue=result.get(el);if(!issue){issue={element:el,kind,edges:{top:0,right:0,bottom:0,left:0},sample};result.set(el,issue);}for(const k of ['top','right','bottom','left'] as const)if(edges[k]>eps)issue.edges[k]=Math.max(issue.edges[k],edges[k]/pxmm);};
+ const add=(el:HTMLElement,kind:string,b:DOMRect,sample:string)=>{if(!b.width||!b.height)return;const free=extended&&!!el.closest('.mks-edge185');const edges={top:r.top-b.top,right:b.right-(free?r.right:normalRight),bottom:b.bottom-r.bottom,left:(free?r.left:normalLeft)-b.left};if(!Object.values(edges).some(v=>v>eps))return;let issue=result.get(el);if(!issue){issue={element:el,kind,edges:{top:0,right:0,bottom:0,left:0},sample};result.set(el,issue);}for(const k of ['top','right','bottom','left'] as const)if(edges[k]>eps)issue.edges[k]=Math.max(issue.edges[k],edges[k]/pxmm);};
  const ignored=(el:HTMLElement)=>!!el.closest('.mks-v58-empty-box,.mks-v602-empty-number')||!visibleV642(el,ed);
  const walker=document.createTreeWalker(ed,NodeFilter.SHOW_TEXT);const range=document.createRange();
  while(walker.nextNode()){

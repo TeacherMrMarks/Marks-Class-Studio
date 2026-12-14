@@ -8,6 +8,7 @@ export function plainParagraphV601(el:HTMLElement,ed:HTMLElement){
  return el!==ed&&ed.contains(el)&&el.matches(plainSelector)&&!el.closest(protectedSelector)&&!el.matches('.qb-question-block,.qb-structured,.qb-col-left,.qb-col-right,.mks-column-cell,.column-section,.import-columns,[data-q-link]')&&!el.querySelector('p,div,blockquote,table,ul,ol,img,.image-placeholder,[data-q-link],[contenteditable=false]')&&!!el.textContent?.trim();
 }
 export function resetIndentV601(el:HTMLElement){
+ el.classList.remove('mks-edge185');
  for(const prop of ['margin-inline','margin-inline-start','margin-inline-end','padding-inline','padding-inline-start','padding-inline-end'])el.style.removeProperty(prop);
  el.style.marginLeft='0mm';el.style.marginRight='0mm';el.style.textIndent='0mm';
  if(el.matches('.qb-alt-line')){el.style.width='auto';el.style.minWidth='0';el.style.boxSizing='border-box';return;}

@@ -1,0 +1,8 @@
+MARKS CLASS STUDIO — V185 — Atualização cumulativa V171–V185
+Substitua os arquivos do pacote no repositório, mantendo os demais arquivos existentes.
+- Ferramentas DOC acima de Aplicativo no menu lateral.
+- Régua: recuos negativos de parágrafos simples na página de uma coluna, até 3 mm das bordas físicas; margens gerais permanecem. Estruturas especiais e multicolunas preservam os limites anteriores.
+- Mapa de salas: layout responsivo, cores individuais/neutras e cabeçalhos de fila; controles compactos; PDF A4 paisagem em uma página com redução proporcional.
+- Biblioteca: player compacto, menus Pastas, Playlists e Configurações, pastas e subpastas livres, catálogo separado na nuvem, playlists nomeadas, modos de reprodução e repetição. Publicação de mídia continua manual. Pastas vazias existentes podem ser excluídas; mova os áudios antes de excluir pastas ocupadas. Backup de áudio próprio inclui catálogo/playlists, mídia opcional.
+- Alertas: barra lateral mais compacta; notificações e preferências mantidas.
+Testes locais: navegador Chromium com API simulada, navegação de subpastas, playlist, menus, 33 carteiras e PDF de impressão A4 de uma página; teste isolado da geometria dos recuos. Sintaxe JS verificada. Build completo não verificado (dependências ausentes), PDF vetorial, arraste real no editor completo, nuvem e iPhone devem ser confirmados após implantação.
