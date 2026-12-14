@@ -1,6 +1,6 @@
 // A4 editions live in their own local store. Never modify the Central's acervo or scanner keys.
 (()=>{'use strict';
- const release=new URL(document.currentScript.src).searchParams.get('release')||'V173';
+ const release=new URL(document.currentScript.src).searchParams.get('release')||'V174';
  const E=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n;};
  const B=(text,fn)=>{const b=E('button',text);b.type='button';b.onclick=fn;return b;};
  const id=()=>crypto.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);

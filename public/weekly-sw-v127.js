@@ -1,10 +1,10 @@
 // The shell and public scripts only. Never cache POST or private API responses.
 const requested=new URL(self.location.href).searchParams.get('release');
-const RELEASE=/^V[1-9]\d*$/.test(requested||'')?requested:'V173';
+const RELEASE=/^V[1-9]\d*$/.test(requested||'')?requested:'V174';
 const CACHE='mks-weekly-shell-'+RELEASE.toLowerCase();
 const path='/.netlify/functions/scanner-v68';
-const scripts=['/scanner-qr-v69.js','/scanner-optical-v83.js','/scanner-frame-v97.js','/mobile-acervo-v126.js','/mobile-notes-v130.js','/mobile-build-v134.js','/mobile-editor-v148.js','/weekly-offline-v127.js','/school-v135.js','/school-v135.css','/mobile-school-v135.js','/mobile-push-v136.js','/mobile-school-v137.css','/mobile-preview-v138.js','/mobile-mode-v141.js','/mobile-access-v142.js','/mobile-home-v145.js','/pedagogical-v158.js','/pedagogical-v159.css'];
-const urls=scripts.map(x=>x+'?release='+RELEASE);
+const scripts=['/mobile-compact-v174.css','/scanner-qr-v69.js','/scanner-optical-v83.js','/scanner-frame-v97.js','/mobile-acervo-v126.js','/mobile-notes-v130.js','/mobile-build-v134.js','/mobile-editor-v148.js','/weekly-offline-v127.js','/school-v135.js','/school-v135.css','/mobile-school-v135.js','/mobile-push-v136.js','/mobile-school-v137.css','/mobile-preview-v138.js','/mobile-mode-v141.js','/mobile-access-v142.js','/mobile-home-v145.js','/pedagogical-v158.js','/pedagogical-v159.css'];
+const urls=scripts.map(x=>x+'?release='+RELEASE).concat(['/mks-v174-192.png','/mks-v174-180.png','/mks-v174-512.png']);
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);const shell=await fetch(path,{cache:'reload'});if(!shell.ok||!shell.headers.get('content-type')?.includes('text/html')||shell.headers.get('X-MKS-App-Version')!==RELEASE)throw Error('Shell indisponível');await c.put(path,shell);await c.addAll(urls);await self.skipWaiting();})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith('mks-weekly-shell-')&&key!==CACHE)await caches.delete(key);await self.clients.claim();})()));
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==self.location.origin)return;if(r.mode==='navigate'&&u.pathname===path&&(!u.search||[...u.searchParams.keys()].every(k=>k==='_mks_refresh'||k==='modo'&&['acesso','app'].includes(u.searchParams.get('modo'))))){e.respondWith((async()=>{try{return await fetch(r);}catch{const c=await caches.open(CACHE);return await c.match(path)||Response.error();}})());return;}if(urls.includes(u.pathname+u.search)){e.respondWith((async()=>{try{const res=await fetch(r);return res;}catch{return await (await caches.open(CACHE)).match(r)||Response.error();}})());}});
@@ -18,7 +18,7 @@ self.addEventListener('push',event=>event.waitUntil((async()=>{
  const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
  // The local red alert handles sound while the app is visible; do not intentionally ring twice.
  const visible=data.kind!=='test'&&windows.some(c=>new URL(c.url).pathname===path&&new URL(c.url).searchParams.get('modo')!=='central'&&c.visibilityState==='visible');
- await self.registration.showNotification(title,{body,tag,icon:'/mks-v168-192.png',badge:'/mks-v168-192.png',silent:visible,data:{kind:data.kind||''}});
+ await self.registration.showNotification(title,{body,tag,icon:'/mks-v174-192.png',badge:'/mks-v174-192.png',silent:visible,data:{kind:data.kind||''}});
 })()));
 function pushDevice136(){return new Promise((resolve,reject)=>{const req=indexedDB.open('mcs-push-device-v136',1);req.onupgradeneeded=()=>req.result.createObjectStore('settings');req.onerror=()=>reject(req.error);req.onsuccess=()=>{const db=req.result,tx=db.transaction('settings','readonly'),op=tx.objectStore('settings').get('device');tx.oncomplete=()=>{db.close();resolve(op.result);};tx.onerror=()=>{db.close();reject(tx.error);};};});}
 self.addEventListener('notificationclick',event=>{event.notification.close();event.waitUntil((async()=>{
