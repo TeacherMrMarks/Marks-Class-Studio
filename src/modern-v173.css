@@ -27,7 +27,7 @@
 /* V179 — document tools group, retaining the original controls and panels. */
 @media screen {
 html.v84-workspace .v84-chrome .v84-left .v84-commands{flex:0 0 auto!important;overflow:visible!important;gap:3px!important}
-html.v84-workspace .v84-chrome .v84-left #docTools179{background:#20558c!important;border-color:#6086ab!important;white-space:normal!important;text-align:left!important}
+html.v84-workspace .v84-chrome .v84-left #docTools179{background:#ffffff09!important;border-color:#49647e!important;white-space:normal!important;text-align:left!important}
 #docTools179::after{content:'›';margin-left:auto;font-size:16px}#docTools179[aria-expanded=true]::after{content:'⌄'}
 html.v84-workspace .v84-chrome .v84-left #docToolsPanel179[hidden]{display:none!important}
 html.v84-workspace .v84-chrome .v84-left #docToolsPanel179:not([hidden]){display:flex;flex-direction:column;gap:4px;position:fixed;z-index:1400;width:208px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);box-sizing:border-box;padding:7px;border:1px solid #597793;border-radius:10px;background:var(--v84-nav,#12283e);box-shadow:0 10px 32px #07192d55;overflow:visible}

@@ -1,0 +1,6 @@
+MARKS CLASS STUDIO V186
+Atualização cumulativa V171–V186. Sobrescrever os arquivos correspondentes, preservando os demais.
+Mapa: quatro formatos de carteira, A4 retrato/paisagem, visualizador tela inteira e ajuste de escala. Testes de impressão com 40 alunos, 3/4/5 filas e duplas, em ambas orientações: uma página.
+Central: alertas e links recolhíveis; Ferramentas DOC com tonalidade padronizada.
+Áudio: menu compacto e download ZIP de pasta com subpastas, até 250 MB por ZIP.
+Testes locais Chromium com dados simulados; build completo depende das dependências Netlify e teste no iPhone real.
