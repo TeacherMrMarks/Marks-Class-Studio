@@ -135,3 +135,10 @@ html body .p158-dialog>.p158-body{flex:1 1 auto!important;height:auto!important;
 .p158-dialog .people168 button{font-size:12px!important;padding:6px!important;min-height:35px}
 .p158-dialog .people168 input{width:18px;height:18px}
 .p158-dialog .p159-draw-stage .fold162 textarea{min-height:68px}
+.p158-dialog .p159-draw-stage .p158-actions button[hidden],.p158-dialog .p159-draw-stage .review169{display:none!important}
+.p158-dialog .history169>div{grid-template-columns:minmax(0,1fr)}
+.p158-dialog .results169{display:grid;gap:8px;max-height:36vh;overflow:auto}
+.results169 article{border:1px solid #cadaeb;border-radius:10px;padding:10px;overflow-wrap:anywhere}
+.results169 small{margin-top:5px}
+.p158-dialog .p159-draw-stage>header{justify-content:flex-end}
+.p158-dialog .p159-draw-stage>header h2{margin-right:auto}

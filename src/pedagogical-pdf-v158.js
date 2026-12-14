@@ -8,7 +8,7 @@ function generate(d,title){const doc=new jsPDF({unit:'mm',format:'a4',orientatio
 window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent||e.data?.type!=='mks-bingo-pdf158')return;try{const blob=generate(e.data.data,e.data.title);parent.postMessage({type:'mks-bingo-done158',blob},location.origin);}catch(err){parent.postMessage({type:'mks-bingo-done158',error:err.message},location.origin);}});parent.postMessage({type:'mks-bingo-ready158'},location.origin);
 
 // V163 — render the exact draw snapshot, keeping short teams together.
-function teams163({groups,kind,className,identity={}}){
+function teams163({groups,kind,className,identity={},when}){
  if(!Array.isArray(groups)||!groups.length||groups.some(g=>!Array.isArray(g)||!g.length||g.some(n=>typeof n!=='string')))throw Error('Sorteio inválido.');
  const doc=new jsPDF({unit:'mm',format:'a4'}),single=kind==='individual';
  const title=single?(identity.freeDraw?'Participantes sorteados':'Alunos sorteados'):'Equipes formadas',total=groups.reduce((n,g)=>n+g.length,0);
@@ -31,7 +31,7 @@ function teams163({groups,kind,className,identity={}}){
   font(12,'#ffffff',true).text(title.toUpperCase(),105,y0+6,{align:'center'});
   doc.setDrawColor('#a9bdce').setLineWidth(.25).line(12,y0+4,62,y0+4).line(148,y0+4,198,y0+4);
   y0+=16;
-  const meta=font(10,'#224561',true).splitTextToSize('Turma: '+className+(identity.teacher?'    /    Prof.: '+identity.teacher:''),138);
+  const meta=font(10,'#224561',true).splitTextToSize((identity.freeDraw?'Lista: ':'Turma: ')+className+(when?'    /    '+new Date(when).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'')+(identity.teacher?'    /    Prof.: '+identity.teacher:''),138);
   doc.text(meta,12,y0);font(10,blue).text(total+' participante(s)',198,y0,{align:'right'});
   top=y0+meta.length*4.5+2;y=top;x=12;col=0;
  }
