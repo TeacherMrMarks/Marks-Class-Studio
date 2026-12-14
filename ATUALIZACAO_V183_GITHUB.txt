@@ -1,0 +1,16 @@
+MARKS CLASS STUDIO — V183 | ATUALIZAÇÃO CUMULATIVA V171–V183
+Extraia os arquivos e substitua os correspondentes no GitHub, mantendo as pastas.
+Base: V182. Nenhuma migração de dados é necessária.
+
+V183:
+- Central de Alertas na tela inicial do aplicativo, abaixo de Hello, Teacher!.
+- Dois cartões de mesma altura, responsivos, com contraste e lista de aniversariantes com rolagem interna.
+- Leitura dos mesmos registros escolares já sincronizados; sem novas consultas de rede.
+- Configurações: Mostrar Central de Alertas na tela inicial (padrão ligado).
+- Preferência visual salva localmente neste dispositivo; não altera alarmes nem Web Push.
+- Configurações: Alarmes no aplicativo, para conferir duração/volume definidos na Central e testar o alerta.
+- O alerta superior pulsante e o som prolongado reutilizam o motor da V182, inclusive com os cartões ocultos.
+- Links úteis permanecem exclusivos da Central. Mapa de Salas e Biblioteca de Áudios preservados.
+- Versão 183.0.0 e cache do aplicativo atualizados.
+
+TESTES: sintaxe dos JS alterados; simulação Chromium em 320x568, 375x667, 414x896 e 896x414, com dados escolares fictícios e rede/armazenamento simulados. Múltiplos aniversariantes, horário, preferências visuais e alerta de teste com cartões ocultos. Build completo Netlify, áudio real e Web Push com o iPhone bloqueado ainda precisam de validação. O som em segundo plano depende do iOS e do servidor Push; a duração personalizada vale com a página ativa e áudio habilitado.
