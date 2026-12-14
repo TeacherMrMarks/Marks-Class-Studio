@@ -1,0 +1,33 @@
+MARKS CLASS STUDIO — V184 | ATUALIZAÇÃO CUMULATIVA V171–V184
+Extraia os arquivos e substitua os correspondentes no GitHub, mantendo as pastas.
+Base: V183. Sem migração de dados. Preserve os demais arquivos do repositório.
+
+V184 — Mapa de Salas no app:
+- Ajuste automático à largura da tela, mantendo a disposição física original.
+- Contadores no topo das colunas, alunos em sequência vertical, mesa à esquerda,
+  quadro ao centro, porta à direita; preserva temas, cores, PDF e bloqueios.
+- Botões compactos de tela cheia e fechar; opção Ampliar nomes / Ajustar à tela.
+- Toque na carteira para consultar nome completo; sem alterar o mapa.
+
+V184 — Central de Alertas no app:
+- Cartões reduzidos de 132 para 82 pixels CSS de altura, mesma altura.
+- Nome em uma linha com ajuste de fonte; nomes excepcionalmente longos podem
+  ser abreviados visualmente com reticências (nome integral permanece no cadastro).
+- Horário e turma na mesma linha; lista de aniversariantes com rolagem interna.
+- Preferência de exibição da V183, alarmes, Web Push e sincronização preservados.
+
+V184 — Biblioteca de Áudios:
+- Player prioritário no app; menus recolhíveis de pastas e configurações no topo.
+- Reprodução de todos os áudios da pasta selecionada, incluindo subpastas,
+  na ordem escolhida; repetir uma faixa ou repetir pasta inteira no app e Central.
+- A fila de reprodução é definida ao iniciar a pasta; não muda ao navegar por pastas.
+- Preserva velocidade, BPM, loop A–B, volume, playlist, mídia e backup V182.
+- Links úteis permanecem exclusivos da Central.
+
+TESTES: sintaxe JS, Chromium em 320x568, 375x667, 414x896 e 896x414;
+33 alunos em cinco colunas, contadores, ampliação, detalhe e tela cheia;
+cartões compactos, preferência e alerta com cartões ocultos; importação WAV,
+publicação simulada, reprodução de três faixas, repetição faixa/pasta, menus.
+Build completo Netlify, serviço Push, rede real e iPhone físico não testados.
+O sistema iOS pode limitar reprodução automática após carregamento remoto e
+notificações com tela bloqueada. Nenhuma mudança no servidor de dados.
