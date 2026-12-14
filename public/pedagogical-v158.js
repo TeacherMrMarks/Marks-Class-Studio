@@ -12,7 +12,7 @@ window.mksPed158={call,backup:refresh,restore:restoreBackup,...(!mobile?{openAdm
 const select=(opts,value)=>{const s=E('select');for(const [v,t] of opts)s.append(new Option(t,v));if(value!==undefined)s.value=value;return s;};const field=(label,el)=>{const l=E('label');l.append(E('span',label),el);return l;};const input=(v='',type='text')=>{const x=E('input');x.type=type;x.value=v;return x;};const area=(v='')=>{const x=E('textarea');x.value=v;x.rows=6;return x;};const subjectSelect=v=>select(Object.entries(labels).filter(([k])=>!settings.hidden.includes(k)||k===v).map(([k,t])=>[k,settings.names['subject-'+k]||t]),v||'english');const subjectLabel=k=>settings.names['subject-'+k]||labels[k]||k;const visible=r=>!settings.hidden.includes(r.subject);
 const panel=(title,sub)=>{const a=E('article',null,'p158-card');a.append(E('h3',title));if(sub)a.append(E('small',sub));body.append(a);return a;};const actions=(host,...buttons)=>{const d=E('div',null,'p158-actions');d.append(...buttons);host.append(d);return d;};
 async function remove(r){if(confirm('Excluir “'+r.title+'” e enviar à lixeira?')){await put({...r,deleted:true},r);render();}}
-async function open(name){if(mobile&&['settings','trash'].includes(name))return;page=name;if(!dialog){dialog=E('dialog',null,'p158-dialog');dialog.setAttribute('aria-label','Ferramentas pedagógicas');document.body.append(dialog);}dialog.replaceChildren();const head=E('header');head.append(B('‹ Voltar',()=>dialog.close(),'p160-back'),E('strong',settings.names['ped158-'+name]||titles[name]||name),B('Atualizar',async()=>{await refresh();render();},'p160-refresh'));body=E('section',null,'p158-body');dialog.append(head,body);if(!dialog.open)dialog.showModal();body.append(E('p','Consultando dados…'));try{if(!(name==='draw'&&mobile&&!navigator.onLine))await refresh();render();}catch(e){body.replaceChildren(E('p',e.message),B('Tentar novamente',()=>open(name)));}}
+async function open(name){if(mobile&&['settings','trash'].includes(name))return;page=name;if(!dialog){dialog=E('dialog',null,'p158-dialog'+(mobile?' p176-mobile':''));dialog.setAttribute('aria-label','Ferramentas pedagógicas');document.body.append(dialog);}dialog.replaceChildren();const head=E('header');head.append(B('‹ Voltar',()=>dialog.close(),'p160-back'),E('strong',settings.names['ped158-'+name]||titles[name]||name),B('Atualizar',async()=>{await refresh();render();},'p160-refresh'));body=E('section',null,'p158-body');dialog.append(head,body);if(!dialog.open)dialog.showModal();body.append(E('p','Consultando dados…'));try{if(!(name==='draw'&&mobile&&!navigator.onLine))await refresh();render();}catch(e){body.replaceChildren(E('p',e.message),B('Tentar novamente',()=>open(name)));}}
 const titles={agenda:'Agenda do professor',performance:'Desempenho pedagógico',draw:'Sorteador de alunos',bingo:'Meus Bingos',settings:'Personalizar menus e disciplinas',trash:'Lixeira pedagógica'};
 function render(){if(!body)return;body.replaceChildren();dialog.classList.toggle('p171-agenda',page==='agenda');if(page==='agenda')agenda();else if(page==='performance')performance();else if(page==='draw')void draw();else if(page==='bingo')bingo();else if(page==='settings')personalize();else if(page==='trash')trash();}
 let agendaFilter171={period:'all',q:'',start:'',end:'',subject:'',status:''};const agendaSelected171=new Set();
@@ -45,6 +45,7 @@ function audio163(stage,game){
  const gameKey='id-'+game?.id,english=game?.subject==='english';
  const direct=game?.data.items.every(x=>x.word===x.clue);
  const language=pref.languages[gameKey]|| (game?.data.mode==='numbers'?{cue:game.data.numberLang||'pt-BR',answer:game.data.numberLang||'pt-BR'}:null)||{cue:english&&direct?'en-US':'pt-BR',answer:english?'en-US':'pt-BR'};
+ let primed176=false,primer176=null;
  let pending=false,cleanup=()=>{},ctx,bus,utterance,serial=0,last=null,enabled=pref.enabled??true,closed=false;
  const bar=E('div',null,'sound163'),note=E('small'),buttons=E('div'),options=fold162('opções de áudio'),grid=options.lastChild;
  const mute=B('',()=>setEnabled(!enabled,true)),again=B('Ouvir novamente',()=>say(last));
@@ -56,6 +57,14 @@ function audio163(stage,game){
   if(bus){bus.disconnect();bus=null;}
   if(utterance){utterance=null;synth?.cancel();}
  }
+ function unlock176(){
+  if(!enabled||closed)return;
+  try{const C=window.AudioContext||window.webkitAudioContext;if(C){ctx=ctx||new C();if(ctx.state!=='running')void ctx.resume().catch(()=>{});}}catch{}
+  if(!synth||!window.SpeechSynthesisUtterance)return;
+  try{synth.resume();if(!primed176){primed176=true;primer176=new SpeechSynthesisUtterance('á');primer176.lang='pt-BR';primer176.volume=0;primer176.onend=primer176.onerror=()=>{primer176=null;};synth.speak(primer176);}}catch{primed176=false;}
+ }
+ const gesture176=e=>{if(e.isTrusted&&enabled)unlock176();};
+ stage.addEventListener('click',gesture176,true);
  function reset(){stop();last=null;again.disabled=true;note.textContent='';}
  function setEnabled(value,persist=false){
   enabled=value;
@@ -120,7 +129,7 @@ function audio163(stage,game){
   if(!enabled){note.textContent='Ative o som para ouvir.';return;}
   if(!synth||!window.SpeechSynthesisUtterance){note.textContent='Narração indisponível neste navegador.';return;}
   const lang=language[item.role],list=available(lang),voice=chosenVoice(lang,list)||list[0];
-  if(!voice&&!bingo){note.textContent='Para narrar nomes, instale uma voz local em português.';return;}
+  if(!voice&&!bingo&&!mobile){note.textContent='Para narrar nomes, instale uma voz local em português.';return;}
   // Keep original display text, names, cards and PDFs unchanged.
   const englishVoice=lang.startsWith('en');
   function chunks(text){
@@ -147,7 +156,7 @@ function audio163(stage,game){
    u.rate=englishVoice?pref.rateEN:pref.ratePT;u.volume=pref.voiceVolume/100;
    u.onend=()=>{if(utterance===u){utterance=null;if(parts.length)setTimeout(next,bingo?140:260);}};
    u.onerror=()=>{if(utterance===u){utterance=null;note.textContent='Não foi possível narrar. Teste outra voz ou toque em Ouvir novamente.';}};
-   try{synth.speak(u);}catch{u.onerror();}
+   try{synth.resume();synth.speak(u);}catch{u.onerror();}
   }
   next();
  }
@@ -167,7 +176,7 @@ function audio163(stage,game){
   }catch{note.textContent='Música indisponível neste navegador.';}
  }
  function start(ms){
-  reset();options.open=false;
+  reset();unlock176();options.open=false;
   if(pref.music){const tune=[50,57,62,65,53,60,65,69,55,62,67,70,57,64,69,73,62,69,74,77];const count=ms<500?3:20;play(tune.slice(0,count),ms/1000/count,.23);}
   else if(pref.chime&&enabled)play([],0,0);
  }
@@ -181,7 +190,7 @@ function audio163(stage,game){
   pending=pref.auto&&(role!=='answer'||pref.reveal);if(pending)setTimeout(()=>{if(serial===token)say(last);},chime?640:0);
  }
  function dispose(){
-  cleanup();closed=true;stop();if(ctx)void ctx.close().catch(()=>{});watch.disconnect();
+  cleanup();closed=true;stage.removeEventListener('click',gesture176,true);stop();if(primer176){synth?.cancel();primer176=null;}if(ctx)void ctx.close().catch(()=>{});watch.disconnect();
   synth?.removeEventListener?.('voiceschanged',refresh);dialog.removeEventListener('close',dispose);
  }
  const watch=new MutationObserver(()=>{if(!stage.isConnected)dispose();});
@@ -331,7 +340,7 @@ async function draw(){
  function roster(){reset();list.replaceChildren();for(const a of free()?[]:classes.find(x=>x.id===cls.value)?.students||[]){const x=input('','checkbox');x.checked=true;x.dataset.id=a.id;list.append(field(a.name,x));}}
  const go=B('Girar roleta',spin,'primary'),again=B('Girar novamente',spin,'primary'),pdf=B('Baixar PDF',()=>{if(file)download159(file);}),share=B('WhatsApp PDF',async()=>{if(!file)return;if(!navigator.canShare?.({files:[file]})){download159(file);alert('Este navegador não compartilha arquivos diretamente. O download foi solicitado. Anexe o PDF no WhatsApp.');return;}try{await navigator.share({files:[file]});}catch(e){if(e.name!=='AbortError')throw e;}});pdf.disabled=share.disabled=true;
  const restart=B('Reiniciar',reset);
- const full=B('Tela cheia',()=>{stage.classList.add('p159-full');try{stage.requestFullscreen?.()?.catch(()=>{});}catch{}});
+ const full=B('Tela cheia',()=>{stage.classList.add('p159-full');if(!mobile)try{stage.requestFullscreen?.()?.catch(()=>{});}catch{}});
  stageButtons.append(go,again,restart,pdf,share,full);
  const project=B('Projetar equipes',()=>{audio.resetSpeech();project163(stage,current,className,palette,full);},'primary');
  project.hidden=true;head.insertBefore(project,exit);
@@ -566,7 +575,7 @@ async function draw(){
  stage.classList.remove('result161','solo161');stage.scrollTop=0;
  if(m==='individual'&&!stage.classList.contains('p159-full')){
   stage.classList.add('p159-full');
-  try{stage.requestFullscreen?.()?.catch(()=>{});}catch{}
+  if(!mobile)try{stage.requestFullscreen?.()?.catch(()=>{});}catch{}
  }
  saveResult.hidden=true;go.disabled=again.disabled=true;pdf.disabled=share.disabled=true;file=null;project.hidden=true;retry.hidden=pdfStatus.hidden=true;out.replaceChildren();status.hidden=false;status.textContent='Sorteando…';const ms=matchMedia('(prefers-reduced-motion: reduce)').matches?350:2300;audio.start(ms);angle+=1440+Math.floor(Math.random()*360);wheel.style.transform=`rotate(${angle}deg)`;await new Promise(r=>setTimeout(r,ms));if(ticket!==run||!stage.isConnected||!dialog.open)return;busy=false;nav.inert=false;go.disabled=again.disabled=false;stage.classList.add('result161');stage.classList.toggle('solo161',m==='individual'&&v===1);project.hidden=m==='individual';current=chosen;kind=m;className=cl;if(m==='individual')chosen[0].forEach(x=>used.add(x.id));audio.result(chosen.flatMap((g,i)=>{
   const label=m==='individual'?(g.length===1?'Nome sorteado':'Participantes sorteados'):'Equipe '+(i+1);
@@ -755,7 +764,7 @@ function play(r){body.replaceChildren();const c=panel(r.title,'Sorteio sem repet
  function full(){
   if(screen.classList.contains('p159-full'))return;
   screen.classList.add('p159-full');
-  try{screen.requestFullscreen?.()?.catch(()=>{});}catch{}
+  if(!mobile)try{screen.requestFullscreen?.()?.catch(()=>{});}catch{}
   requestAnimationFrame(fit);
  }
  function exit(){
