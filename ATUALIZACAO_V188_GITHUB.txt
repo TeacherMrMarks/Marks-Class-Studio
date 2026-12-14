@@ -1,0 +1,6 @@
+MARKS CLASS STUDIO V188 — atualização cumulativa V171–V188
+
+Biblioteca de Áudios: navegação em árvore com ramificações expansíveis, seleção independente da reprodução, contadores por pasta e caminho de navegação. Central: painel de pastas, lista com duração, tamanho, seleção múltipla para playlists e player inferior. App: árvore no menu Pastas, lista e player inferior sem sobreposição; opções de reprodução em janela separada. Preservados: publicação, backup/restauração, download ZIP, playlists, velocidade, BPM (original definido na Central), Loop A–B, repetição e reprodução de pasta, aleatório e volume.
+Não altera o esquema de dados ou os arquivos de áudio existentes. Não acrescenta equalizador ou seção dedicada de favoritos/downloads, que eram elementos ilustrativos da prévia.
+Testes isolados Chromium: 1280×800, 1024×600, 414×896, 320×568, 896×414. Áudio WAV de teste, armazenamento e API simulados; árvore, seleção múltipla, controles de velocidade/BPM, repetição, navegação sem interromper, próxima faixa, marcações A–B e adição a playlist. Build completo e dispositivo iOS real ainda não testados.
+Substitua os arquivos correspondentes no repositório; preserve todos os demais.
