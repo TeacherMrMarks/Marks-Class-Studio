@@ -1,0 +1,8 @@
+MARKS CLASS STUDIO V181 — Atualização cumulativa V171–V181
+Extraia este ZIP na raiz do repositório, mantendo a estrutura de pastas. Não exclua arquivos existentes. Substitua apenas os arquivos correspondentes. Não é necessário alterar as configurações do Netlify.
+
+Novidades: Links úteis (cinco atalhos e gerenciamento), Mapa de Salas (turmas existentes e futuras, histórico, cadeados, ordem alfabética, embaralhamento, cores, atualização opcional de alunos, visualização e PDF), ajuste de alinhamento e título do próximo aniversariante.
+O aplicativo permite consultar os mapas sincronizados, sem editar. A edição é feita na Central, inclusive pelo celular. Mapas antigos não são alterados automaticamente; use Atualizar alunos após destravar.
+Os novos dados usam o registro escolar existente, com validação no cliente e servidor. Backups anteriores sem esses campos preservam os registros novos da Central. Use somente a V181 nas Centrais abertas para evitar conflitos com versões antigas.
+Limites de segurança: 100 links, 200 mapas, 600 carteiras por mapa, 60 mil carteiras no total. Ícones de sites usam favicon quando disponível, com letras como alternativa. Links abrem em nova aba. O PDF usa o gerador existente e inclui uma alternativa de impressão.
+Validação: testes em Chromium com registros fictícios; testes de validação/serialização do registro escolar; sintaxe JS e checagem TypeScript sem erros adicionais detectados. Build completo e teste real da nuvem/iPhone não executados (dependências ausentes). Faça backup antes de publicar e teste o permalink.
