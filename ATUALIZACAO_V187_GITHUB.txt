@@ -1,0 +1,10 @@
+MARKS CLASS STUDIO V187 — atualização cumulativa V171–V187
+
+- Central de Alertas: recolhimento efetivo dos dois cartões, independente dos links e dos alarmes.
+- Mapa de Salas: novos desenhos SVG, menu agrupado em Organização, Aparência e Visualização/PDF.
+- Impressão e download PDF passam a respeitar o formato e as cores selecionados; preserva A4 de uma página.
+- Sem migração; os demais recursos da V186 permanecem.
+
+Validação: impressão Chromium em 8 combinações de 40 alunos e 4 formatos; recolhimento e menu testados. O gerador jsPDF teve sintaxe verificada, mas não foi executado com a dependência real nesta sessão. Validar build Netlify e app físico.
+
+Substitua os arquivos correspondentes do repositório, preservando os outros arquivos.
