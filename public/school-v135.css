@@ -57,3 +57,33 @@ html.v84-workspace .v84-chrome .v84-left .mcs181-linkgrid .mcs181-link,.mcs181-e
 @media(max-width:650px){.mcs181-dialog{width:96vw!important;max-height:92dvh!important}.mcs181-body{padding:8px}.mcs181-room{min-width:480px}.mcs181-linkrow{grid-template-columns:24px 1fr 1fr auto auto}.mcs181-linkrow input:nth-child(2){grid-column:2/-1}.mcs181-linkrow input:nth-child(3){grid-column:1/-1}.mcs181-linkrow button{min-height:38px!important}.mcs181-colorrow{flex-wrap:wrap}.mcs181-bar button{flex:1 1 auto}.mcs181-dialog h2{font-size:17px}}
 @media print{.mcs181-links{display:none!important}}
 .mcs181-dialog.mcs181-full{width:98vw!important;max-width:98vw!important;height:96dvh!important;max-height:96dvh!important}.mcs181-full .mcs181-body{max-height:calc(96dvh - 68px)}.mcs181-dialog>header h2{flex:1}.mcs181-dialog>header button{flex:none}
+/* V182: compact seating plan and per-column counts */
+.mcs182-mapbanner{background:#183c5c;color:white;padding:10px;border-radius:9px;display:grid;gap:4px}.mcs182-mapbanner h3,.mcs182-mapbanner small{color:white!important}.mcs182-counts{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:9px}.mcs182-colcount{display:grid;gap:2px;border:1px solid #a2bbce;border-radius:7px;padding:5px 2px;color:#183c5c;text-align:center;font-size:12px}.mcs182-colcount small{color:#365b73;font-weight:600}.mcs181-seat{border-top-width:3px}.mcs181-room{background:#f5f8fc}.mcs181-seats.pairs .mcs181-seat{margin-right:0!important}
+
+/* V183 — compact home overview, independent of the foreground alert runtime. */
+#home126 .alert-home183{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0 0 10px;padding:0;color:#173650;min-width:0;box-sizing:border-box;align-items:stretch}
+#home126 .alert-home183[hidden]{display:none!important}
+#home126 .alert-home183 .alert-rail-heading179{grid-column:1/-1;font:700 10px/1.15 system-ui,sans-serif;letter-spacing:.55px;color:#49637c;margin:0 1px}
+#home126 .alert-home183 .alert-rail-card179{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;text-align:left;background:#fff;color:#183650;border:1px solid #cddced;border-radius:11px;padding:8px;margin:0;min-width:0;width:100%;height:132px;min-height:0;max-height:132px;box-shadow:0 2px 7px #1736500b;overflow:hidden;white-space:normal;box-sizing:border-box;font:500 12px/1.25 system-ui,sans-serif}
+#home126 .alert-home183 .birthday179{background:#fff6fa;border-color:#ecc8da}
+#home126 .alert-home183 .schedule179{background:#f2f7ff;border-color:#c9ddf2;cursor:pointer}
+#home126 .alert-home183 .alert-rail-link180{display:block;text-align:left;color:#963d6c;background:transparent;border:0;box-shadow:none;border-radius:3px;min-height:0;height:auto;min-width:0;padding:0;margin:0;cursor:pointer;font:750 11px/1.2 system-ui,sans-serif;white-space:normal;overflow-wrap:anywhere}
+#home126 .alert-home183 .schedule179>span{font:750 11px/1.2 system-ui,sans-serif;color:#24598a}
+#home126 .alert-home183 .alert-rail-card179 strong{display:block;font:700 12px/1.2 system-ui,sans-serif;color:#183650;min-width:0;overflow-wrap:anywhere}
+#home126 .alert-home183 .alert-rail-card179 small{display:block;font:500 10px/1.2 system-ui,sans-serif;color:#4e6479;min-width:0;overflow-wrap:anywhere}
+#home126 .alert-home183 .alert-rail-card179 small:empty,#home126 .alert-home183 .alert-rail-card179 strong:empty{display:none}
+#home126 .alert-home183 .alert-rail-time180{font:800 21px/1.05 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#20598f}
+#home126 .alert-home183 .alert-rail-countdown180{color:#12664e;font-weight:750}
+#home126 .alert-home183 .alert-rail-list180{flex:1 1 auto;min-height:0;max-height:none;overflow:auto;scrollbar-width:thin;scrollbar-color:#c7a3b8 transparent;overscroll-behavior:contain;gap:4px}
+#home126 .alert-home183 .alert-rail-person180{border-color:#dfb8cc;padding-top:4px}
+#home126 .alert-home183 .alert-rail-person180:first-child{padding-top:0}
+#home126 .alert-home183 .schedule179{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#settings138 .mcs-alert-pref183{padding:9px 0;margin:6px 0!important;color:inherit;font-size:13px;line-height:1.3;text-align:left}
+#settings138 .mcs-alert-pref-hint183{display:block;font-size:11px;line-height:1.4;color:inherit;opacity:.85;margin-bottom:8px}
+@media(max-width:350px){#home126 .alert-home183{gap:5px}#home126 .alert-home183 .alert-rail-card179{padding:6px;height:138px;max-height:138px}}
+@media print{#home126 .alert-home183{display:none!important}}
+/* Keep the wrapped title and date in separate lines, even with multiple birthdays. */
+#home126 .alert-home183 .birthday179>.alert-rail-link180,#home126 .alert-home183 .birthday179>small{flex:0 0 auto;min-height:0;max-height:none;line-height:1.25!important}
+#home126 .alert-home183 .birthday179>.alert-rail-link180{height:auto!important;padding:0!important;align-self:stretch;white-space:normal!important;overflow:visible;font-size:11px!important}
+#home126 .alert-home183 .schedule179>.alert-rail-time180{font:800 21px/1.05 system-ui,sans-serif;color:#20598f;flex:none}
+#home126 .alert-home183 .schedule179>span,#home126 .alert-home183 .schedule179>strong,#home126 .alert-home183 .schedule179>small{flex:none}
