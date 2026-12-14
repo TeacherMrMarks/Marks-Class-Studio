@@ -1,0 +1,9 @@
+MARKS CLASS STUDIO V180 — atualização cumulativa (V171 a V180)
+
+Extraia e substitua os arquivos no repositório respeitando as pastas. Não exclua os demais arquivos existentes.
+
+V180: Central de Alertas com contraste explícito, aniversariantes do dia (todos os nomes, com rolagem interna) ou próxima data, e próximo horário real do quadro, independente de antecedência, som e alarmes desativados. Os dois cadastros escolares usam o mesmo registro. Duplicidades no visor por ID e por correspondência nome/data de registros independentes já vinculados; os dados originais não são alterados. Atualização automática a cada 5 segundos e na retomada de visibilidade. Intervalos do quadro são mostrados quando há horários registrados antes e depois nos turnos correspondentes. Sem botão duplicado Alarmes ativados; ajustes individuais em Quadro de Horários e Aniversariantes.
+
+Mantido o motor de alertas da V179: som com duração/volume configuráveis, aviso pulsante no topo e interrupção manual. Os alarmes dependem de suas permissões e configurações; o visor informativo independe delas. Não houve alteração no esquema de dados, backup, sincronização, scanner ou jogos.
+
+Validação: sintaxe dos scripts alterados, integridade do ZIP, teste Chromium isolado com CSS real e registros fictícios. Build completo e reprodução física de áudio não verificados (dependências externas ausentes).
