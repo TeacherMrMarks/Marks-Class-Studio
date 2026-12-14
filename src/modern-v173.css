@@ -1,0 +1,21 @@
+/* V173: scope changes to pedagogical dialogs, never to printable document content. */
+:is(#questionsDialog,#libraryDialog,#imageBankDialog,#curriculumDialog,.v45-montage,.v173-order) .modal-head{background:#183c5c!important;color:#fff!important;padding:10px 14px!important;gap:8px!important;flex-wrap:wrap;border-radius:10px 10px 0 0!important}
+:is(#questionsDialog,#libraryDialog,#imageBankDialog,#curriculumDialog,.v45-montage,.v173-order) .modal-head :is(strong,small){color:#fff!important}
+:is(#questionsDialog,#libraryDialog,#imageBankDialog,#curriculumDialog,.v45-montage,.v173-order) .modal-head button{border-radius:8px!important;min-height:32px!important;padding:5px 10px!important}
+:is(.v173-mont-filter,.v173-library-filter,.v173-curr-filter){min-width:0;border:1px solid #cddbe8;border-radius:8px;background:#fff;color:#183c5c;box-sizing:border-box}
+:is(.v173-mont-filter,.v173-library-filter,.v173-curr-filter)>summary{cursor:pointer;list-style:none;padding:7px 11px;font-size:13px;font-weight:600;color:#19527f;white-space:normal}
+:is(.v173-mont-filter,.v173-library-filter,.v173-curr-filter)>summary::after{content:' ▾';float:right;margin-left:10px}
+:is(.v173-mont-filter,.v173-library-filter,.v173-curr-filter)[open]>summary::after{content:' ▴'}
+:is(.v173-mont-filter,.v173-library-filter,.v173-curr-filter)>summary:focus-visible{outline:2px solid #1964b5;outline-offset:2px}
+.v173-library-filter{flex:1 1 160px}.v173-library-filter[open]{flex-basis:100%}.v173-filter-grid{display:flex;flex-wrap:wrap;gap:6px;padding:8px}.v173-filter-grid>*{flex:1 1 140px;min-width:0;max-width:100%}
+.v173-curr-filter{margin:4px 10px}.v173-plan-search{padding:4px 10px}.v173-plan-search input{width:100%;box-sizing:border-box;min-height:34px;border:1px solid #cddbe8;border-radius:7px;padding:6px 10px}
+#curriculumDialog .curr-filters{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))!important;position:static!important}.v173-mont-filter .v47-mont-filters{margin:0!important;padding:6px!important;border:0!important}
+.v45-montage .v45-mont-grid{gap:8px!important;padding:8px!important}.v45-montage .v45-mont-grid>section{padding:8px!important}.v45-montage .v45-mont-grid h3{margin:0 0 5px!important}.v45-montage .v173-mont-filter{flex:0 0 auto;margin-top:5px}.v45-montage .v45-mont-row{padding:6px 3px!important}.v45-montage .v45-mont-actions{padding:6px!important;gap:5px!important}
+#questionsDialog .qb-fold{margin:3px 0!important}#questionsDialog .qb-fold>summary{padding:6px 10px!important}#questionsDialog .qb-searchbar{padding:5px!important}#questionsDialog .qb-picker-grid{gap:5px!important}
+.v173-order>p{margin:8px 12px;font-size:13px}.v173-order .v43-organize-actions{display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:#f0f5fa}.v173-order .v43-organize-actions button{min-height:32px;border-radius:7px;padding:5px 9px}.v173-order [data-rows]{padding:8px;min-height:90px}
+:is(#libraryDialog,#imageBankDialog,#curriculumDialog) :is(.library-tools,.image-bank-tools,.curr-tools){padding:6px!important;gap:6px!important;flex-wrap:wrap!important}
+:is(#libraryDialog,#imageBankDialog,#curriculumDialog,.v173-order) :is(.library-tools,.image-bank-tools,.curr-tools,.v43-organize-actions) button{font-size:13px!important;min-height:32px!important;border-radius:7px!important}
+#curriculumDialog .curr-tools button[data-act="new"]{background:#1964b5!important;color:white!important}
+@media screen{#pagesMount .v173-smart-warning{bottom:9mm!important;left:5%!important;width:90%!important;right:auto!important;border-radius:7px!important;background:#fff3d6!important;color:#805300!important;font-size:12px!important;padding:5px!important}}
+@media print{.v173-smart-warning{display:none!important}}
+@media(max-width:720px){.v173-library-filter{width:100%;flex-basis:100%}.v173-filter-grid{display:grid;grid-template-columns:minmax(0,1fr)}.v45-montage .v47-mont-filters{grid-template-columns:repeat(2,minmax(0,1fr))!important}.v45-montage .v45-mont-actions button{font-size:12px!important}.v173-curr-filter{margin:4px}.v173-order .v43-organize-actions button{flex:1 1 130px}}

@@ -1,0 +1,5 @@
+MARKS CLASS STUDIO V173 — atualização cumulativa desde V170
+Envie os arquivos respeitando as pastas. Não apague os demais arquivos.
+Inclui CSS V171 e V173, margens de importação V172 e novos controles.
+Ajuste inteligente: Organizar > Ajuste inteligente de páginas; aviso para páginas pouco ocupadas. Reutiliza blocos completos e opção de compactar margens de parágrafos. Não altera fontes ou margens do documento. Layout original, cartões-resposta e pares com objetos flutuantes são protegidos. Não garante redução para duas páginas.
+Validação: sintaxe TS/JS e imports locais conferidos. TypeScript completo bloqueado por dependências ausentes (@netlify/identity, @netlify/blobs-push, qrcode). Build Vite e teste visual/browser/Netlify não executados. Modernização do aplicativo dedicado não foi implementada; CSS responsivo da Central e versão atualizada.
