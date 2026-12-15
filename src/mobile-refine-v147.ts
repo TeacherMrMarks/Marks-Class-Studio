@@ -15,7 +15,7 @@ export function setupMobileRefine147(capture:()=>void){
  const action=(text:string,label:string,fn:()=>void)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.title=label;b.setAttribute('aria-label',label);b.onpointerdown=e=>{capture();e.preventDefault();};b.onclick=fn;rows[2].append(b);return b;};
  action('1.','Inserir número de questão',()=>document.getElementById('insertQuestionNumber123')?.click());
  action('⋯','Mais ferramentas',()=>rail.querySelectorAll<HTMLButtonElement>('button')[1]?.click());
- action('💾','Salvar atividade',()=>document.getElementById('fileSave')?.click()).classList.add('mks-save147');
+ action('💾','Salvar / Salvar como',()=>document.getElementById('quickSave195')?.click()).classList.add('mks-save147');
  // Secondary controls are grouped into compact tabs, rather than a long scrolling toolbox.
  const secondary=document.createElement('div');secondary.className='mks-secondary-tabs147';secondary.hidden=true;original.before(secondary);
  const categories=[...original.querySelectorAll<HTMLElement>(':scope > .format-group,:scope > .quick-history')];

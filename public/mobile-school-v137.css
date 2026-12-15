@@ -66,3 +66,7 @@ body[data-mks-area=home] #home126 .home-grid126>#ped158-bingo{--ped-color:#7650a
 body[data-mks-area=home] #home126 .home-grid126>#ped158-draw{--ped-color:#236fb1;--ped-bg:#e3efff}
 
 .sc137-head.sc174-blue{background:linear-gradient(110deg,#195bb7,#277ed0);color:white;padding:8px 12px}.sc174-blue h2{color:white;font-size:17px;display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap}.sc174-blue h2 small{color:white;flex-basis:100%;font-size:11px;text-align:center}.sc174-blue h2 .sc137-icon{width:22px;height:22px;background:transparent;color:white}.sc137-tabs button{font-size:12px;padding:6px 3px;min-height:40px;white-space:normal}.sc137-content{gap:8px}.sc137-row{padding:8px!important}
+
+/* V195 — sign-out beside settings; visible only on App home. */
+#exitMode142{display:grid;place-items:center;background:#fff;color:#b44d52;border:1px solid #d6e3f4;border-radius:12px;width:40px;height:40px;min-width:40px;padding:0;flex:none}#exitMode142 svg{width:22px;height:22px}#exitMode142[hidden],body:not([data-mks-area=home]) #exitMode142{display:none!important}
+@media(max-width:430px){body[data-mks-area=home] :is(#homeRefresh126,#homeSettings138,#exitMode142){width:34px!important;min-width:34px!important;height:34px!important;padding:0!important}body[data-mks-area=home] main>header{gap:4px!important}body[data-mks-area=home] main>header .brand-copy{min-width:0;flex:1}body[data-mks-area=home] main>header .brand-copy h1{font-size:clamp(12px,3.8vw,17px)!important;overflow-wrap:normal}}

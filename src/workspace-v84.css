@@ -270,3 +270,22 @@ html.v84-workspace:not(.mks-phone141) .v84-chrome .v84-left .ribbon-panel.active
 @media(max-width:850px){
  html.v84-workspace:not(.mks-phone141) .v84-chrome .v84-left #v45Nav:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr))!important}
 }
+
+/* V195 — single-line font controls and color/history/save row. */
+html.v84-workspace .v84-chrome .v84-tools>.v195-font-row{grid-template-columns:minmax(0,1fr) minmax(32px,23%) 26px 26px!important;gap:2px!important}
+html.v84-workspace .v84-chrome .v84-tools>.v195-font-row #fontName{grid-column:auto!important;min-width:0!important;font-size:11px!important;padding:2px!important;text-overflow:ellipsis}
+html.v84-workspace .v84-chrome .v84-tools>.v195-font-row #fontSize{grid-column:auto!important;padding:1px!important;font-size:11px!important}
+html.v84-workspace .v84-chrome .v84-tools>.v195-history-row{grid-template-columns:minmax(0,1fr) 30px 30px 30px!important;gap:2px!important}
+html.v84-workspace .v84-chrome .v84-tools>.v195-history-row #fontColor{grid-column:auto!important;height:28px!important;min-height:28px!important;padding:2px!important}
+html.v84-workspace .v84-chrome .v84-tools>.v195-history-row button{grid-column:auto!important;font-size:0!important}
+html.v84-workspace .v84-chrome .v84-tools #quickSave195{background:#1964b5!important;color:white!important;border-color:#175ca4!important}
+html.v84-workspace .v84-chrome .v84-tools .v195-layout-menu{min-width:0;display:block;grid-column:auto!important}
+html.v84-workspace .v84-chrome .v84-tools .v195-layout-menu>button{width:100%!important}
+html.v84-workspace .v84-chrome .v84-right:has(.v195-layout-menu .ribbon-panel.active){z-index:1501!important;overflow:visible!important;container-type:normal!important}
+html.v84-workspace .v84-chrome .v195-layout-menu .ribbon-panel:not([hidden]){position:fixed!important;right:auto!important;bottom:auto!important;z-index:1700!important;width:min(264px,calc(100vw - 12px))!important;max-height:calc(100dvh - 20px)!important;overflow:auto!important;display:flex!important;flex-direction:column!important;background:#f7faff!important;border:1px solid #cbd9e8!important;box-shadow:0 8px 25px #142b4a44;color:#183c5c!important;padding:6px!important}
+html.v84-workspace .v84-chrome .v195-layout-menu .ribbon-panel[hidden]{display:none!important}
+html.v84-workspace .v84-chrome .v195-layout-menu .ribbon-panel .tool-group:not([hidden]){display:block!important;padding:4px!important;width:auto!important;min-width:0!important}
+html.v84-workspace .v84-chrome .v195-layout-menu .ribbon-panel :is(button,select){font-size:12px!important;height:auto!important;min-height:28px!important;white-space:normal!important}
+html.v84-workspace .v84-chrome .v195-layout-menu .ribbon-panel .mks-submenu:not([hidden]){position:static!important;width:100%!important;max-width:100%!important;box-shadow:none!important;display:grid!important;gap:3px!important}
+.v195-save-dialog{width:min(250px,calc(100vw - 24px))!important;min-width:0!important}.v195-save-options{display:grid;gap:6px}.v195-save-options button{text-align:left;min-height:36px}
+@media(max-width:700px),(max-width:1100px) and (pointer:coarse){html.mks-phone141.v84-workspace .v84-chrome .v84-tools>.v195-history-row #quickSave195{grid-column:1/-1!important}html.mks-phone141.v84-workspace .v84-chrome .v84-tools>.v195-font-row:has(> .v84-tool-label):not(:has(>select,>button,>input)){display:none!important}}

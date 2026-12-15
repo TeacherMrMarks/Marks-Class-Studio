@@ -1,0 +1,21 @@
+MARKS CLASS STUDIO V195 — atualização cumulativa V171–V195
+Base: pacote cumulativo V194. Substitua somente os arquivos de mesmo caminho no repositório; não exclua os demais arquivos.
+
+Antes de instalar: faça Backup Completo da Central e, por precaução, backup de áudios. Use o permalink do novo deploy para testar; os dados reais podem ser alterados pela sincronização mesmo antes da publicação.
+
+CENTRAL:
+- DOC Ferramentas; menu Layout transferido para a barra direita, assim como o comando Ajuste inteligente de páginas (abre a janela de ajustes original). Demais opções de Organizar mantidas.
+- Fonte, tamanho, A−, A+ na mesma linha; cor, desfazer, refazer e disquete em outra linha compacta. Oculta o seletor de colagem; colagem normal continua disponível.
+- Disquete abre Salvar/Salvar como, com os formulários originais. Salvamento manual limpa o editor após confirmação local; cancelar ou falha antes da confirmação preserva conteúdo. Salvamento automático não limpa.
+- Migração própria de bordas de Documentos após leitura do acervo, independente de Atividades V194. Mantém conteúdo, margens, bordas existentes e versões. Enfileira somente registros alterados. Uma passagem concluída por armazenamento local, com marcador por documento alterado.
+- Nome Horários, no plural, na Central e no App.
+
+ÁUDIOS:
+- Abra Biblioteca de Áudios pela Central com conexão para executar a migração. Musics/Repertório/Seleção Pop passa a Musics/Seleção Pop, ao lado de My Music S1. Preserva IDs, dados binários e playlists; apenas metadados são enviados. Outras subpastas eventualmente existentes em Repertório também são preservadas. App apresenta caminho simplificado em leitura.
+- App: nome/contador à esquerda; tocar pasta, repetir, aleatório e filtros à direita. Pesquisa parcial por nome sem distinção de acentos/maiúsculas; A–Z, Z–A, menor/maior duração; limpar filtro. Ordem manual de playlists preservada.
+- App: Sair no cabeçalho ao lado de Configurações; confirmação original preservada.
+
+VALIDAÇÃO:
+- Testes isolados de migração de bordas em documentos, versões, bordas personalizadas e repetição; migração de 60 faixas simuladas com 43 alterações de metadados, sem reenvio dos binários, preservação dos IDs e playlists; pesquisa e quatro ordenações. Verificação de sintaxe dos scripts JavaScript.
+- TypeScript no projeto completo apresentou os mesmos erros de dependências ausentes da V194 neste ambiente (@netlify/identity, @netlify/blobs-push, qrcode). Build completo, navegador e iPhone real não validados; o navegador de teste bloqueou a navegação local. Verifique no permalink especialmente os menus, Salvar/Salvar como, bordas e sincronização antes de publicar.
+- Identificação V195 por package.json e assets com versão. App instalado no domínio de produção recebe a versão após publicar e atualizar.
