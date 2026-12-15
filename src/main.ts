@@ -1127,10 +1127,11 @@ const saveRemote = async (payload: Activity):Promise<boolean> => {
 };
 // V60.1: keep user edits separate from internal repagination and render normalization.
 // Snapshots are session-local; no fixed number of undo steps and no dependency on autosave.
-const undoStack:Activity[]=[];const redoStack:Activity[]=[];let undoBase=structuredClone(activity);let lastEditKind='';
+let undoStack:Activity[]=[];let redoStack:Activity[]=[];let undoBase=structuredClone(activity);let lastEditKind='';
+const documentHistory208=new Map<string,{undo:Activity[];redo:Activity[];base:Activity}>();
 const signature=(a:Activity)=>JSON.stringify({...a,updatedAt:'',content:''});
 function historyStatusV601(){for(const [cmd,stack,name] of [['undo',undoStack,'Desfazer (Ctrl + Z)'],['redo',redoStack,'Refazer (Ctrl + Y ou Ctrl + Shift + Z)']] as const){document.querySelectorAll<HTMLButtonElement>('.format-bar [data-cmd="'+cmd+'"],.mks-toolbar147 [data-cmd="'+cmd+'"]').forEach(b=>{b.title=name+' • '+stack.length+' etapa(s)';b.setAttribute('aria-label',b.title);});}}
-function resetDocumentHistoryV601(){undoStack.length=redoStack.length=0;undoBase=structuredClone(activity);lastEditKind='';historyStatusV601();}
+function resetDocumentHistoryV601(){if(undoBase.id!==activity.id){documentHistory208.set(undoBase.id,{undo:undoStack,redo:redoStack,base:undoBase});const old=documentHistory208.get(activity.id);undoStack=old?.undo||[];redoStack=old?.redo||[];documentHistory208.delete(activity.id);}undoBase=structuredClone(activity);lastEditKind='';historyStatusV601();}
 function recordEdit(kind='action'){
  if(undoBase.id!==activity.id){resetDocumentHistoryV601();return;}
  if(signature(undoBase)===signature(activity)){historyStatusV601();return;}
@@ -1151,7 +1152,7 @@ function queueLocalV81(){if(fastLocalTimerV81!==undefined)return;fastLocalTimerV
 let dirty=false;
 function scheduleSave(kind='action'){if(boardActive197){recordEdit(kind);dirty=true;storeBoard197();queueLocalV81();return;}syncSheetLiveV62();if(kind!=='history'&&kind!=='border147')queueFlowV52();refreshLinkedKey();recordEdit(kind);dirty=true;queueLocalV81();status.textContent='Alterações pendentes • salvamento em até '+autosaveSeconds()+' s';status.className='status saving';if(saveTimer===undefined)saveTimer=window.setTimeout(()=>{saveTimer=undefined;void persist();},autosaveSeconds()*1000);}
 function undoRedo(redo=false){
- if(undoBase.id!==activity.id){resetDocumentHistoryV601();toast('Nenhuma edição desta atividade no histórico atual.');return;}
+ if(undoBase.id!==activity.id)resetDocumentHistoryV601();
  const from=redo?redoStack:undoStack,to=redo?undoStack:redoStack;
  if(!from.length){toast(redo?'Nada para refazer.':'Nada para desfazer.');return;}
  // Remember the caret near the affected content, rather than jumping to the end.
