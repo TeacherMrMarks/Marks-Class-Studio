@@ -427,3 +427,12 @@ html .top-chrome .ribbon-panel .mks-submenu button{white-space:normal!important;
 dialog[open]{box-sizing:border-box;max-width:100dvw;max-height:100dvh;}
 html body dialog.modal.v31-dialog[open]>.v31-body{min-height:0;overflow-y:auto;overscroll-behavior:contain;}
 }
+
+/* V212: align the desktop header gutters with the editor, without changing page scale. */
+@media screen and (min-width:1141px){
+ html.v84-workspace:not(.board197):not(.mks-phone141) .v84-chrome:not(.v84-focus) .topbar{
+  grid-template-columns:var(--v85-left-width,var(--v84-rail)) minmax(0,1fr) var(--v85-right-width,var(--v84-rail))!important;
+ }
+ html.v84-workspace:not(.board197):not(.mks-phone141) .v84-chrome:not(.v84-focus) .topbar>.brand{width:100%!important;max-width:100%!important;}
+ html.v84-workspace:not(.board197):not(.mks-phone141) .v84-chrome #fixedRulerTrack .ruler-shell{left:0!important;}
+}
