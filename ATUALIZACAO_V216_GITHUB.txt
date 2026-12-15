@@ -1,0 +1,43 @@
+MARKS CLASS STUDIO — V216
+Atualização acumulada sobre V212 (inclui os arquivos das V213–V216). Substitua os arquivos correspondentes
+na raiz do repositório, mantendo a estrutura src/ e public/.
+Não apague os demais arquivos. Nenhuma publicação automática foi feita.
+
+1. Menu Organizar
+- Movido de Central de Edição (menu esquerdo) para Edição, ao lado de Aa e A–Z.
+- Mantidos os controles e manipuladores anteriores.
+- Painel flutuante limitado à área visível, com rolagem quando necessária.
+
+2. Imagens e objetos do editor principal
+- Novo botão ⋮ junto ao controle de arrastar.
+- Movimento livre: solta a âncora, coloca o objeto sobre o texto e permite
+  cruzar a divisória, independentemente do modelo do documento.
+- Voltar ao fluxo: vincula novamente ao texto/coluna correspondente.
+- Mantém as ações de camadas, quebra automática, tamanho, formatação e exclusão.
+- Em imagens dentro de tabela, dê dois cliques ou use Alt+clique para selecionar.
+- A propriedade freeMove216 acompanha os arquivos salvos, cópias e backups.
+- Os controles de edição não fazem parte do PDF.
+
+3. Biblioteca de vídeos do aplicativo
+- Reenviados os arquivos de layout móvel que estavam na V214, mas não na
+  atualização incremental V215.
+- Abre primeiro nas pastas principais; depois nas subpastas; na pasta final,
+  tela do vídeo acima e lista abaixo, com voltar, playlists e reprodução.
+- A Central continua com a mesma biblioteca. O banco de mídias offline
+  permanece o mesmo.
+
+4. Mapa de salas (ajustes V213/V214 incluídos novamente)
+- Visualizar A4, Visualizar PDF e Baixar PDF usam o mesmo documento.
+- Configurações na engrenagem da Central.
+- Avatares masculino, feminino e neutro, seleção manual e sugestão automática.
+- Modelo Carteira — Vista superior, com primeiro e segundo nomes.
+- Ícones acima dos nomes; legenda de cores removida.
+
+5. Preservação
+- Nenhuma exclusão de dados das bibliotecas, mídias, mapas ou outras funções.
+- Incluídos os módulos de colunas V215, sem mudanças adicionais.
+- Versão atualizada para 216.0.0 e revisão de cache para V216.
+
+Validação: sintaxe TS/JS, teste isolado das funções efetivamente alteradas,
+integridade do ZIP. Build completo indisponível neste ambiente porque faltam
+dependências NPM no cache. Testar no permalink do Netlify antes de publicar.
