@@ -1,0 +1,5 @@
+Marks Class Studio V212 — base V211
+Atualização incremental: copiar os arquivos para os mesmos caminhos no repositório. Não substituir o repositório completo.
+Ajustes: alinhamento dos espaços laterais da régua no editor desktop; recuo das playlists na Biblioteca de Vídeos (Central e App).
+Não há mudanças no código de mídia, armazenamento, autenticação ou sincronização. Arquivos de versão atualizados para identificação e cache da interface.
+Testar em Deploy Preview: régua em retrato/paisagem, redimensionamento e rolagem horizontal; playlists na Central e no App. Build e teste visual em navegador não realizados neste ambiente.
