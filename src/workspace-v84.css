@@ -445,3 +445,23 @@ html body dialog.modal.v31-dialog[open]>.v31-body{min-height:0;overflow-y:auto;o
 .page.mks215-page .mks215-lane img,.page.mks215-page .mks215-lane table{max-width:100%;}
 .page.mks215-page .mks215-lane .image-placeholder{max-width:100%;}
 #columnDivider215[hidden]{display:none!important;}
+
+/* V216 — Organizar belongs to the editing tools, with the original actions. */
+html.v84-workspace .v84-chrome .v84-tools>.v216-edit-row{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html.v84-workspace .v84-chrome .v84-tools>.v216-edit-row>select{grid-column:span 1!important}
+html.v84-workspace .v84-chrome .v84-tools .v216-organize>button{font-size:10px!important;gap:2px!important;color:#245b88!important;justify-content:space-between!important;padding:3px!important}
+html.v84-workspace .v84-chrome .v84-tools .v216-organize>button span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.v84-workspace .v84-chrome .v84-tools .v216-organize .ribbon-panel button{display:flex;justify-content:space-between;text-align:left;padding:5px 8px!important;height:auto!important;white-space:normal!important}
+.mks216-object-menu{position:fixed;z-index:20000;width:258px;max-width:calc(100vw - 16px);background:#f7faff;color:#193b5b;border:1px solid #b8cde0;border-radius:9px;padding:6px;box-shadow:0 10px 30px #122b4b42;font:13px/1.35 Arial,sans-serif;overflow:auto;overscroll-behavior:contain}
+.mks216-object-menu .mks216-object-head{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 6px;color:#234d77}
+.mks216-object-menu button,.mks216-object-menu summary{display:block;width:100%;box-sizing:border-box;text-align:left;padding:7px 9px;min-height:30px;border:1px solid #d4e1ee;border-radius:5px;background:white;color:#254866;font:inherit;cursor:pointer;margin:3px 0}
+.mks216-object-menu .mks216-object-head button{width:26px;min-height:26px;text-align:center;padding:0;margin:0;font-size:20px}
+.mks216-object-menu details{margin:3px 0}.mks216-object-menu details>button{width:calc(100% - 8px);margin-left:8px}
+.mks216-object-menu button:hover,.mks216-object-menu summary:hover,.mks216-object-menu button.mks216-current{background:#dcecff;border-color:#84add8}
+.mks216-object-menu button.mks216-danger{color:#a52734}
+.page .object-controls button[data-object-menu216]{font-size:17px!important;font-weight:bold;color:#245b88;line-height:1;min-width:21px}
+@media print{.mks216-object-menu{display:none!important}}
+/* Keep the drag grip and options close together; wrap the remaining controls
+   rather than losing them past the page edge, including on a narrow phone. */
+.page .floating-object.selected .object-controls{width:max-content;flex-wrap:wrap;white-space:normal!important;align-items:center}
+.page .object-controls button[data-object-menu216]{background:#e3eefb!important;color:#245b88!important}
