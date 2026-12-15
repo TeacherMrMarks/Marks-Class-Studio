@@ -345,3 +345,19 @@ html.board-return198.v84-workspace:not(.board197) #documentWrap{min-width:0!impo
 html.board-return198.v84-workspace:not(.board197) #documentCanvas,html.board-return198.v84-workspace:not(.board197) #pagesMount{width:100%!important;max-width:100%!important;min-width:0!important;justify-items:center!important}
 html.board-return198.v84-workspace:not(.board197) #pagesMount>.page.landscape.mks-whiteboard-page198{width:297mm!important;height:210mm!important;min-height:210mm!important;max-height:210mm!important;max-width:none!important;min-width:0!important;zoom:var(--board-return-zoom198,.6)!important;transform:none!important;margin-inline:auto!important}
 }
+
+/* V199 — override the desktop rail reservation from mobile-central-v141.css.
+   The presentation owns the viewport, independently of the normal workspace. */
+@media screen {
+html.board197.v84-workspace:not(.mks-phone141) .app-shell>.workspace,
+html.board197.v84-workspace.mks-phone141 .app-shell>.workspace{
+ position:fixed!important;inset:44px 0 0 0!important;margin:0!important;padding:0!important;width:100%!important;min-width:0!important;max-width:none!important;box-sizing:border-box!important;
+}
+html.board197.v84-workspace:not(.mks-phone141) #documentWrap,
+html.board197.v84-workspace.mks-phone141 #documentWrap{
+ margin:0!important;padding:0!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;scroll-padding:0!important;
+}
+html.board197.v84-workspace .workspace>.main{margin:0!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+html.board197.v84-workspace #pagesMount>.page.active-page{box-sizing:border-box!important;position:relative!important;left:0!important;right:auto!important;transform:none!important;transform-origin:top left!important;}
+html.board197.v84-workspace .v84-chrome:not(.mks-board-overlay198) .v84-left{display:none!important;visibility:hidden!important;pointer-events:none!important}
+}
