@@ -1,7 +1,7 @@
 import { getUser, verifyRequestOrigin } from '@netlify/identity';
 export async function authorize(req:Request):Promise<Response|null>{
  try{
-  if(!['GET','HEAD'].includes(req.method))verifyRequestOrigin(req);
+  if(!['GET','HEAD'].includes(req.method)){try{verifyRequestOrigin(req);}catch{return Response.json({ok:false,error:'Origem não autorizada.'},{status:403});}}
   const owner=process.env.MCS_OWNER_EMAIL?.trim().toLowerCase();
   if(!owner)return Response.json({ok:false,error:'Configure MCS_OWNER_EMAIL nas variáveis do Netlify.'},{status:503});
   const user=await getUser();
