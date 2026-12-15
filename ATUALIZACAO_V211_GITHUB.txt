@@ -1,0 +1,4 @@
+V211 — aplicar sobre V210. Substitua somente os arquivos deste ZIP nos mesmos caminhos.
+Gerenciamento de playlists transferido ao menu Pastas; painel lateral somente consulta; seleção de playlists preservada.
+Banco de mídias, backend e sincronização não modificados. Teste em Deploy Preview antes de publicar.
+Validação: node --check nos três JS; build e testes de navegador não executados.
