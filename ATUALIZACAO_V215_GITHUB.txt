@@ -1,0 +1,11 @@
+Marks Class Studio — V215 (atualização incremental sobre V214)
+Copie somente os arquivos deste ZIP para seus caminhos correspondentes no GitHub. Não exclua arquivos do projeto nem limpe dados locais.
+
+Arquivo → Novo em colunas. O documento usa duas áreas editáveis independentes e o cabeçalho institucional existente (na primeira página, como no modelo normal). A numeração começa no centro inferior. As páginas seguintes conservam o modelo de duas colunas e as bordas configuradas.
+Layout → Linha divisória das colunas: exibir/ocultar, cor, espessura, contínua/tracejada/pontilhada e espaçamento. Bordas externas continuam disponíveis no menu normal.
+Paginação: o excesso de uma coluna passa para a próxima área vazia. Se a direita já contém texto, uma página de continuação é criada sem deslocá-lo. Um bloco indivisível maior que uma coluna fica sinalizado para ajuste manual.
+Edição e salvamento usam o documento, histórico e pipeline PDF existentes. A largura de objetos é limitada à coluna; para mover texto entre colunas, use recortar e colar. A opção de juntar páginas automaticamente não mistura colunas independentes.
+V214 e recursos de mídia, mapa de salas e demais modelos preservados.
+
+Validações: sintaxe TypeScript/JS, configuração das colunas, conservação de conteúdo em mudança de divisória, prévia somente leitura, simulação de transbordamento para direita vazia, preservação da direita ocupada, nova página a partir da direita e página ignorada. ZIP verificado.
+Limites: build integral não executado, pois npm ci offline não possui todos os pacotes (ENOTCACHED); testes de navegador, iPhone, renderização/PDF/impressão e sincronização real ainda pendentes. Confira no Permalink antes de publicar e faça backup.
