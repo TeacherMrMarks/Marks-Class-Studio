@@ -38,3 +38,6 @@
 .mks210-picker label{display:flex;align-items:center;gap:8px;color:#123c67;padding:6px 0;}
 .mks210-picker label input{width:18px;height:18px;min-height:0;flex:none;margin:0;}
 .mks210-checklist{max-height:48dvh;overflow:auto;}
+
+/* V212: playlists use the same visual indent as nested folders. */
+.mks206-library .mks209-playlists>.mks209-folderline{margin:4px 0 0 12px;padding-left:6px;border-left:1px solid #b9cde0;}
