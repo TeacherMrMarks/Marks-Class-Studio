@@ -1,0 +1,5 @@
+V210 — aplicar sobre V209. Somente arquivos neste ZIP devem substituir os equivalentes no GitHub.
+Biblioteca de vídeos: novas pastas principais/subpastas, criação de playlists, seleção múltipla de playlists, download seletivo na Central e ícone de maximizar no App. O botão Baixar pasta não é exibido no App.
+Os identificadores de mídias, banco local e endpoints existentes foram mantidos. Não importar novamente mídias nem limpar armazenamento. Concluir uploads em andamento antes de atualizar.
+Validação: sintaxe JavaScript e integridade ZIP. Build e testes reais no Netlify/iPhone não executados. Testar no preview antes de publicar. Preview e produção usam armazenamentos locais distintos.
+Limites existentes do servidor: até 8 níveis, 1000 pastas, 200 playlists. Nenhuma alteração no backend.
