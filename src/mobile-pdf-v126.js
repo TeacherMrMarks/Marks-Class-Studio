@@ -1,3 +1,4 @@
+import {decorateWhiteboard198} from './whiteboard-v198';
 import {startEditor148} from './mobile-editor-v148.js';
 import {applyBorder147} from './page-borders-v147';
 import './page-borders-v147.css';
@@ -189,6 +190,7 @@ function renderSavedPagesV66(mount, source) {
             }
             page.appendChild(frame);
         }
+        decorateWhiteboard198(page,source,index);
         updateInlineNumbers(page, source, index);
         page.querySelectorAll('[contenteditable]').forEach(x => x.removeAttribute('contenteditable'));
         mount.append(page);

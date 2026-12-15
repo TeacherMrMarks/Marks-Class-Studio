@@ -1,0 +1,5 @@
+MARKS CLASS STUDIO V198 — atualização cumulativa V171–V198
+Base: V197. Faça backup completo e extraia o ZIP na raiz do repositório, substituindo os arquivos. Teste o novo deploy pelo Permalink antes de publicar.
+Quadro branco: área útil integral, painel de edição flutuante independente (chavinha/X), borda retangular fina, logomarca MKS e numeração nas páginas. Retorno à Central em paisagem com ajuste visual à coluna central; modo retrato inalterado. Dois seletores de cor, paleta e personalizado, no editor e quadro branco. Preservados rascunho, dez páginas iniciais, novas páginas, salvamento e exportação.
+Mapa de Salas: cabeçalho institucional, professor coordenador opcional por mapa, visualizador A4 com espaçamento e melhor distribuição em retrato e paisagem; cabeçalho no PDF. Player flutuante: alça de arraste por mouse/toque; setas do teclado quando focada.
+Testes isolados Chromium: quadro, paleta, retorno paisagem, visualizador 40 carteiras nas duas orientações, e arraste do mini player. Build completo e exportação PDF real ainda devem ser validados no ambiente de publicação.
