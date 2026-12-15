@@ -1,3 +1,4 @@
+import {video206} from '../shared/video-v206.mjs';
 import {audio182} from '../shared/audio-v182.mjs';
 import {route158} from '../shared/pedagogical-v158.mjs';
 import {getStore as pinStore142} from '@netlify/blobs-push';
@@ -65,6 +66,7 @@ export default async(req:Request)=>{if(req.method==='GET'&&new URL(req.url).sear
  if(mobile){const token=req.headers.get('Authorization')?.replace(/^Bearer /,'')||'';if(!idOk(token))return fail('Acesso inválido.',401);link=await get<Link>('link/'+await hex(token));if(!link||!usable(link)||(link.parentId&&!usable(await get<Link>('link/'+link.parentId))))return fail('Acesso revogado ou inválido.',401);const config=await pinConfig();if(config&&(link.invitation||link.pinStamp!==config.salt))return fail('PIN necessário. Entre novamente no aplicativo.',401);}else{const denied=await authorize(req);if(denied)return denied;}
  
  if(['audio182','mobile-audio182'].includes(b.action))return await audio182(b,mobile);
+ if(['video206','mobile-video206'].includes(b.action))return await video206(b,mobile);
  if(['mobile-pedagogical158','pedagogical158'].includes(b.action))return json({ok:true,...await route158(b,store)});
  if(mobile&&b.action==='mobile-device-check142')return json({ok:true,version:APP_VERSION});
  if(!mobile&&['weekly-backup135','weekly-restore135'].includes(b.action))return await weeklyBackup135(b);
