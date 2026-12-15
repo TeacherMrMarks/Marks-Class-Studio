@@ -1,0 +1,6 @@
+MARKS CLASS STUDIO V209 — Atualização incremental sobre V208
+Substitua os arquivos pelos mesmos caminhos no GitHub. Não apague pastas, bancos locais ou backups. Teste primeiro em Deploy Preview.
+
+Bibliotecas: correção da conexão IndexedDB no áudio, menu superior e árvore de pastas expansível em vídeos, busca por nome/pasta, importação na Central, tela cheia da biblioteca e player nativo, playlists básicas na Central e consulta/reprodução no App. Não há alteração nos bancos de mídia, autenticação, sincronização ou editor.
+
+Validação: sintaxe JavaScript verificada com node --check. O navegador de teste bloqueou a navegação local; não foi possível validar interface, IndexedDB real, iPhone, sincronização ou build completo. Teste abertura, recuperação do áudio, navegação A1/A2, reprodução, cache offline e tela cheia no ambiente real. A atualização não garante recuperação de dados que já tenham sido removidos pelo navegador.
