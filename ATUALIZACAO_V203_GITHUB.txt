@@ -1,0 +1,6 @@
+MARKS CLASS STUDIO V203 — ATUALIZAÇÃO CUMULATIVA
+Base: V202 integral.
+- Ícones vetoriais coloridos das ferramentas existentes, sem mudança de geometria ou comandos.
+- Cabeçalho formal: campos Turma/Data ajustáveis juntos; arraste a alça à esquerda dos campos ou posicione o cursor neles e use Alt + setas.
+- Cabeçalho oficial preservado. Sem Central de Atualizações ou integração nova com GitHub/Netlify.
+- Faça backup local, extraia os arquivos sobre o repositório, faça commit e teste o deploy antes da publicação.
