@@ -873,3 +873,18 @@ dialog.modal.v113-variants[open]{width:min(1050px,96vw)!important;height:min(86d
  margin-right:calc(0px - var(--page-margin-right))!important;
  padding-left:var(--page-margin-left)!important;padding-right:var(--page-margin-right)!important;
 }
+
+/* V191: optical lift only; does not change flow or stored margins. */
+.school-head.mks-head-v59 .v59-logo-line>.logo,#previewMount .v84-preview-paper .school-head.mks-head-v59 .v59-logo-line>.logo{transform:translateY(calc(-1 * var(--mks191-logo-lift,1mm)))!important;}
+
+/* V192: footer numbers above decoration, identical for editor, saved preview and raster PDF. */
+.page > .page-number.mks192-safe-footer{z-index:9;line-height:1.15;white-space:nowrap;pointer-events:none;}
+.page > .page-number.mks192-footer-backing{background:#fff!important;color:#34465a!important;border-radius:1mm;padding:0.2mm 1.2mm;min-width:4mm;box-sizing:border-box;print-color-adjust:exact;-webkit-print-color-adjust:exact;}
+
+/* V194: green border only, without changing text/header style. */
+.mks-page-decor-v57.mks194-green-border .v57-top{background:linear-gradient(90deg,#85ad50 0%,#a9ce70 55%,#d6e9b5 100%);}
+.mks-page-decor-v57.mks194-green-border .v57-side{background:linear-gradient(205deg,#82a849 0%,#9bbf60 20%,#c2da95 21%,#e2efcc 28%,#8db452 29%,#a3c76b 49%,#cfe4a9 50%,#edf5dd 70%,#fff 82%);box-shadow:inset -.55mm 0 #8aaf54;border-right-color:#8aaf54;}
+.mks-page-decor-v57.mks194-green-border .v57-foot{background:linear-gradient(90deg,#9cbe65 0%,#9cbe65 78%,#d3e6af 79%,#b7d486 90%,#86aa4f 91%);}
+.mks-page-decor-v57.mks194-green-border .v57-corner{background:linear-gradient(135deg,#85aa50 0%,#85aa50 35%,#fff 36%,#fff 40%,#b4d17f 41%,#b4d17f 68%,#fff 69%,#fff 73%,#d8eab8 74%);}
+.mks-page-decor-v57.mks194-green-border .v58-binding{background:#c2d99c;}
+.mks-page-decor-v57.mks194-green-border .v58-tail{background:linear-gradient(180deg,#d1e4a9 0%,#a4c96b 55%,#84aa4d 100%);border-right-color:#8aaf54;}

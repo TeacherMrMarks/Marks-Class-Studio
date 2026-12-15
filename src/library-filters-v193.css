@@ -1,0 +1,22 @@
+/* Central only: same toolbar height regardless of filter visibility. */
+#libraryDialog[open] > .library-tools.v193-library-tools{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:7px!important;padding:9px 12px!important;position:relative;z-index:4;overflow:visible!important}
+#libraryDialog .v193-library-tools > [hidden],#libraryDialog .v193-filter-panel [hidden],#libraryDialog .v193-filter-panel[hidden],#libraryDialog [data-filter-count][hidden]{display:none!important}
+#libraryDialog .v193-library-tools > #librarySearch{flex:1 1 240px!important;width:auto!important;min-width:0!important;max-width:none!important;margin:0!important}
+#libraryDialog .v193-library-tools > button{flex:0 0 auto!important;width:auto!important;max-width:100%!important;white-space:normal;padding:5px 12px!important}
+#libraryDialog .v193-filter-anchor{position:relative;flex:0 0 auto;max-width:100%;min-width:0;z-index:10}
+#libraryDialog .v193-filter-anchor > button{display:flex;align-items:center;gap:7px;white-space:nowrap;color:#19527f;background:#fff;border:1px solid #cddbe8;padding:5px 11px!important;max-width:100%}
+#libraryDialog .v193-filter-anchor > button.has-filters{border-color:#2473bf;background:#e8f2ff}
+#libraryDialog [data-filter-count]{background:#1964b5;color:#fff;border-radius:12px;min-width:18px;text-align:center;font-size:11px;padding:1px 4px}
+#libraryDialog .v193-filter-panel{position:absolute;z-index:30;box-sizing:border-box;display:grid;gap:7px;overflow:auto;overscroll-behavior:contain;padding:12px;background:#fff;border:1px solid #bccfe2;border-radius:10px;box-shadow:0 10px 28px #14375436;color:#183c5c;text-align:left}
+#libraryDialog .v193-filter-panel > header{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;border-bottom:1px solid #d9e4ef;padding-bottom:5px}
+#libraryDialog .v193-filter-panel > label{display:block;font-size:12px;font-weight:600;margin:0}
+#libraryDialog .v193-filter-panel select{display:block;min-width:0!important;width:100%!important;max-width:100%!important;margin:0!important;box-sizing:border-box;min-height:34px}
+#libraryDialog .v193-filter-panel .v56-order-control{display:flex;align-items:center;gap:5px;min-width:0}
+#libraryDialog .v193-filter-panel .v56-order-control select{flex:1 1 auto}
+#libraryDialog .v193-filter-panel > footer{display:flex;justify-content:space-between;gap:7px;margin-top:3px}
+#libraryDialog .v193-filter-panel > footer button{flex:1 1 auto}
+#libraryDialog .v193-result-count{font-size:12px;color:#526b82;flex:0 0 auto;white-space:nowrap}
+@media(max-width:620px){#libraryDialog[open] > .library-tools.v193-library-tools{padding:7px!important;gap:5px!important}#libraryDialog .v193-library-tools > #librarySearch{flex:1 0 100%!important;order:-1}#libraryDialog .v193-result-count{margin-left:auto;font-size:11px}#libraryDialog .v193-filter-anchor > button{padding:5px 8px!important}}
+
+/* A short list must not collapse the available overlay area. */
+#libraryDialog[open]:has(> .v193-library-tools){min-height:min(440px,calc(100dvh - 24px))}

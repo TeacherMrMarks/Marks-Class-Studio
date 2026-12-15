@@ -1,0 +1,7 @@
+MARKS CLASS STUDIO V194 — atualização cumulativa V171–V194
+Substitua os arquivos de mesmo caminho no repositório. Não exclua os demais arquivos.
+Antes de publicar, exporte um backup completo. Após publicar, abra a Central e deixe a leitura e a sincronização concluírem.
+- Uma vez por armazenamento local da Central, após leitura completa do acervo, restaura somente bordas faltantes de atividades e versões. Preserva bordas existentes, conteúdo, margens, cabeçalhos e gabaritos; registros alterados entram na fila de sincronização. Alterações posteriores de borda são respeitadas.
+- App: Atividades, Gabarito, Horário, Bingo, Turmas e Anotações. IDs e ações preservados.
+- App: tratamento de retornos HTML/JSON e nova tentativa única em consultas selecionadas, sem repetir gravações; mensagens de erro de deploy mais claras.
+- Testes isolados: migração de bordas e respostas HTTP simuladas; sintaxe JavaScript. TypeScript: apenas erros de dependências preexistentes do ambiente local. Build Netlify, PDF completo e iPhone real não validados.

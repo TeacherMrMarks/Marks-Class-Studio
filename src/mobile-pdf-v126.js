@@ -58,21 +58,20 @@ function discreetCodeV75(source, n = numberV72(source)) { n = codeSerialV91(sour
 function hasVersionCodeV75(source) { return !source.blankDocumentV66 && !!(source.versionNumberV72 || source.versionArchiveV72?.length || source.scannerCatalogV682?.rows?.length || Object.keys(source.questionLinks || {}).length); }
 function originalBookHeader118(source) { return hasVersionCodeV75(source) ? `<div class="v118-original-book" contenteditable="false">${labelLevel119(source) ? `<span>${headerIconV59('level')} Nível: ${labelLevel119(source)}</span>` : ''}<span>Código da prova: <strong>${discreetCodeV75(source).padStart(4, '0')}</strong></span></div>` : ''; }
 function codeMarkupV75(source, index) { return ''; }
+function footerPosition194(source,index,align){const margin=Math.max(0,Number(source.margins.bottom)||0),restored=source.pages[index]?.defaultBorderV194===true,model=restored?undefined:source.borderModelV147,custom=model?undefined:normalizeBorder(source.pages[index]?.border),band=Math.max(0,Math.min(10,margin-4));let desired=5;if(model&&model!=='none'){if(['waves','ocean','sapphire','royal','emerald','nature'].includes(model)||['modern','elegant','graphite','tech'].includes(model)&&align!=='center')desired=4.2+band;else desired=model==='classic'?6:5.5;}else if(restored||!model&&source.pageDesignV57!=='plain'&&(!source.originalLayout&&!source.blankDocumentV66||source.pageDesignV57==='premium'))desired=align==='right'?12:6;if(custom)desired=Math.max(desired,Math.max(5,margin-custom.gap)+custom.width*25.4/144+1);const bottom=Math.min(desired,Math.max(1,margin-4.5));return {bottom:Math.round(bottom*100)/100,backing:bottom+0.01<desired};}
 function numberMarkup(source, index) { if (!source.showPageNumbers || source.originalLayout && !source.pageNumberOptions) {
     return codeMarkupV75(source, index) ? `<div class="page-number v75-fallback-number" style="bottom:5mm;right:${source.margins.right}mm;left:auto">${index + 1}${codeMarkupV75(source, index)}</div>` : '';
 } const o = pageNumberOptions(source.pageNumberOptions); if (o.position !== 'bottom' && codeMarkupV75(source, index))
     return `<div class="page-number v75-fallback-number" style="bottom:5mm;right:${source.margins.right}mm;left:auto">${ordinal(o.start + index, o.format)}${codeMarkupV75(source, index)}</div>`; if (o.position === 'current')
-    return codeMarkupV75(source, index) ? `<div class="page-number v75-fallback-number" style="bottom:5mm;right:${source.margins.right}mm;left:auto">${ordinal(o.start + index, o.format)}${codeMarkupV75(source, index)}</div>` : ''; const left = o.position === 'margin' ? (o.align === 'left' ? Math.max(1, source.margins.left / 3) + 'mm' : 'auto') : o.align === 'left' ? source.margins.left + 'mm' : o.align === 'right' ? 'auto' : '50%'; const right = o.position === 'margin' ? (o.align === 'left' ? 'auto' : Math.max(1, source.margins.right / 3) + 'mm') : o.align === 'right' ? source.margins.right + 'mm' : 'auto'; const pos = o.position === 'top' ? 'top:3mm;bottom:auto' : o.position === 'margin' ? 'top:50%;bottom:auto' : 'bottom:5mm'; return `<div class="page-number" style="${pos};left:${left};right:${right};transform:${o.align === 'center' && o.position !== 'margin' ? 'translateX(-50%)' : 'none'}">${ordinal(o.start + index, o.format)}${codeMarkupV75(source, index)}</div>`; }
+    return codeMarkupV75(source, index) ? `<div class="page-number v75-fallback-number" style="bottom:5mm;right:${source.margins.right}mm;left:auto">${ordinal(o.start + index, o.format)}${codeMarkupV75(source, index)}</div>` : ''; const left = o.position === 'margin' ? (o.align === 'left' ? Math.max(1, source.margins.left / 3) + 'mm' : 'auto') : o.align === 'left' ? source.margins.left + 'mm' : o.align === 'right' ? 'auto' : '50%'; const right = o.position === 'margin' ? (o.align === 'left' ? 'auto' : Math.max(1, source.margins.right / 3) + 'mm') : o.align === 'right' ? source.margins.right + 'mm' : 'auto'; const pos = o.position === 'top' ? 'top:3mm;bottom:auto' : o.position === 'margin' ? 'top:50%;bottom:auto' : `bottom:${footerPosition194(source,index,o.align).bottom}mm`; return `<div class="page-number${o.position==='bottom'?' mks192-safe-footer':''}${o.position==='bottom'&&footerPosition194(source,index,o.align).backing?' mks192-footer-backing':''}" style="${pos};left:${left};right:${right};transform:${o.align === 'center' && o.position !== 'margin' ? 'translateX(-50%)' : 'none'}">${ordinal(o.start + index, o.format)}${codeMarkupV75(source, index)}</div>`; }
 function updateInlineNumbers(page, source, index) { refreshListCounters(page); const o = pageNumberOptions(source.pageNumberOptions); page.querySelectorAll('[data-mks-page-number]').forEach(n => { n.contentEditable = 'false'; n.textContent = source.showPageNumbers && o.position === 'current' ? ordinal(o.start + index, o.format) : ''; }); }
-function applyPageDesignV57(page, source) {
-    applyBorder147(page,source);
-    if (source.originalLayout || source.pageDesignV57 === 'plain' || source.blankDocumentV66 && source.pageDesignV57 !== 'premium')
-        return;
-    page.classList.add('mks-premium-v57');
-    page.classList.toggle('mks-life-green-v128', source.component === 'life-project' && !source.noComponentV67);
+function applyPageDesignV57(page, source, restored=false) {
+    applyBorder147(page,restored?{...source,borderModelV147:undefined}:source);
+    if (!restored&&(source.pageDesignV57 === 'plain' || (source.originalLayout || source.blankDocumentV66) && source.pageDesignV57 !== 'premium')) return;
+    if(!restored){page.classList.add('mks-premium-v57');page.classList.toggle('mks-life-green-v128',source.component==='life-project'&&!source.noComponentV67);}
     page.querySelector(':scope > .mks-page-decor-v57')?.remove();
     const decor = document.createElement('div');
-    decor.className = 'mks-page-decor-v57';
+    decor.className = 'mks-page-decor-v57'+(restored&&source.component==='life-project'&&!source.noComponentV67?' mks194-green-border':'');
     decor.setAttribute('aria-hidden', 'true');
     decor.contentEditable = 'false';
     const top = Math.max(0, Math.min(3, source.margins.top - 3.5)), left = Math.max(0, Math.min(.85, source.margins.left - 4)), right = Math.max(0, Math.min(7, source.margins.right - 4)), bottom = Math.max(0, Math.min(1.2, source.margins.bottom - 4));
@@ -172,7 +171,7 @@ function renderSavedPagesV66(mount, source) {
         const isFirst = index === 0;
         const isLast = index === source.pages.length - 1;
         page.innerHTML = `<div class="page-flow">${isFirst ? (source.originalLayout ? originalBookHeader118(source) : headerHtml(source)) : ''}<div class="editor cols-${p.columns}${source.defaultFontV68 ? ' mks-v68-document' : ''}${source.legacyDesignV682 ? ' mks-v682-legacy' : ''}" data-editor-page="${escapeHtml(String(p.id))}" contenteditable="true" spellcheck="true">${p.html}</div></div><div class="floating-layer"></div>${numberMarkup(source, index)}${isLast && !source.originalLayout && source.showPersonalLogo && source.personalLogoDataUrl ? `<img class="personal-logo" src="${source.personalLogoDataUrl}" alt="Logo do professor">` : ''}`;
-        applyPageDesignV57(page, source);
+        applyPageDesignV57(page, source,p.defaultBorderV194===true&&!normalizeBorder(p.border));
         if (!source.originalLayout) {
             const e = page.querySelector('.editor');
             decorateQuestionPageV58(e, source.questionLinks, seenV58);

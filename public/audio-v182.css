@@ -104,3 +104,21 @@
 .mks189-audio.mks189-playlistview:not(.mks185-mobile-audio) :is(.mks182-track,.mks188-columns){grid-template-columns:20px minmax(0,1.7fr) minmax(0,.8fr) 52px 57px 32px 65px}
 .mks189-origin{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 @media(max-width:900px){.mks189-audio.mks189-playlistview:not(.mks185-mobile-audio) :is(.mks182-track,.mks188-columns){grid-template-columns:17px minmax(0,1fr) 37px 44px 27px 57px}.mks189-audio.mks189-playlistview:not(.mks185-mobile-audio) .mks189-origin{display:none!important}}
+
+/* V191: desktop Central only. Compact real waveform and reserve height for audio rows. */
+@media(min-width:901px){
+html:not(.mks190-phone) .mks189-audio:not(.mks185-mobile-audio){height:96dvh!important;max-height:96dvh!important}
+html:not(.mks190-phone) .mks189-audio:not(.mks185-mobile-audio)>header{padding:7px 12px!important;min-height:42px!important}
+html:not(.mks190-phone) .mks189-audio:not(.mks185-mobile-audio)>.mcs181-body{padding:5px!important;gap:4px!important}
+html:not(.mks190-phone) .mks189-audio:not(.mks185-mobile-audio) .mks188-toolbar{padding:4px!important;gap:4px!important}
+html:not(.mks190-phone) .mks189-audio:not(.mks185-mobile-audio) .mks182-listpanel{padding:5px!important;gap:4px!important}
+html:not(.mks190-phone) .mks189-audio:not(.mks185-mobile-audio) .mks182-player{padding:5px!important;gap:0!important}
+html:not(.mks190-phone) .mks189-audio:not(.mks185-mobile-audio) .mks182-now{grid-template-columns:minmax(155px,.9fr) minmax(0,1.6fr)!important;grid-template-areas:'info timeline' 'transport quick'!important;gap:3px 9px!important;padding:2px!important}
+html:not(.mks190-phone) .mks189-audio:not(.mks185-mobile-audio) .mks188-nowinfo{padding-right:0!important}
+html:not(.mks190-phone) .mks189-audio:not(.mks185-mobile-audio) .mks188-nowinfo>.mks188-icon.music{width:32px;height:32px;flex:none}
+html:not(.mks190-phone) .mks189-audio:not(.mks185-mobile-audio) .mks188-timeline{padding-right:34px;align-self:center}
+html:not(.mks190-phone) .mks189-audio:not(.mks185-mobile-audio) .mks188-timeline canvas{display:block!important;height:24px!important;width:100%}
+html:not(.mks190-phone) .mks189-audio:not(.mks185-mobile-audio) .mks182-now .mks182-play{width:36px!important;height:36px!important;min-height:36px!important}
+html:not(.mks190-phone) .mks189-audio:not(.mks185-mobile-audio) .mks188-folderheading{padding:4px 6px!important;gap:3px!important}
+html:not(.mks190-phone) .mks189-audio:not(.mks185-mobile-audio) .mks182-track{min-height:32px!important;padding:3px 5px!important}
+}
