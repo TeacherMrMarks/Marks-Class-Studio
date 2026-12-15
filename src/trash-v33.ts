@@ -1,3 +1,4 @@
+import {centralFetch204} from './auth';
 import {cloudJsonV57} from './cloud-json-v57';
 import {hashV64} from './workspace-transfer-v64';
 import {dataStorage,flushStorage} from './storage';
@@ -14,7 +15,7 @@ export function mergeTrash<T extends {id:string;updatedAt?:string}>(rows:TrashRe
  for(const r of rows){if(!r||!r.activity||r.activity.id!==r.id||purgedTrash122().has(r.id))continue;const old=map.get(r.id);if(!old||(!old.restoredId&&(r.restoredId||String(r.activity.updatedAt||'')>=String(old.activity.updatedAt||''))))map.set(r.id,r);}
  const result=[...map.values()];dataStorage.setItem(KEY,JSON.stringify(result));return result;
 }
-export async function trashRequest(body?:unknown,query=''){const r=await fetch(endpoint+query,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(55000)}:{cache:'no-store',signal:AbortSignal.timeout(55000)});return await cloudJsonV57(r,endpoint);}
+export async function trashRequest(body?:unknown,query=''){const r=await centralFetch204(endpoint+query,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(55000)}:{cache:'no-store',signal:AbortSignal.timeout(55000)});return await cloudJsonV57(r,endpoint);}
 let trashFlight113:Promise<any>|undefined;let confirmedTrash113=new Set<string>();
 export const hasRemoteTrash113=(id:string)=>confirmedTrash113.has(id);
 export function noteRemoteTrash113(id:string){confirmedTrash113.add(id);}

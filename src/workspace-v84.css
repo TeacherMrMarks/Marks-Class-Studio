@@ -416,3 +416,14 @@ html.v84-workspace .v84-chrome .v84-tools .quick-history button[title*="Refazer"
 .mks-formal-header201.formal-live203 .formal-right203::before{content:'';position:absolute;left:-6px;top:0;bottom:0;width:7px;cursor:ew-resize;touch-action:none;opacity:0;background:repeating-linear-gradient(to bottom,#8BA9C6 0 2px,transparent 2px 4px);border-radius:2px}
 .mks-formal-header201.formal-live203 .formal-row203:hover .formal-right203::before,.mks-formal-header201.formal-live203 .formal-row203:focus-within .formal-right203::before{opacity:1}
 @media print{.mks-formal-header201.formal-live203 .formal-right203::before{display:none!important}}
+
+/* V205: keep flyouts and their expanded sections inside the visible area. */
+@media screen {
+.ribbon-panel[data-viewport205]:not([hidden]){display:flex!important;flex-direction:column!important;align-items:stretch!important;scrollbar-width:auto!important;}
+html .top-chrome .ribbon-panel:not([hidden])>.tool-group{flex-shrink:0!important;min-height:0;}
+html .top-chrome .ribbon-panel .mks-submenu:not([hidden]){position:static!important;inset:auto!important;width:100%!important;min-width:0!important;max-width:100%!important;max-height:none!important;overflow:visible!important;display:grid!important;gap:3px!important;box-shadow:none!important;box-sizing:border-box!important;}
+html .top-chrome .ribbon-panel .mks-submenu button{white-space:normal!important;min-width:0!important;max-width:100%!important;}
+/* Native dialogs stay within available viewport; keep their existing internal scrolling. */
+dialog[open]{box-sizing:border-box;max-width:100dvw;max-height:100dvh;}
+html body dialog.modal.v31-dialog[open]>.v31-body{min-height:0;overflow-y:auto;overscroll-behavior:contain;}
+}
