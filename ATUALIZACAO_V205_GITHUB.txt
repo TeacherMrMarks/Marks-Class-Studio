@@ -1,0 +1,8 @@
+MARKS CLASS STUDIO — V205 (cumulativa V171–V205)
+Base: V204. Extraia e envie os arquivos mantendo os caminhos originais. Faça backup local antes e teste no Deploy Preview.
+- Menus do editor limitados à área visível, com rolagem interna e reposicionamento ao abrir submenus, redimensionar ou alternar tela cheia.
+- Menu Layout: todas as opções de colunas acessíveis, sem cortar os comandos abaixo.
+- Popover nativo quando disponível evita recorte por contêineres; fallback por posição fixa. Menus laterais móveis em fluxo preservados.
+- Limites básicos para diálogos nativos, mantendo rolagem interna existente.
+- V204: autenticação, armazenamento e sincronização preservados sem alterações de lógica.
+Validação: módulo TypeScript compilado isoladamente; teste Chromium com marcação real do menu Layout e CSS da base em 1366x260, 1366x550, 1366x768, 800x400 e 390x280. Seis opções alcançáveis e redimensionamento verificado. Não equivale ao build completo ou teste de todas as janelas do sistema.
