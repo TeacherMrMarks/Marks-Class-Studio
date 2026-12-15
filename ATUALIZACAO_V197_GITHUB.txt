@@ -1,0 +1,4 @@
+MARKS CLASS STUDIO V197 — atualização cumulativa V171–V197
+Base: V196. Extraia na raiz do repositório e substitua os arquivos. Faça backup e teste o permalink.
+Quadro branco: 10 páginas iniciais, paisagem, fonte 72, painel de ferramentas móvel e oculto, rascunho local separado, registro manual em Documentos e PDF de todas as páginas. O rascunho é incluído no backup. F11 normal não ativa o quadro. O PDF continua A4 paisagem.
+Mais ações: janela centralizada, botão X visível e transferência entre Documentos e Atividades, preservando ID, conteúdo, versões e vínculos. Rascunho automático do quadro permanece neste navegador e no backup completo; Salvar registra em Documentos, PDF é separado.

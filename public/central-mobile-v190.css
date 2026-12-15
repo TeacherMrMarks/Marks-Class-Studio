@@ -130,3 +130,8 @@
 .mks190-phone .v45-montage[data-mks190] .v174-mont-row-actions button:last-child,.mks190-phone .v45-montage[data-mks190]>.v45-mont-actions>[data-mont-send]{background:#1964b5!important;color:#fff!important;border-color:#1964b5!important;}
 .mks190-phone .v45-montage[data-mks190] .v174-mont-row-actions button[aria-pressed='true']{background:#e0f3e7!important;color:#17613d!important;border-color:#a3d5b4!important;}
 .mks190-phone .v45-montage[data-mks190] button:disabled{opacity:.55;}
+
+/* V196 — match Central player on the phone browser; installed App excluded. */
+.mks190-phone .mks189-audio[data-mks190]:not(.mks185-mobile-audio) .mks182-now{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:'info' 'timeline' 'transport' 'quick'!important;gap:2px!important;padding:3px!important}
+.mks190-phone .mks189-audio[data-mks190]:not(.mks185-mobile-audio) .mks189-quick{justify-content:center!important}
+.mks190-phone .mks189-audio[data-mks190]:not(.mks185-mobile-audio) .mks188-timeline canvas{display:block!important;height:17px!important}
