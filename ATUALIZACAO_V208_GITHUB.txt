@@ -1,0 +1,11 @@
+MARKS CLASS STUDIO V208 — atualização incremental sobre V207
+
+Aplique somente sobre a V207 completa (V205 + V206 + V207). Extraia e preserve public/ e src/; substitua os arquivos correspondentes. Não apague os demais arquivos do repositório.
+
+Correções: recuperação de conexão IndexedDB de mídias e armazenamento da Central sem alteração de nome/schema; preparação pesada fora da inicialização, preparação automática de mídias ao abrir biblioteca após 45 segundos se o player estiver parado, ou manual no painel; pastas hierárquicas, todos os vídeos, pesquisa ampla, ações de administração agrupadas e layout responsivo; histórico de edição por documento durante a sessão, sem limite numérico, preservando proteção por página.
+
+Não alterados: src/auth.ts, motor de sincronização, sessão, correção de cartões e servidor do app. O armazenamento local da Central foi alterado apenas para reabrir conexão e repetir gravação quando possível.
+
+Validação: node --check nos JS modificados; teste simulado de conexão encerrada no cache de mídias passou; tsc --noEmit apresenta os mesmos erros de dependências ausentes da V207. Build completo, App real e sincronização Netlify não validados. Sem miniaturas reais de vídeo nem histórico persistente após recarregar o navegador. O app continua exigindo autorização válida; permalinks de preview possuem origem distinta, dados locais e autorização não são compartilhados com o domínio de produção.
+
+Teste primeiro em Deploy Preview. Confira acesso, contadores, sincronização verde, leitura/gravação e edição/desfazer/refazer, proteção de páginas e biblioteca. Não limpe armazenamento nem importe backup para resolver contador zerado. Se falhar, mantenha/retorne ao último deploy funcional. Cache offline é preservado na mesma origem e perfil do navegador, se não removido pelo sistema e com autorização válida.
