@@ -1,0 +1,12 @@
+MARKS CLASS STUDIO V190 — atualização cumulativa V171–V190
+
+FOCO EXCLUSIVO: Central do Professor acessada pelo navegador de celular.
+A nova camada central-mobile-v190.js/css é carregada somente no index administrativo e verifica o ambiente de telefone. Não altera o App/PWA nem o layout da Central no PC/Chromebook. Os módulos originais de áudio, horários, montagem, dados e sincronização da V189 permanecem byte a byte iguais.
+
+Biblioteca: navegação em coluna única com categorias e subpastas recolhíveis, barra de ferramentas reduzida, opções de backup/download/atualização no menu Mais, lista de faixas acima do player compacto conforme a última prévia da Central móvel. As ações originais de gerenciamento, reprodução e playlist permanecem disponíveis.
+School Schedule: tabela com cinco dias na largura da tela, seletor Semana/Segunda a Sexta para edição ampliada, identificação e logomarca recolhíveis, ações de PDF, projeção, cores e alarmes preservadas.
+Montar atividade: banco e sequência em fluxo vertical, filtros e opções recolhíveis, botões compactos e ações originais mantidas.
+
+Validação isolada no Chromium: quatro tamanhos de celular (320x568, 375x667, 414x896, 896x414), Central desktop 1280x800 e App simulado 414x896. Áudio WAV de teste, catálogo/API simulados; quadro de horários real com adapter de dados simulado; montagem com estrutura HTML original e questões/ações de teste. Build completo, Safari/iPhone físico, editor completo e comunicação real com Netlify ainda não validados. Nenhuma migração de dados necessária.
+
+Substitua os arquivos correspondentes no repositório; preserve os demais. Inclui a atualização cumulativa anterior. Após publicar, recarregue a Central e confira V190.
