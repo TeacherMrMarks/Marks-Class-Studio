@@ -19,7 +19,7 @@ export function borderImage147(model:BorderModel147,m:Margin147,land=false){
  break;}}
  // Clip decorative artwork to the printable margin bands, never over the body/header.
  const innerX=Math.max(l,Math.min(w/2-1,m.left)),innerY=Math.max(t,Math.min(h/2-1,m.top,7));const innerR=Math.min(r,Math.max(w/2+1,w-m.right)),innerB=Math.min(b,Math.max(h/2+1,h-m.bottom));
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><defs><clipPath id="margin"><path clip-rule="evenodd" d="M0 0H${w}V${h}H0Z M${innerX} ${innerY}H${innerR}V${innerB}H${innerX}Z"/></clipPath></defs><g clip-path="url(#margin)">${art}</g></svg>`;
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}mm" height="${h}mm" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><defs><clipPath id="margin"><path clip-rule="evenodd" d="M0 0H${w}V${h}H0Z M${innerX} ${innerY}H${innerR}V${innerB}H${innerX}Z"/></clipPath></defs><g clip-path="url(#margin)">${art}</g></svg>`;
  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
 }
 export function applyBorder147(page:HTMLElement,source:Source147){
