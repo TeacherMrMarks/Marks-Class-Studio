@@ -436,3 +436,12 @@ html body dialog.modal.v31-dialog[open]>.v31-body{min-height:0;overflow-y:auto;o
  html.v84-workspace:not(.board197):not(.mks-phone141) .v84-chrome:not(.v84-focus) .topbar>.brand{width:100%!important;max-width:100%!important;}
  html.v84-workspace:not(.board197):not(.mks-phone141) .v84-chrome #fixedRulerTrack .ruler-shell{left:0!important;}
 }
+
+/* V215 — independent editing hosts: no screen-only visual separator is added
+   to the PDF. The separator and spacing live in the serialized page markup. */
+.page.mks215-page>.page-flow>.editor{column-count:auto!important;column-width:auto!important;}
+.page.mks215-page .mks215-lane{max-width:100%;overflow:hidden;overflow-wrap:break-word;}
+#pagesMount .mks215-lane:focus{outline:none;}
+.page.mks215-page .mks215-lane img,.page.mks215-page .mks215-lane table{max-width:100%;}
+.page.mks215-page .mks215-lane .image-placeholder{max-width:100%;}
+#columnDivider215[hidden]{display:none!important;}

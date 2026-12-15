@@ -67,6 +67,7 @@ function meaningful(n:Node):boolean{if(n instanceof Element)return !!plain(n)||n
 // Reuse the existing paginated locations whenever possible; only relocate when
 // the sheet is no longer at the selected document boundary. No student content is replaced.
 export function reconcileSheetV62(roots:HTMLElement[],raw:unknown,links:Record<string,Link>={}):boolean{
+ roots=roots.flatMap(r=>{const lanes=[...r.querySelectorAll<HTMLElement>(':scope > .mks215-columns > .mks215-lane')];return lanes.length?lanes:[r];});
  if(!roots.length)return false;const config=normalizeSheetV62(raw);const old=roots.flatMap(r=>[...r.querySelectorAll<HTMLElement>(rowSelector)]);let changed=false;
  if(!config||config.position==='cut'){for(const row of old){row.remove();changed=true;}return changed;}
  const desired=createSheetRowsV632(sheetQuestionsV62(config,roots,links));
