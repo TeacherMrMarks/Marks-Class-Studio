@@ -68,7 +68,7 @@
  // V184: independent of the device's notification subscription.
  if(window.mksAlertPanel183){const panelPref=check('Mostrar Central de Alertas na tela inicial',window.mksAlertPanel183.get());panelPref.row.classList.add('mcs-alert-pref183');panelPref.input.addEventListener('change',()=>window.mksAlertPanel183.set(panelPref.input.checked));const hint=el('small','Ocultar os cartões não desativa os alarmes, os avisos no topo nem as notificações com a tela bloqueada.');hint.className='mcs-alert-pref-hint183';settings.append(panelPref.row,hint);settings.addEventListener('close',()=>{panelPref.input.checked=window.mksAlertPanel183.get();});}
  if(window.mksOpenAppAlarms183)settings.append(btn('Alarmes no aplicativo',()=>{settings.close();window.mksOpenAppAlarms183();}));
- settings.append(btn('Fechar',()=>settings.close()));document.body.append(settings);
+ settings.append(btn('Armazenamento offline',()=>{settings.close();void window.mksVideo206?.storage();}),btn('Fechar',()=>settings.close()));document.body.append(settings);
  const gear=btn('',()=>settings.showModal());gear.id='homeSettings138';gear.title='Configurações';gear.setAttribute('aria-label','Configurações');gear.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="m9 3-1 3-3 1-2 4 2 2v3l3 2 1 3h6l1-3 3-2v-3l2-2-2-4-3-1-1-3Z"/></svg>';
  document.getElementById('homeRefresh126')?.after(gear);
  [...home.children].sort((a,b)=>a.textContent.trim().localeCompare(b.textContent.trim(),'pt-BR',{sensitivity:'base'})).forEach(b=>home.append(b));
