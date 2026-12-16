@@ -1,0 +1,26 @@
+MARKS CLASS STUDIO — V219
+Atualização incremental sobre a V218. Extraia o ZIP e copie os arquivos nos
+mesmos caminhos do GitHub. Não apague outros arquivos nem limpe o cache.
+
+Único ajuste de funcionalidade: barra flutuante de imagens no editor.
+- Seis controles: mover, movimentação/camadas, recortar, alinhamento,
+  opções avançadas e excluir.
+- Movimentação/camadas contém os quatro comandos originais:
+  página anterior, próxima página, trazer à frente, enviar para trás.
+- Alinhamento contém os três comandos originais: esquerda, centro e direita.
+- Barra ajustada à largura visível da imagem, com quebra de linha automática
+  para imagens estreitas; acompanha movimento, redimensionamento e zoom.
+- Menus usam o posicionamento seguro existente; barra desaparece ao sair
+  da seleção. Caixas de texto e comandos de imagem permanecem intactos.
+
+Todos os recursos da V218 são preservados, inclusive o armazenamento offline
+automático na Central e no aplicativo, as mídias e os registros locais e a
+restrição de preparação automática ao endereço oficial publicado.
+Somente os identificadores de versão e caches públicos da interface foram
+atualizados para V219, sem apagar os bancos de dados de conteúdo.
+
+Validação: sintaxe dos arquivos modificados, teste isolado da lógica de
+posicionamento em cinco larguras, zoom, limites do viewport e acionamento
+dos sete comandos agrupados; comparação com o ZIP V218.
+O build completo e a renderização real da interface precisam ser testados
+no Permalink: o executável Chromium do ambiente está indisponível.
