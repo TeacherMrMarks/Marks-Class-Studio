@@ -523,3 +523,12 @@ html:not([data-mks-theme="original"]) :is(.modal,.sidebar,.top-chrome) :focus-vi
 @media print{#pagesMount .editor :is(.qb-number,.v69-legacy-number)[data-q-display116]::after{content:none!important;display:none!important}}
 
 .qb-compact122 > div:first-child > small,.qb-compact122 .v69-skill-list {display:none!important;}
+
+/* V227: question tabs retain their independent controls and never overlap with a scrollbar. */
+#questionsDialog .qb-tab-row{display:flex!important;align-items:center!important;flex-wrap:wrap!important;overflow-x:hidden!important;overflow-y:auto!important;max-height:24dvh;min-height:36px;flex-shrink:0!important;padding:4px 8px 7px!important;gap:5px!important;scrollbar-width:thin;box-sizing:border-box}
+#questionsDialog .qb-tab-row :is(#qbExtraList,.qb-legacy-tabs){flex:1 1 auto!important;min-width:0!important;max-width:100%!important;flex-wrap:wrap!important;overflow:visible!important;gap:4px!important}
+#questionsDialog .qb-tab-row button{max-width:100%;white-space:normal!important;min-height:28px!important;flex:0 0 auto!important;overflow-wrap:anywhere;line-height:1.15}
+#questionsDialog .qa227-trigger{display:inline-flex!important;align-items:center;justify-content:center;white-space:nowrap!important;color:#165c90!important;background:#e5f2ff!important;border:1px solid #adcce7!important;border-radius:5px!important;min-height:30px}
+#questionsDialog #qbAudio227{margin-right:4px}
+#questionsDialog #qbList .qb-card116 .card-actions{max-width:55%;flex-wrap:wrap!important}
+@media(max-width:650px){#questionsDialog #qbList .qb-card116 .card-actions{max-width:100%}}
