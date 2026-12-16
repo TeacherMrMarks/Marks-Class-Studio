@@ -1,0 +1,32 @@
+MARKS CLASS STUDIO — V218
+Atualização incremental sobre a V217 aprovada. Extraia o ZIP e copie os arquivos
+para os mesmos caminhos do repositório. Não apague os arquivos antigos, o banco
+da nuvem ou o armazenamento local. Publique pelo fluxo habitual GitHub/Netlify.
+
+- Preparação offline automática no endereço oficial marks-class-studio.netlify.app,
+  em segundo plano enquanto a Central ou o App estiver aberto e online.
+- Permalinks e outros domínios de teste não executam o download automático integral.
+- Aproveita IndexedDB e cópias locais existentes; consulta catálogos e baixa mídias
+  novas ou ausentes. Registros do acervo móvel usam a data de atualização.
+- A consulta inicial da Central passa a pedir manifestos de atividades, imagens e
+  questões, reduzindo o transporte dos registros já conhecidos. Filas antigas são
+  mantidas, inclusive para alterações locais e reconexões.
+- Configurações > Armazenamento offline: indica progresso, armazenamento confirmado,
+  pendências e limites. Retirados os atalhos de preparação manual de mídia; mantido
+  o recurso de download de pastas de vídeo na Central.
+- Cache do quadro escolar, registros pedagógicos e lista da semana atual no App;
+  PDF pode ser gerado localmente com os dados preparados. O mecanismo de PDFs
+  semanais preexistente permanece disponível.
+- Cache dos arquivos públicos do editor na Central. Reabertura offline no mesmo
+  separador com sessão validada nas últimas 24 horas; novo login precisa de internet.
+  Nenhuma resposta privada de API é interceptada pelo service worker.
+- Respeita limites e pausas do navegador. Não promete sincronizar quando o App está
+  fechado; funções exclusivamente remotas (autenticação, notificações remotas,
+  determinados envios e gravações pedagógicas) continuam exigindo internet.
+- Não altera o layout do editor, mapa, bibliotecas, scanner ou motor de geração PDF.
+
+Validação realizada: sintaxe JS/TS, teste isolado de cache (mídia reaproveitada,
+mídia nova transferida, pausa e desativação automática em Permalink) e integridade
+do ZIP. Build completo não executado: dependência indisponível no ambiente.
+É necessário testar o deploy, o funcionamento offline real no iPhone e no PC,
+especialmente após a primeira preparação. Não limpar o cache antes desse teste.
