@@ -6,7 +6,7 @@ import type {jsPDF} from 'jspdf';
 export type PrintV68={id:string;documentCode:string;title:string;pageCount:number;};
 const endpoint='/.netlify/functions/scanner-v68';
 declare const __MKS_SITE_URL__:string;
-function permanentApp230(){const configured=__MKS_SITE_URL__.startsWith('https://')?new URL(__MKS_SITE_URL__).origin:location.origin;const stable=/--.+\.netlify\.app$/i.test(new URL(configured).hostname)?'https://marks-class-studio.netlify.app':configured;return stable+endpoint+'?modo=app';}
+function permanentApp230(){const configured=__MKS_SITE_URL__.startsWith('https://')?new URL(__MKS_SITE_URL__).origin:location.origin;const stable=/--.+\.netlify\.app$/i.test(new URL(configured).hostname)?'https://marks-class-studio.netlify.app':configured;return stable+'/app.html?modo=app';}
 const permalink129=(origin:string)=>/^[a-f0-9]{24}--[^.]+\.netlify\.app$/i.test(new URL(origin).hostname);
 const refreshLink129=(link:string)=>{const u=new URL(link);u.searchParams.set('_mks_refresh',APP_VERSION+'-'+Date.now());return u.href;};
 async function verifyScanner129(){const r=await fetch(endpoint+'?_mks_refresh='+Date.now(),{cache:'no-store',credentials:'same-origin'});if(!r.ok||r.headers.get('X-MKS-App-Version')!==APP_VERSION)throw Error('O endereço atual não está servindo o Scanner '+APP_VERSION+'. Abra a Central no deploy atualizado antes de gerar o link.');}

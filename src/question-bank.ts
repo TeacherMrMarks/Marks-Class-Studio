@@ -39,37 +39,91 @@ const pendingQuestions=()=>readRows(pendingKey);
 function writeRows(key:string,rows:Question[]){dataStorage.setItem(key,JSON.stringify(rows));}
 function putLocal(q:Question,pending=true){writeRows(cacheKey,[q,...localQuestions().filter(x=>x.id!==q.id)]);if(pending)writeRows(pendingKey,[q,...pendingQuestions().filter(x=>x.id!==q.id)]);}
 // V55: durable outbox; a rejected or conflicting write is never silently acknowledged.
-export const questionPendingCount=()=>pendingQuestions().length;
+let pendingRaw232:string|null|undefined,pendingCount232=0;
+export function questionPendingCount(){const raw=dataStorage.getItem(pendingKey);if(raw!==pendingRaw232){pendingRaw232=raw;try{pendingCount232=JSON.parse(raw||'[]').length||0;}catch{pendingCount232=0;}}return pendingCount232;}
 export const pendingQuestionBackup=()=>structuredClone(pendingQuestions());
-let syncFlight:Promise<void>|null=null;
-async function syncPending(){if(syncFlight)return syncFlight;syncFlight=(async()=>{
- if(!pendingQuestions().length)return;
+// V232: isolate failed records, retain the exact copies for explicit reconciliation.
+type Conflict232={local:Question;remote:Question;reason:string};
+const conflicts232=new Map<string,Conflict232>();
+const nextTry232=new Map<string,{stamp:string;at:number;reason:string}>();
+let bankRead232=false;
+export const questionBankRead232=()=>bankRead232;
+export const questionConflicts232=()=>{if(!conflicts232.size)return [];const queue=pendingQuestions();return [...conflicts232.values()].filter(c=>queue.some(q=>q.id===c.local.id&&q.updatedAt===c.local.updatedAt));};
+export function retryQuestionQueue232(){nextTry232.clear();}
+let syncFlight:Promise<void>|null=null;let resolving232=false;
+async function syncPending(){if(resolving232)throw Error('Conferência de questão em andamento.');if(syncFlight)return syncFlight;syncFlight=(async()=>{
+ const queue=pendingQuestions();if(!queue.length)return;
  if(!await flushStorage())throw Error('Fila local de questões não confirmada.');
- const failures:string[]=[];for(const q of pendingQuestions()){try{
-  const result=await api({...q,action:'save',restore:true});
-  if(result.deleted){writeRows(cacheKey,localQuestions().filter(x=>x.id!==q.id));writeRows(pendingKey,pendingQuestions().filter(x=>x.id!==q.id));if(!await flushStorage())throw Error('Exclusão local não confirmada.');continue;}if(!result.data||result.data.id!==q.id||result.data.updatedAt!==q.updatedAt|| !keyMetaAckV57(q,result.data))throw Error('Conflito ou confirmação inválida no banco: '+(q.name||q.id)+'. Cópia local preservada.');
-  const latest=pendingQuestions().find(x=>x.id===q.id);
-  if(latest&&JSON.stringify(latest)===JSON.stringify(q)){
-   putLocal(q,false); // keep original rich fields even if the older server normalizes the response
-   writeRows(pendingKey,pendingQuestions().filter(x=>x.id!==q.id));
-   if(!await flushStorage()){putLocal(q);throw Error('Confirmação local pendente.');}
-  }
- }catch(e){failures.push((q.name||q.id)+': '+error(e));}}
+ const failures:string[]=[];for(const q of queue){
+  const previous=nextTry232.get(q.id);if(previous&&previous.stamp===q.updatedAt&&Date.now()<previous.at){failures.push((q.name||q.id)+': '+previous.reason);continue;}
+  try{
+   const result=await api({...q,action:'save',restore:true});
+   if(result.deleted){writeRows(cacheKey,localQuestions().filter(x=>x.id!==q.id));writeRows(pendingKey,pendingQuestions().filter(x=>x.id!==q.id));if(!await flushStorage())throw Error('Exclusão local não confirmada.');nextTry232.delete(q.id);conflicts232.delete(q.id);continue;}
+   const equivalent=result.data?.id===q.id&&result.data.updatedAt!==q.updatedAt&&sameContent232(q,result.data);
+   const reason=equivalent?'':ackIssue232(q,result.data);
+   if(reason){if(result.data?.id===q.id)conflicts232.set(q.id,{local:q,remote:result.data,reason});throw Error(reason+' · cópia local preservada.');}
+   const latest=pendingQuestions().find(x=>x.id===q.id);
+   if(latest&&JSON.stringify(latest)===JSON.stringify(q)){
+    putLocal(equivalent?result.data:q,false);
+    writeRows(pendingKey,pendingQuestions().filter(x=>x.id!==q.id));
+    if(!await flushStorage()){putLocal(q);throw Error('Confirmação local pendente.');}
+   }
+   nextTry232.delete(q.id);conflicts232.delete(q.id);
+  }catch(e){const reason=error(e);nextTry232.set(q.id,{stamp:q.updatedAt,at:Date.now()+(conflicts232.has(q.id)?300000:30000),reason});failures.push((q.name||q.id)+': '+reason);}
+  await new Promise<void>(resolve=>setTimeout(resolve,0));
+ }
  if(failures.length)throw Error('Questões pendentes: '+failures.length+' — '+failures.slice(0,3).join(', '));
 })().finally(()=>syncFlight=null);return syncFlight;}
 export function flushQuestionQueueV81(){return syncPending();}
+// Only reconcile different timestamps automatically when every substantive field matches exactly.
+function sameContent232(a:Question,b:Question){
+ const content=(q:Question)=>{const {updatedAt,questionCodeV68,...rest}=stableQuestionV682(q);return rest;};
+ const ordered=(v:any):any=>Array.isArray(v)?v.map(ordered):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>[k,ordered(v[k])])):v;
+ return JSON.stringify(ordered(content(a)))===JSON.stringify(ordered(content(b)));
+}
+function ackIssue232(q:Question,r:Question|undefined):string{
+ if(!r||r.id!==q.id)return 'Confirmação sem o ID esperado';
+ if(r.updatedAt!==q.updatedAt)return 'Versões divergentes (local '+q.updatedAt+'; nuvem '+r.updatedAt+')';
+ if(!keyMetaAckV57(q,r))return 'Metadados divergentes: '+keyMetaDiff232(q,r);
+ if(q.html!==r.html)return 'Conteúdo HTML divergente';
+ return '';
+}
+export async function resolveQuestion232(id:string,useLocal:boolean){
+ if(resolving232)throw Error('Já existe uma conferência em andamento.');
+ if(syncFlight)await syncFlight.catch(()=>{});if(exportFlight)await exportFlight.catch(()=>{});if(resolving232)throw Error('Já existe uma conferência em andamento.');resolving232=true;try{
+ const c=questionConflicts232().find(x=>x.local.id===id);if(!c)throw Error('Conflito não está mais pendente. Sincronize novamente.');
+ const current=await cloudJsonV57(await centralFetch204(endpoint+'?item218='+encodeURIComponent(id),{cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(25000)}),endpoint);
+ if(!current.data||JSON.stringify(current.data)!==JSON.stringify(c.remote))throw Error('A versão na nuvem mudou. Sincronize novamente antes de escolher.');
+ const check=()=>{const q=pendingQuestions().find(x=>x.id===id);if(!q||JSON.stringify(q)!==JSON.stringify(c.local))throw Error('A questão local mudou. Feche o editor e sincronize novamente.');};
+ check();
+ // Archive both originals locally before any deliberate choice, independent of the downloaded diagnostic.
+ const key='mcs-question-conflict-v232:'+id+':'+Date.now();dataStorage.setItem(key,JSON.stringify({local:c.local,remote:c.remote,reason:c.reason}));
+ if(!await flushStorage([key]))throw Error('Não foi possível confirmar a cópia de segurança. Nenhuma escolha aplicada.');
+ check();
+ let chosen=c.remote;
+ if(useLocal){const next={...c.local,updatedAt:new Date(Math.max(Date.now(),Date.parse(c.remote.updatedAt)+1,Date.parse(c.local.updatedAt)+1)).toISOString()};
+  const j=await api({...next,action:'save',restore:true,expected232:c.remote.updatedAt});
+  const reason=ackIssue232(next,j.data);if(reason||j.deleted||j.conflict232)throw Error('Escolha não confirmada: '+(reason||'versão alterada na nuvem'));
+  chosen=next;
+ }
+ check();
+ putLocal(chosen,false);writeRows(pendingKey,pendingQuestions().filter(x=>x.id!==id));
+ if(!await flushStorage()){putLocal(c.local);throw Error('Confirmação local pendente. As cópias foram mantidas.');}
+ conflicts232.delete(id);nextTry232.delete(id);window.dispatchEvent(new Event('mks-v77-bank-ready'));
+ }finally{resolving232=false;}
+}
 let exportFlight:Promise<Question[]>|null=null;
-export function exportQuestions():Promise<Question[]>{if(exportFlight)return exportFlight;exportFlight=(async()=>{
- let pendingError:unknown;try{await syncPending();}catch(e){pendingError=e;}
+export function exportQuestions():Promise<Question[]>{if(resolving232)return Promise.reject(Error('Conferência de questão em andamento.'));if(exportFlight)return exportFlight;exportFlight=(async()=>{
+ 
  const response:{data:Question[];deletedIds:string[]}={data:[],deletedIds:[]};const local218=new Map(localQuestions().map(q=>[q.id,q]));let cursor='';const seen=new Set<string>();do{const part=await cloudJsonV57(await centralFetch204(endpoint+'?transport=218&cursor='+encodeURIComponent(cursor),{cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(25000)}),endpoint);if(!Array.isArray(part.data)||!Array.isArray(part.deletedIds))throw Error('Página incompleta do banco.');for(const row of part.data){if(row?.deferred218!==true){response.data.push(row);continue;}const local=local218.get(row.id);if(local&&typeof row.updatedAt==='string'&&row.updatedAt===local.updatedAt){response.data.push(local);continue;}const item=await cloudJsonV57(await centralFetch204(endpoint+'?item218='+encodeURIComponent(row.id),{cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(25000)}),endpoint);if(!item.data||item.data.id!==row.id||item.data.updatedAt!==row.updatedAt)throw Error('Questão alterada durante a consulta. Tente novamente.');response.data.push(item.data);}response.deletedIds.push(...part.deletedIds);if(part.next===null||part.next===undefined)break;if(typeof part.next!=='string'||seen.has(part.next))throw Error('Cursor inválido.');seen.add(part.next);cursor=part.next;}while(true);if(!Array.isArray(response.data)||!Array.isArray(response.deletedIds))throw Error('Resposta incompleta do banco de questões. Cópia local preservada.');
  const remote:Question[]=response.data.map(stableQuestionV682);const deleted=new Set<string>(response.deletedIds);const local=localQuestions();const queued=pendingQuestions();const map=new Map(remote.filter(q=>!deleted.has(q.id)).map(q=>[q.id,q]));
  const todo=new Map(queued.filter(q=>!deleted.has(q.id)).map(q=>[q.id,q]));
  for(const q of local){const r=map.get(q.id);if(deleted.has(q.id)){if(todo.has(q.id))map.set(q.id,q);continue;}if(!r||q.updatedAt>r.updatedAt)map.set(q.id,q);if(!r||q.updatedAt>r.updatedAt)todo.set(q.id,q);}
  for(const q of queued)if(!deleted.has(q.id))map.set(q.id,q);
- for(const [id,q] of map){if(deleted.has(id)||remote.some(r=>r.id===id&&r.updatedAt>q.updatedAt))continue;const next=defaultQuestionPointsV77(q);if(JSON.stringify(next)!==JSON.stringify(q)){next.updatedAt=new Date().toISOString();map.set(id,next);todo.set(id,next);}}
+ for(const [id,q] of map){if(deleted.has(id)||todo.has(id)||remote.some(r=>r.id===id&&r.updatedAt>q.updatedAt))continue;const next=defaultQuestionPointsV77(q);if(JSON.stringify(next)!==JSON.stringify(q)){next.updatedAt=new Date().toISOString();map.set(id,next);todo.set(id,next);}}
  writeRows(cacheKey,[...map.values()]);writeRows(pendingKey,[...todo.values()]);
  if(!await flushStorage())throw Error('Não foi possível confirmar a cópia local.');
- window.dispatchEvent(new Event('mks-v77-bank-ready'));await syncPending();if(pendingQuestions().length)throw pendingError||Error('Ainda há questões pendentes.');return localQuestions();
+ bankRead232=true;window.dispatchEvent(new Event('mks-v77-bank-ready'));await syncPending();if(pendingQuestions().length)throw Error('Ainda há questões pendentes.');return localQuestions();
 })().finally(()=>exportFlight=null);return exportFlight;}
 
 export async function importQuestions(rows:unknown,sanitize:(s:string)=>string){if(rows===undefined)return;if(!Array.isArray(rows))throw new Error('Banco de questões inválido no backup.');for(const q of rows){if(!q||typeof q.id!=='string'||! /^[\w-]{1,100}$/.test(q.id)||typeof q.html!=='string'||!q.html.trim())throw new Error('Questão inválida no backup.');const restored={...q,extraQuestions:Array.isArray(q.extraQuestions)?q.extraQuestions.slice(0,50).map((x:Question)=>{if(!x||typeof x.html!=='string'||typeof x.id!=='string'||typeof x.answer!=='string')throw new Error('Questão adicional inválida no backup.');return {...x,extraQuestions:undefined,html:sanitize(x.html),subquestions:Array.isArray(x.subquestions)?x.subquestions.slice(0,50).map(y=>({...y,prompt:sanitize(String(y.prompt||'')),alternatives:Array.isArray(y.alternatives)?y.alternatives.slice(0,10).map(a=>sanitize(String(a))):[]})):undefined};}):undefined,html:sanitize(q.html),subquestions:Array.isArray(q.subquestions)?q.subquestions.slice(0,50).map((x:Subquestion)=>({...x,prompt:sanitize(String(x.prompt||'')),alternatives:Array.isArray(x.alternatives)?x.alternatives.slice(0,10).map(a=>sanitize(String(a))):[]})):undefined} as Question;const old=localQuestions().find(x=>x.id===restored.id);if(!old||old.updatedAt<restored.updatedAt)putLocal(restored);}}
@@ -108,6 +162,16 @@ export function matchesQuestion(q:Question,query:string){const hay=norm([...(q.e
 type RichKeyV57={answerHtml?:string;justificationHtml?:string};
 function richMetaV57(q:Question):RichKeyV57[]{try{const d=new DOMParser().parseFromString(q.html,'text/html');const raw=d.querySelector('.qb-structured')?.getAttribute('data-mks-key-v57');const parsed=raw?JSON.parse(raw):[];return Array.isArray(parsed)?parsed.map(x=>({answerHtml:typeof x?.answerHtml==='string'?x.answerHtml:undefined,justificationHtml:typeof x?.justificationHtml==='string'?x.justificationHtml:undefined})):[];}catch{return [];}}
 function keyMetaAckV57(local:Question,remote:Question):boolean{if((local.cefrV115||'')!==(remote.cefrV115||'')||JSON.stringify((local.subquestions||[]).map(q=>q.cefrV115||''))!==JSON.stringify((remote.subquestions||[]).map(q=>q.cefrV115||'')))return false;if(local.contentUpdatedV113!==remote.contentUpdatedV113||JSON.stringify(local.variantsV113||{})!==JSON.stringify(remote.variantsV113||{}))return false;if(local.pointsV68!==remote.pointsV68||JSON.stringify((local.subquestions||[]).map(s=>s.pointsV68??null))!==JSON.stringify((remote.subquestions||[]).map(s=>s.pointsV68??null)))return false;if(JSON.stringify(languageSkillsV68(local))!==JSON.stringify(languageSkillsV68(remote)))return false;const own=richMetaV57(local);if(own.length&&JSON.stringify(own)!==JSON.stringify(richMetaV57(remote)))return false;return (local.extraQuestions||[]).every(child=>{const match=remote.extraQuestions?.find(x=>x.id===child.id);return !!match&&keyMetaAckV57(child,match);});}
+function keyMetaDiff232(local:Question,remote:Question):string{
+ const fields:string[]=[];const same=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b);
+ if((local.cefrV115||'')!==(remote.cefrV115||'')||!same((local.subquestions||[]).map(q=>q.cefrV115||''),(remote.subquestions||[]).map(q=>q.cefrV115||'')))fields.push('níveis CEFR');
+ if(local.contentUpdatedV113!==remote.contentUpdatedV113||!same(local.variantsV113||{},remote.variantsV113||{}))fields.push('variações/data de conteúdo');
+ if(local.pointsV68!==remote.pointsV68||!same((local.subquestions||[]).map(q=>q.pointsV68??null),(remote.subquestions||[]).map(q=>q.pointsV68??null)))fields.push('pontuação');
+ if(!same(languageSkillsV68(local),languageSkillsV68(remote)))fields.push('habilidades linguísticas');
+ const own=richMetaV57(local);if(own.length&&!same(own,richMetaV57(remote)))fields.push('gabarito formatado');
+ for(const child of local.extraQuestions||[]){const r=remote.extraQuestions?.find(x=>x.id===child.id);if(!r||!keyMetaAckV57(child,r))fields.push('questão adicional '+(child.name||child.id)+(r?' ('+keyMetaDiff232(child,r)+')':''));}
+ return fields.join(', ')||'campos não confirmados';
+}
 function keyFieldsV57(q:Question):RichKeyV57{return {...richMetaV57(q)[0],...(typeof q.answerHtml==='string'?{answerHtml:q.answerHtml}:{}),...(typeof q.justificationHtml==='string'?{justificationHtml:q.justificationHtml}:{})};}
 function justifyKeyTextV65(html:string,force=true){const host=document.createElement('div');host.innerHTML=html;for(const block of host.querySelectorAll<HTMLElement>('p,div,li,blockquote')){if(!block.closest('table')&&(force||(!block.style.textAlign&&!block.hasAttribute('align')))){block.style.textAlign='justify';block.removeAttribute('align');}}return host.innerHTML;}
 const plainKeyV57=(s:string)=>s.split(/\r?\n/).map(line=>'<p>'+ (esc(line)||'<br>')+'</p>').join('');
@@ -302,7 +366,7 @@ export function setupQuestions(opts:{sanitize:(s:string)=>string;insert:(qs:Ques
  async function save(leave=false,localOnly=false){if(!editing||busy)return false;if(parentDraft){if(!storeChild())return false;parentDraft.updatedAt=new Date().toISOString();putLocal(parentDraft);paintExtras();if(!await flushStorage()){status("Não foi possível confirmar o salvamento local.");return false;}dirty=false;void syncPending().catch(()=>{});if(leave){const root=parentDraft;parentDraft=null;childIndex=-1;editing=null;rows=[root,...rows.filter(q=>q.id!==root.id)];editView(false);paint();}return true;}let snap:Question|null;try{snap=snapshot();}catch(e){report(e);return false;}if(!snap){if(!multiActive()&&!needsGenerate&&!fullTranslation())status('Selecione a disciplina e insira conteúdo antes de salvar.');return false;}busy=true;const btn=el<HTMLButtonElement>('qbSave');btn.disabled=true;try{dirty=false;putLocal(snap);editing=snap;if(!await flushStorage())throw new Error('Armazenamento local indisponível.');rows=[snap,...rows.filter(q=>q.id!==snap.id)];status('Questão salva localmente. Sincronizando…');if(leave&&!dirty){editView(false);editing=null;paint();}if(!localOnly)try{await syncPending();status('Questão salva e sincronizada.');}catch{status('Questão salva localmente. Sincronização pendente; tente novamente com internet.');}return true;}catch(e){dirty=true;report(e);return false;}finally{busy=false;btn.disabled=false;}}
  function changed(){if(!editing)return;dirty=true;status('Alterações pendentes.');if(timer===undefined)timer=window.setTimeout(()=>{timer=undefined;if(dirty&&editing){if(busy)changed();else void save(false,true).then(ok=>{if(ok&&navigator.onLine)void syncPending().catch(()=>{});});}},Math.min(opts.interval()*1000,2500));}
  function cancelTimer(){window.clearTimeout(timer);timer=undefined;}
- async function openQuestionAudio227(q:Question){if(!(window as any).mksQuestionAudio226)await import(/* @vite-ignore */ new URL('/question-audio-v226.js?release=V231',location.origin).href);if(!(window as any).mksQuestionAudio226)throw Error('Recurso de áudio indisponível. Confira os arquivos da V231.');await (window as any).mksQuestionAudio226.open(q);}
+ async function openQuestionAudio227(q:Question){if(!(window as any).mksQuestionAudio226)await import(/* @vite-ignore */ new URL('/question-audio-v226.js?release=V233',location.origin).href);if(!(window as any).mksQuestionAudio226)throw Error('Recurso de áudio indisponível. Confira os arquivos da V232.');await (window as any).mksQuestionAudio226.open(q);}
  const audioEdit226=document.createElement('button');audioEdit226.type='button';audioEdit226.id='qbAudio227';audioEdit226.className='qa227-trigger';audioEdit226.textContent='Áudio da questão';el('qbSave').before(audioEdit226);audioEdit226.onclick=async()=>{try{cancelTimer();if(!editing)return;if((dirty||!localQuestions().some(q=>q.id===editing?.id||q.extraQuestions?.some(x=>x.id===editing?.id)))&&!await save(false,true))return;if(editing)await openQuestionAudio227(editing);}catch(e){report(e);}};
  async function leave(close=false){if(parentDraft){if(await save(true)){if(close)d.close();}return;}if(busy){status('Aguarde o salvamento.');return;}if(dirty&&editing){if(!await save()){if(!confirm('Alterações não salvas. Deseja descartá-las?'))return;}else if(dirty)return;}cancelTimer();editing=null;dirty=false;editView(false);paint();if(close)d.close();}
  shuffleButton(el('qbAltRows'),el<HTMLSelectElement>('qbCorrect'),correctOptions);el('qbClearFilters').onclick=()=>{for(const [id,value] of [['qbIdFilter116',''],['qbLevelFilter115',''],['qbLanguageFilterV68',''],['qbSearch',''],['qbFilter','all'],['qbGradeFilter',''],['qbModeFilter',''],['qbKindFilter','all']])el<HTMLInputElement>(id).value=value;paintFilter117();paint();el('qbSearch').focus();};el('qbIdFilter116').oninput=paint;el('qbSearch').oninput=paint;el('qbLevelFilter115').onchange=paint;el('qbLanguageFilterV68').onchange=paint;el('qbVocabularyFormatV68').onclick=()=>{const field=el('qbVocabularyV68');field.innerHTML=formatVocabularyV68(field.innerText);changed();};el('qbFilter').onchange=paint;el('qbGradeFilter').onchange=paint;el('qbModeFilter').onchange=paint;el('qbKindFilter').onchange=paint;el('qbListOrder').onchange=paint;el('qbNew').onclick=()=>{const picker=el<HTMLDetailsElement>('qbEditorPicker');picker.open=true;picker.scrollIntoView({block:'nearest'});picker.querySelector('button')?.focus();};el('qbWordNew').onclick=()=>openEdit(undefined,'wordsearch');d.querySelectorAll<HTMLButtonElement>('[data-editor-type]').forEach(b=>b.onclick=()=>openEdit(undefined,b.dataset.editorType as EditorType));el('qbClose').onclick=()=>void leave(!editing);el('qbCancel').onclick=()=>void leave();d.oncancel=e=>{e.preventDefault();if(imagePickerOpen)return;void leave(!editing);};el('qbSave').onclick=()=>{cancelTimer();void save(true);};el('qbEdit').addEventListener('input',changed);el('qbName').addEventListener('input',paintExtras);el('qbEdit').addEventListener('change',changed);el('qbComponent').addEventListener('change',()=>{el('qbLanguageWrap').hidden=val('qbComponent')!=='english';});d.querySelectorAll<HTMLInputElement>('[name=qbSeries]').forEach(box=>box.addEventListener('change',()=>{const series=[...d.querySelectorAll<HTMLInputElement>('[name=qbSeries]:checked')].map(x=>x.value);el<HTMLInputElement>('qbGrade').value=series.map(n=>n+'º Ano EM').join(', ');changed();}));

@@ -10,7 +10,7 @@ export function chooseAccess142(warning=false){location.replace('/?modo=acesso'+
 export function lockApp143(){try{const t=token141();if(t)localStorage.setItem(candidateKey143,t);sessionStorage.removeItem(deviceKey);localStorage.removeItem(deviceKey);localStorage.setItem(lockedKey143,'1');}catch{}}
 function token141(){try{const t=localStorage.getItem(deviceKey)||sessionStorage.getItem(deviceKey)||'';return valid(t)?t:'';}catch{return '';}}
 const pendingDevice230='mks-pending-device230';
-const canonicalApp230=path141+'?modo=app';
+const canonicalApp230='/app.html?modo=app';
 function pendingToken230(){let t=localStorage.getItem(pendingDevice230)||'';if(!valid(t)){t=Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');localStorage.setItem(pendingDevice230,t);}return t;}
 export function launchInstalled230(){try{const route=new URLSearchParams(location.search);if(location.hash||route.get('modo')==='central'||route.has('encerrar')||route.get('modo')==='acesso')return false;const standalone=window.matchMedia('(display-mode: standalone)').matches||(navigator as Navigator & {standalone?:boolean}).standalone;if(route.get('entrar')!=='app'&&!(standalone&&!location.search))return false;if(token141()&&localStorage.getItem(lockedKey143)!=='1'){location.replace(canonicalApp230);return true;}return false;}catch{return false;}}
 export async function returnApp141(keepAdmin=false){if(!keepAdmin){chooseAccess142();return true;}markAdmin141();if((token141()&&localStorage.getItem(lockedKey143)!=='1')||(navigator.onLine&&await prepareApp141()))location.replace(canonicalApp230);else location.replace('/?modo=acesso&entrar=app&origem=central');return true;}
