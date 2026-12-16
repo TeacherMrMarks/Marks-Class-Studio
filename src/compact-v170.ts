@@ -1,7 +1,27 @@
 import './compact-v170.css';
+// V220: shared geometry for the two editor side panels. Never cover the blue parent
+// when a usable lateral area exists. On narrow/mobile screens retain the existing fallback.
+export function editorSide220(anchor:HTMLElement,preferred:number,minWidth:number){
+ const parent=anchor.closest<HTMLElement>('#docToolsPanel179');
+ if(!parent||parent.hidden||document.documentElement.classList.contains('mks-phone141'))return null;
+ const r=anchor.getBoundingClientRect(),p=parent.getBoundingClientRect(),v=window.visualViewport;
+ const leftEdge=(v?.offsetLeft||0)+8,top=(v?.offsetTop||0)+8,right=(v?.offsetLeft||0)+(v?.width||document.documentElement.clientWidth)-8,bottom=(v?.offsetTop||0)+(v?.height||window.innerHeight)-8;
+ const x=Math.max(leftEdge,p.right+5),width=Math.min(preferred,right-x);
+ if(width<minWidth||bottom-top<140)return null;
+ return {x,width,top,bottom,y:Math.max(top,Math.min(r.top,bottom-140))};
+}
 export function placeDocument170(){
- const panel=document.getElementById('documentDrawer')!, anchor=document.getElementById('toggleSidebar')!;
+ const panel=document.getElementById('documentDrawer')!,anchor=document.getElementById('toggleSidebar')!;
  if(panel.hidden||!panel.classList.contains('document170'))return;
+ const side=editorSide220(anchor,594,260);
+ panel.classList.toggle('mks220-doc-side',!!side);panel.classList.toggle('mks220-doc-narrow',!!side&&side.width<505);
+ if(side){
+  panel.style.setProperty('--w220',side.width+'px');panel.style.setProperty('--h220',(side.bottom-side.top)+'px');
+  panel.style.setProperty('--x170',side.x+'px');panel.style.setProperty('--y170',side.top+'px');
+  panel.style.setProperty('--y170',Math.max(side.top,Math.min(side.y,side.bottom-panel.offsetHeight))+'px');
+  return;
+ }
+ panel.style.removeProperty('--w220');panel.style.removeProperty('--h220');
  const r=anchor.getBoundingClientRect(),w=document.documentElement.clientWidth,h=window.innerHeight;
  const left=r.right>0&&w-r.right>=520?r.right+7:8;
  panel.style.setProperty('--x170',left+'px');

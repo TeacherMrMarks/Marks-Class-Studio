@@ -63,3 +63,19 @@
 .mks-app101 .app101-key-top .menu170:has(details[open]){width:min(440px,95vw)!important}
 .mks-app101 .app101-shell .menu170 button.app101-danger{color:#b52234!important}
 .mks-app101 .app101-shell .menu170 button.app101-primary{background:#eaf3ff!important;color:#134e89!important}
+
+/* V220 — lateral document settings alongside the editor's blue command menu. */
+#documentDrawer.document170.mks220-doc-side:not([hidden]){width:var(--w220)!important;max-height:var(--h220)!important}
+#documentDrawer.document170.mks220-doc-narrow #documentSettings .fields170{display:flex!important;flex-direction:column;gap:10px}
+#documentDrawer.document170.mks220-doc-narrow #documentSettings .field{width:100%}
+#documentDrawer.document170.mks220-doc-narrow #documentBorders147{position:static!important;grid-column:1/-1;justify-self:start}
+#documentDrawer.document170.mks220-doc-narrow h3{padding:0!important}
+@media screen{
+ html body dialog#pdfDialog.mks220-pdf-side[open]:not(.v50-dialog-full){
+  position:fixed!important;inset:auto!important;left:var(--pdf-x220)!important;top:var(--pdf-y220)!important;
+  width:var(--pdf-w220)!important;max-width:var(--pdf-w220)!important;max-height:var(--pdf-h220)!important;
+  min-width:0!important;min-height:0!important;height:auto!important;margin:0!important;box-sizing:border-box!important;overflow:auto!important;
+  z-index:5100!important;box-shadow:0 12px 32px #152b4833!important;
+ }
+ html body dialog#pdfDialog.mks220-pdf-side[open].v50-dialog-full{z-index:5100!important}
+}
