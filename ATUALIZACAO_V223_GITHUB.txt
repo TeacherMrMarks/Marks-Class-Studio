@@ -1,0 +1,23 @@
+MARKS CLASS STUDIO — V223 (ATUALIZAÇÃO CUMULATIVA)
+Inclui a V222 e as mudanças do mapa de salas: mova carteiras para
+posições livres nas filas, sem precisar trocar com outro aluno.
+Extraia o ZIP e copie todos os arquivos e pastas aos caminhos
+correspondentes no repositório, aceitando a substituição.
+Não exclua os demais arquivos nem limpe os dados locais.
+
+Após abrir o mapa na Central, destrave o mapa e arraste uma carteira
+destravada para uma posição marcada como livre. Em tela de toque,
+selecione a carteira e toque no destino. Uma carteira ocupada aceita
+troca se ambas estiverem destravadas. Trave a carteira individualmente
+ou trave o mapa completo. O salvamento segue o mecanismo já existente.
+Os lugares livres só aparecem na edição; no mapa travado, aplicativo
+e PDF, são espaços sem carteiras, mantendo a posição física dos alunos.
+A contagem inclui exclusivamente alunos reais. Uma fila completa no
+final permite uma nova linha de destinos quando o mapa está destravado.
+Funciona independentemente do modelo visual selecionado.
+
+Faça um teste no Permalink antes de publicar. Validação local:
+sintaxe JS, 33 alunos em seis filas, movimentação, cinco estilos,
+cadeados, posições no PDF com gerador simulado, e persistência
+das posições vazias na validação compartilhada do servidor.
+Build completo e teste visual real ainda precisam ser realizados.
