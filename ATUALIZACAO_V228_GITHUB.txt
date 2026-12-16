@@ -1,0 +1,14 @@
+MARKS CLASS STUDIO — V228
+Atualização cumulativa sobre V227; não contém dados pessoais, mídia nem bancos de dados.
+
+Instalação: extraia o ZIP, copie os arquivos para o repositório do GitHub mantendo as pastas e substituindo os equivalentes. Não exclua os demais arquivos do projeto. Não limpe IndexedDB, caches de mídia ou dados de usuário. Teste o deploy pelo Permalink antes de publicar.
+
+Modo Aula — Central e App
+- Projeção ocupa a área disponível; preferencialmente solicita tela cheia (caso o navegador não permita, mantém a área maximizada).
+- Ajuste à largura como padrão, com rolagem vertical da página A4 e preservação do conteúdo original; página inteira e zoom manual disponíveis. A visualização de questões existentes usa a navegação do banco; não separa automaticamente questões de uma atividade PDF.
+- Cabeçalho e navegação compactos, ferramentas em diálogo flutuante, áudio compacto.
+- Voltar e X retornam à tela anterior. Seletores de mídia percorrem pastas, subpastas, playlists e busca; as pastas vazias continuam visíveis. Prévia da mídia usa o arquivo da biblioteca, sem nova cópia persistente.
+- Quadro Branco: reaproveita o editor existente da Central; preserva a aula e pausa mídia e cronômetro. Na Central, restaura o documento anterior ao sair. No App, abre o editor original da Central em janela interna, mantendo autenticação e proteção contra duas Centrais. Pode exigir autorização administrativa e conexão se a Central ainda não estiver preparada offline; não é um novo editor ou quadro independente.
+- Não foram alteradas as estruturas de armazenamento ou os bancos de dados da V227.
+
+Verificado: npm run build, sintaxe JavaScript, testes de DOM simulado de ajuste de largura, árvore de pastas, playlists, seleção e retorno do quadro. A execução local do Chromium não foi possível (binário ausente); validação visual e de sessão/gravação real no iPhone e Chromebook continua necessária. Não há garantia de que o navegador permitirá fullscreen nativo. Teste em especial: fechar submenu, voltar para roteiro, selecionar mídia, abrir/sair do Quadro Branco sem perder aula, modo offline já preparado, retrato e paisagem no iPhone.
