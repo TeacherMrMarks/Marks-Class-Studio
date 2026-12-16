@@ -39,6 +39,18 @@ export default async(req:Request)=>{if(req.method==='GET'&&new URL(req.url).sear
  const origin=new URL(req.url).origin;
  const usable=(x:Link|null)=>!!x&&!x.revoked&&(!x.origin||x.origin===origin);
  // PIN configuration is owner-only; anonymous login can issue a mobile credential, never an Identity session.
+ if(b.action==='app-link-login230'){
+  if(req.headers.get('Origin')&&req.headers.get('Origin')!==origin)return fail('Origem inválida.',403);
+  if(await pinConfig())return fail('PIN obrigatório.',403);
+  const supplied=req.headers.get('Authorization')?.replace(/^Bearer /,'')||'',prior=idOk(supplied)?await get<Link>('link/'+await hex(supplied)):null;
+  if(!prior||!usable(prior)||prior.parentId&&!usable(await get<Link>('link/'+prior.parentId)))return fail('Convite revogado ou inválido.',401);
+  if(!prior.invitation)return json({ok:true,token:supplied,origin,version:APP_VERSION});
+  if(!idOk(b.deviceToken230))return fail('Identificador de dispositivo inválido.');
+  const token=b.deviceToken230,id=await hex(token),old=await get<Link>('link/'+id);
+  if(old){if(!usable(old)||old.invitation||old.parentId!==prior.id)return fail('Dispositivo incompatível.',409);return json({ok:true,token,origin,version:APP_VERSION});}
+  const value:Link={id,origin,name:text(b.name,100)||'Dispositivo móvel',revoked:false,createdAt:new Date().toISOString(),parentId:prior.id};
+  await store.setJSON('link/'+id,value);return json({ok:true,token,origin,version:APP_VERSION});
+ }
  if(['app-pin-status142','app-pin-login142','app-pin-admin142','app-link-status143'].includes(b.action)){
   if(req.headers.get('Origin')&&req.headers.get('Origin')!==new URL(req.url).origin)return fail('Origem inválida.',403);
   if(b.action==='app-pin-admin142'){
@@ -208,7 +220,7 @@ export default async(req:Request)=>{if(req.method==='GET'&&new URL(req.url).sear
   const key:AppKey={id,printId:print.id,year,term,className,version,linked,inLibrary:b.source==='backup'?b.inLibrary!==false:b.inLibrary===true?true:existing?belongs(existing):b.inLibrary===false?false:b.source!=='activity',...(b.source==='backup'&&b.legacyDraft===true?{legacyDraft:true}:{}),qrAliases:b.source==='backup'&&Array.isArray(b.qrAliases)?b.qrAliases.filter(idOk).slice(-100):qrAliases,archived:b.source==='backup'?b.archived===true:existing?.archived||false,...(b.source==='backup'&&typeof b.deletedAt==='string'?{deletedAt:b.deletedAt,wasActive:b.wasActive===true}:{}),updatedAt:new Date().toISOString()};await store.setJSON('app-key/'+id,key);const verified=await get<AppKey>('app-key/'+id);if(verified?.printId!==print.id)return fail('Gabarito não confirmado.',503);if(!key.deletedAt&&belongs(key)&&!key.legacyDraft&&await get<AppKey>('app-active/'+id))await store.setJSON('app-active/'+id,{...key,archived:false});return json({ok:true,key});
  }
  if(b.action==='app-keys-archive'){if(!idOk(b.id))return fail('Gabarito inválido.');const k=await get<AppKey>('app-key/'+b.id);if(!k||k.deletedAt)return fail('Gabarito não encontrado.',404);await store.setJSON('app-key/'+b.id,{...k,archived:b.archived===true,updatedAt:new Date().toISOString()});return json({ok:true});}
- if(b.action==='create-link'){if(b.expectedVersion!==undefined&&b.expectedVersion!==APP_VERSION)return fail('Versão do Scanner diferente da Central. Atualize a página.',409);const config=await pinConfig();const token=random(),id=await hex(token),value:Link={id,origin,name:text(b.name,100)||'Acesso móvel',revoked:false,createdAt:new Date().toISOString(),...(b.invitation===true?{invitation:true}:config?{pinStamp:config.salt}:{})};await store.setJSON('link/'+id,value);return json({ok:true,token,id,origin:value.origin,version:APP_VERSION});}
+ if(b.action==='create-link'){if(b.expectedVersion!==undefined&&b.expectedVersion!==APP_VERSION)return fail('Versão do Scanner diferente da Central. Atualize a página.',409);const config=await pinConfig();const requested=b.invitation!==true&&idOk(b.deviceToken230)?b.deviceToken230:null;const token=requested||random(),id=await hex(token);if(requested){const old=await get<Link>('link/'+id);if(old){if(!usable(old)||old.invitation||old.parentId)return json({ok:false,error:'Dispositivo incompatível.',code:'device-conflict230'},409);await store.setJSON('link/'+id,{...old,pinStamp:config?.salt||''});return json({ok:true,token,id,origin,version:APP_VERSION});}}const value:Link={id,origin,name:text(b.name,100)||'Acesso móvel',revoked:false,createdAt:new Date().toISOString(),...(b.invitation===true?{invitation:true}:config?{pinStamp:config.salt}:{})};await store.setJSON('link/'+id,value);return json({ok:true,token,id,origin:value.origin,version:APP_VERSION});}
  if(b.action==='authorize-device143'){const supplied=text(b.token,64),prior=idOk(supplied)?await get<Link>('link/'+await hex(supplied)):null;if(!prior||!usable(prior)||prior.invitation||prior.parentId&&!usable(await get<Link>('link/'+prior.parentId)))return fail('Dispositivo inválido.',404);const config=await pinConfig();await store.setJSON('link/'+prior.id,{...prior,pinStamp:config?.salt||''});return json({ok:true,token:supplied,origin,version:APP_VERSION});}
  if(b.action==='links')return json({ok:true,links:(await list<Link>('link/')).map(({pinStamp,...row})=>row),version:APP_VERSION});
  if(b.action==='revoke'||b.action==='delete-link'){if(!idOk(b.id))return fail('Link inválido.');const old=await get<Link>('link/'+b.id);if(old){if(b.action==='delete-link')await store.delete('link/'+b.id);else await store.setJSON('link/'+b.id,{...old,revoked:true});}return json({ok:true});}

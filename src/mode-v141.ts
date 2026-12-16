@@ -8,16 +8,20 @@ export function markAdmin141(){try{sessionStorage.setItem(adminKey141,'1');}catc
 export function clearAdmin142(){try{sessionStorage.removeItem(adminKey141);}catch{}}
 export function chooseAccess142(warning=false){location.replace('/?modo=acesso'+(warning?'&saida=pendente':''));}
 export function lockApp143(){try{const t=token141();if(t)localStorage.setItem(candidateKey143,t);sessionStorage.removeItem(deviceKey);localStorage.removeItem(deviceKey);localStorage.setItem(lockedKey143,'1');}catch{}}
-function token141(){try{const t=sessionStorage.getItem(deviceKey)||localStorage.getItem(deviceKey)||'';return valid(t)?t:'';}catch{return '';}}
-export function returnApp141(keepAdmin=false){if(!keepAdmin){chooseAccess142();return true;}markAdmin141();if(token141()&&localStorage.getItem(lockedKey143)!=='1')location.replace(path141+'?modo=app');else location.replace('/?modo=acesso&entrar=app&origem=central');return true;}
+function token141(){try{const t=localStorage.getItem(deviceKey)||sessionStorage.getItem(deviceKey)||'';return valid(t)?t:'';}catch{return '';}}
+const pendingDevice230='mks-pending-device230';
+const canonicalApp230=path141+'?modo=app';
+function pendingToken230(){let t=localStorage.getItem(pendingDevice230)||'';if(!valid(t)){t=Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');localStorage.setItem(pendingDevice230,t);}return t;}
+export function launchInstalled230(){try{const route=new URLSearchParams(location.search);if(location.hash||route.get('modo')==='central'||route.has('encerrar')||route.get('modo')==='acesso')return false;const standalone=window.matchMedia('(display-mode: standalone)').matches||(navigator as Navigator & {standalone?:boolean}).standalone;if(route.get('entrar')!=='app'&&!(standalone&&!location.search))return false;if(token141()&&localStorage.getItem(lockedKey143)!=='1'){location.replace(canonicalApp230);return true;}return false;}catch{return false;}}
+export async function returnApp141(keepAdmin=false){if(!keepAdmin){chooseAccess142();return true;}markAdmin141();if((token141()&&localStorage.getItem(lockedKey143)!=='1')||(navigator.onLine&&await prepareApp141()))location.replace(canonicalApp230);else location.replace('/?modo=acesso&entrar=app&origem=central');return true;}
 let pending:Promise<boolean>|null=null;
 export function prepareApp141(){if(pending)return pending;pending=(async()=>{
  const request=async(action:string,token='',body:Record<string,unknown>={})=>{const r=await fetch(path141,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify({action,...body}),signal:AbortSignal.timeout(15000)});const j=await r.json().catch(()=>null);return {r,j};};
- const remember=(t:string)=>{sessionStorage.setItem(deviceKey,t);localStorage.setItem(deviceKey,t);localStorage.setItem(candidateKey143,t);localStorage.removeItem(lockedKey143);return localStorage.getItem(deviceKey)===t;};
+ const remember=(t:string)=>{sessionStorage.setItem(deviceKey,t);localStorage.setItem(deviceKey,t);localStorage.setItem(candidateKey143,t);localStorage.removeItem(lockedKey143);localStorage.removeItem(pendingDevice230);return localStorage.getItem(deviceKey)===t;};
  try{const candidates=new Set<string>();if(token141())candidates.add(token141());const saved=localStorage.getItem(candidateKey143)||'';if(valid(saved))candidates.add(saved);
  for(const t of [...candidates].slice(0,3)){const {r,j}=await request('authorize-device143','',{token:t});if(r.ok&&j?.ok===true&&j.version===APP_VERSION)return remember(t);if(r.status!==404&&r.status!==401)throw Error('Autorização do dispositivo não confirmada.');}
  // Server authorizes the owner via existing Identity session. No anonymous issuance.
- const {r,j}=await request('create-link','',{name:'Dispositivo autorizado · '+(/iPhone|iPad|Android/i.test(navigator.userAgent)?'Celular':'Computador'),expectedVersion:APP_VERSION});if(!r.ok||!j?.ok||j.origin!==location.origin||j.version!==APP_VERSION||!valid(j.token||''))return false;return remember(j.token);
+ const {r,j}=await request('create-link','',{name:'Dispositivo autorizado · '+(/iPhone|iPad|Android/i.test(navigator.userAgent)?'Celular':'Computador'),expectedVersion:APP_VERSION,deviceToken230:pendingToken230()});if(r.status===409&&j?.code==='device-conflict230')localStorage.removeItem(pendingDevice230);if(!r.ok||!j?.ok||j.origin!==location.origin||j.version!==APP_VERSION||!valid(j.token||''))return false;return remember(j.token);
  }catch{return false;}
  })().finally(()=>{pending=null;});return pending;}
 async function pinRequest142(action:string,body:Record<string,unknown>={},token=''){
@@ -30,16 +34,22 @@ export function accessScreen142(host:HTMLElement,loginAdmin:(email:string,passwo
  const showMode=(mode:'choice'|'app'|'admin')=>{screen.dataset.accessMode=mode;heading.textContent=mode==='app'?'Modo Aplicativo':mode==='admin'?'Central do Professor':'Escolha seu modo de acesso';};
  const installed168=(window.matchMedia('(display-mode: standalone)').matches||(navigator as Navigator & {standalone?:boolean}).standalone)&&!location.search&&!location.hash;
  showMode(initialMode==='admin'?'admin':installed168||initialMode==='app'||new URLSearchParams(location.search).get('entrar')==='app'?'app':'choice');
- const go=()=>location.assign(path141+'?modo=app');
+ const go=()=>location.replace(canonicalApp230);
  const linkCandidate=()=>{try{const t=sessionStorage.getItem('mks-invite143')||'';return valid(t)?t:'';}catch{return '';}};
  const candidate=()=>{try{const t=linkCandidate()||localStorage.getItem(candidateKey143)||'';return valid(t)?t:'';}catch{return '';}};
  if(new URLSearchParams(location.search).has('saida'))status.textContent='A interface administrativa foi encerrada, mas não foi possível confirmar a revogação da sessão no servidor. Entre novamente para acessar a Central.';
- btn.onclick=async()=>{showMode('app');btn.disabled=true;status.textContent='Consultando acesso…';try{const cfg=await pinRequest142('app-pin-status142');if(linkCandidate())await pinRequest142('app-link-status143',{},linkCandidate());const token=token141();const locked=localStorage.getItem(lockedKey143)==='1';if(token&&!locked){try{await pinRequest142('mobile-device-check142',{},token);localStorage.setItem(deviceKey,token);go();return;}catch(e){if((e as {status?:number})?.status!==401)throw e;lockApp143();}}
+ btn.onclick=async()=>{showMode('app');btn.disabled=true;status.textContent='Consultando acesso…';try{
+ const token=token141(),locked=localStorage.getItem(lockedKey143)==='1';
+ // The canonical app guard verifies the existing token, including offline startup.
+ if(token&&!locked){go();return;}
+ if(!navigator.onLine){status.textContent='O primeiro acesso ou uma nova autorização precisa de internet.';return;}
+ const cfg=await pinRequest142('app-pin-status142');
+ const invite=linkCandidate();if(invite)await pinRequest142('app-link-status143',{},invite);
+ if(!invite&&adminEntered141()&&await prepareApp141()){go();return;}
  if(cfg.enabled){status.textContent='Informe o PIN definido na Central.';form.hidden=false;form.style.display='';input.focus();return;}
- const old=candidate();if(old){try{await pinRequest142('mobile-device-check142',{},old);sessionStorage.setItem(deviceKey,old);localStorage.setItem(deviceKey,old);localStorage.removeItem(lockedKey143);sessionStorage.removeItem('mks-invite143');go();return;}catch(e){if((e as {status?:number})?.status!==401)throw e;}}
- if(!linkCandidate()&&adminEntered141()&&await prepareApp141()){go();return;}
+ const old=candidate();if(old){try{let t=old;if(invite){const j=await pinRequest142('app-link-login230',{deviceToken230:pendingToken230(),name:'iPhone / dispositivo móvel'},invite);if(j.origin!==location.origin||!valid(j.token))throw Error('Autorização não confirmada.');t=j.token;}else await pinRequest142('mobile-device-check142',{},old);sessionStorage.setItem(deviceKey,t);localStorage.setItem(deviceKey,t);localStorage.setItem(candidateKey143,t);localStorage.removeItem(lockedKey143);localStorage.removeItem(pendingDevice230);sessionStorage.removeItem('mks-invite143');go();return;}catch(e){if((e as {status?:number})?.status===409)localStorage.removeItem(pendingDevice230);if((e as {status?:number})?.status!==401)throw e;}}
  status.textContent='Entre na Central para autorizar este dispositivo ou definir o PIN do aplicativo.';}catch(e){status.textContent=e instanceof Error?e.message:String(e);if((e as {status?:number})?.status===401&&linkCandidate())sessionStorage.removeItem('mks-invite143');}finally{btn.disabled=false;}};
- form.onsubmit=async e=>{e.preventDefault();const submit=form.querySelector<HTMLButtonElement>('button')!;submit.disabled=true;status.textContent='';try{const j=await pinRequest142('app-pin-login142',{pin:input.value,viaLink:!!linkCandidate(),name:'Dispositivo PIN · '+(/iPhone|iPad|Android/i.test(navigator.userAgent)?'Celular':'Computador')},linkCandidate()||token141()||candidate());if(!valid(j.token||'')||j.origin!==location.origin||j.version!==APP_VERSION)throw Error('Autorização não confirmada.');localStorage.setItem(deviceKey,j.token);sessionStorage.setItem(deviceKey,j.token);localStorage.setItem(candidateKey143,j.token);localStorage.removeItem(lockedKey143);sessionStorage.removeItem('mks-invite143');input.value='';go();}catch(e){input.value='';status.textContent=e instanceof Error?e.message:String(e);}finally{submit.disabled=false;}};
+ form.onsubmit=async e=>{e.preventDefault();const submit=form.querySelector<HTMLButtonElement>('button')!;submit.disabled=true;status.textContent='';try{const j=await pinRequest142('app-pin-login142',{pin:input.value,viaLink:!!linkCandidate(),name:'Dispositivo PIN · '+(/iPhone|iPad|Android/i.test(navigator.userAgent)?'Celular':'Computador')},linkCandidate()||token141()||candidate());if(!valid(j.token||'')||j.origin!==location.origin||j.version!==APP_VERSION)throw Error('Autorização não confirmada.');localStorage.setItem(deviceKey,j.token);sessionStorage.setItem(deviceKey,j.token);localStorage.setItem(candidateKey143,j.token);localStorage.removeItem(lockedKey143);localStorage.removeItem(pendingDevice230);sessionStorage.removeItem('mks-invite143');input.value='';go();}catch(e){input.value='';status.textContent=e instanceof Error?e.message:String(e);}finally{submit.disabled=false;}};
  const adminForm=host.querySelector<HTMLFormElement>('#adminForm144')!,email=host.querySelector<HTMLInputElement>('#adminEmail144')!,pass=host.querySelector<HTMLInputElement>('#adminPassword144')!,adminStatus=host.querySelector<HTMLElement>('#adminStatus144')!,adminBtn=host.querySelector<HTMLButtonElement>('#chooseAdmin142')!,show=host.querySelector<HTMLButtonElement>('#showPassword144')!;
  show.onclick=()=>{const visible=pass.type==='password';pass.type=visible?'text':'password';show.setAttribute('aria-pressed',String(visible));show.setAttribute('aria-label',visible?'Ocultar senha':'Mostrar senha');};
  adminForm.onsubmit=async e=>{e.preventDefault();adminBtn.disabled=true;adminStatus.textContent='Verificando acesso…';try{await loginAdmin(email.value.trim(),pass.value);pass.value='';}catch(e){adminStatus.textContent=e instanceof Error?e.message:String(e);}finally{adminBtn.disabled=false;}};
@@ -50,16 +60,17 @@ declare const __MKS_SITE_URL__:string;
 function installLink168(form:HTMLFormElement){
  const section=document.createElement('section'),field=document.createElement('input'),btn=document.createElement('button'),hint=document.createElement('p');
  const title=document.createElement('strong');title.textContent='Instalar no iPhone';
- const origin=__MKS_SITE_URL__.startsWith('https://')?new URL(__MKS_SITE_URL__).origin:location.origin;
+ const configured=__MKS_SITE_URL__.startsWith('https://')?new URL(__MKS_SITE_URL__).origin:location.origin;
+ const origin=/--.+\.netlify\.app$/i.test(new URL(configured).hostname)?'https://marks-class-studio.netlify.app':configured;
  const preview=/--.+\.netlify\.app$/i.test(new URL(origin).hostname);
  section.append(title);
  if(preview)hint.textContent='Abra o domínio principal publicado para obter o link de instalação.';
  else{
-  field.readOnly=true;field.value=origin+'/?entrar=app';field.setAttribute('aria-label','Link para o aplicativo');field.style.width='100%';
+  field.readOnly=true;field.value=origin+canonicalApp230;field.setAttribute('aria-label','Link para o aplicativo');field.style.width='100%';
   btn.type='button';btn.textContent='Copiar link do aplicativo';
   btn.onclick=async()=>{try{await navigator.clipboard.writeText(field.value);btn.textContent='Link copiado';}catch{field.select();btn.textContent='Selecione Copiar';}};
   section.append(field,btn);
-  hint.textContent='Abra no Safari. Na tela do Marks Class Studio, use Compartilhar → Adicionar à Tela de Início. O link não inclui o PIN.';
+  hint.textContent='Abra no Safari. Na tela do Marks Class Studio, use Compartilhar → Adicionar à Tela de Início. Use o endereço permanente: não contém credenciais. A autorização inicial é feita pelo PIN ou por convite privado, quando o PIN está desativado.';
  }
  section.append(hint);form.prepend(section);
 }

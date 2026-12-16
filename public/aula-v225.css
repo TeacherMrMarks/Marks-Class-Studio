@@ -89,3 +89,12 @@ dialog.a225-dialog:has(.a225-present)[open]{position:fixed!important;inset:0!imp
 @media(max-width:850px){.a225-dialog:has(.a225-present)>.a225-head{--rail-size:39px;gap:4px!important;padding:3px max(4px,env(safe-area-inset-right)) 3px max(4px,env(safe-area-inset-left))!important;padding-top:max(3px,env(safe-area-inset-top))!important}.a229-icon svg{width:22px;height:22px}.a225-dialog:has(.a225-present)>.a225-head>.a229-title{font-size:10px!important;max-width:58px!important;overflow:hidden;text-overflow:clip}.a229-rail{gap:4px}.a229-fixed{gap:3px}.a229-icon small{font-size:11px}}
 .a229-fixed{margin-left:auto}
 @media(pointer:coarse){.a225-dialog:has(.a225-present)>.a225-head{--rail-size:39px;padding-left:max(4px,env(safe-area-inset-left))!important;padding-right:max(4px,env(safe-area-inset-right))!important;padding-top:max(3px,env(safe-area-inset-top))!important}.a229-icon svg{width:22px;height:22px}}
+
+/* V230: hand tool navigates projected content without marking it. */
+.a225-stage .a225-material.a230-hand{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:contain}
+.a225-stage .a225-material.a230-hand.a230-dragging{cursor:grabbing}
+.a225-stage .a225-material.a230-hand .a225-paper,.a225-stage .a225-material.a230-hand .a225-ink{cursor:inherit;touch-action:none}
+.a225-dialog .a230-back,.a225-picker .a230-back{width:36px!important;min-width:36px!important;min-height:36px!important;flex:0 0 36px!important;padding:5px!important;display:inline-grid!important;place-items:center}
+.a225-dialog .a230-back svg,.a225-picker .a230-back svg{display:block}
+.a225-head .a230-clear-history{font-size:12px!important;min-width:0!important;white-space:nowrap!important;padding:6px 8px!important}
+@media(max-width:450px){.a225-head .a230-clear-history{font-size:11px!important;padding:5px!important}.a225-head .a230-back{width:34px!important;min-width:34px!important;flex-basis:34px!important}}

@@ -1,4 +1,4 @@
-import {fromApp141, adminEntered141, markAdmin141, addAuthReturn141, accessScreen142, chooseAccess142, clearAdmin142, lockApp143} from './mode-v141';
+import {fromApp141, adminEntered141, markAdmin141, addAuthReturn141, accessScreen142, chooseAccess142, clearAdmin142, lockApp143, launchInstalled230} from './mode-v141';
 import {APP_VERSION} from "../netlify/shared/app-version.mjs";
 import {cloudJsonV57} from './cloud-json-v57';
 import { initStorage } from './storage';
@@ -31,6 +31,7 @@ function loginScreen(mode:'login'|'invite'|'recovery'='login',token='',error='')
  document.getElementById('backLogin')?.addEventListener('click',()=>{history.replaceState(null,'',location.pathname+location.search);loginScreen();});
 }
 export async function startAuth(){
+ if(launchInstalled230())return;
  window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
  app.innerHTML='<main class="auth-screen"><section class="auth-card">Verificando acesso…</section></main>';
  try{if(location.hostname==='marks-class-studio.netlify.app'&&!navigator.onLine&&fromApp141()&&adminEntered141()&&!location.hash&&!new URLSearchParams(location.search).has('origem')&&!new URLSearchParams(location.search).has('encerrar')){let proof:any;try{proof=JSON.parse(sessionStorage.getItem(offlineProof218)||'null');}catch{}if(typeof proof?.email==='string'&&proof.email&&Date.now()-proof.at>=0&&Date.now()-proof.at<86400000){accountEmail=proof.email;await openCentral123();return;}}const hash=new URLSearchParams(location.hash.slice(1));const recovery=hash.get('recovery_token');if(recovery){history.replaceState(null,'',location.pathname+location.search);loginScreen('recovery',recovery);return;}const callback=await handleAuthCallback();if(callback?.type==='invite'&&callback.token){loginScreen('invite',callback.token);return;}if(callback?.type==='recovery'){loginScreen('recovery');return;}const route=new URLSearchParams(location.search);const renderAccess=(mode:'choice'|'app'|'admin'='choice')=>accessScreen142(app,async(email,password)=>{await loginSameV115(email,password);await checkAccess();markAdmin141();history.replaceState(null,'','/?modo=central');await openCentral123();},async email=>{await requestPasswordRecovery(email);},mode);if(route.get('encerrar')==='1'&&!fromApp141()){await signOut();return;}if(fromApp141()&&route.get('origem')==='app'){renderAccess('admin');return;}if(!fromApp141()){renderAccess(route.get('entrar')==='app'?'app':'choice');return;}if(!adminEntered141()){renderAccess('admin');return;}await getUser().catch(()=>null);if(await verifySessionV90()){await openCentral123();return;}renderAccess('admin');}catch(e){loginScreen('login','',message(e));}

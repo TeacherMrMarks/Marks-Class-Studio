@@ -1,0 +1,22 @@
+MARKS CLASS STUDIO — V230
+Atualização cumulativa sobre V229 (sem mídias, dados pessoais ou bancos de dados no ZIP).
+
+INSTALAÇÃO
+Extraia o ZIP e copie os arquivos para o repositório GitHub, mantendo a estrutura e substituindo os equivalentes. Não exclua outros arquivos. Teste pelo Permalink antes de publicar. O endereço de teste e o endereço publicado têm armazenamento/autorização separados.
+
+MODO AULA
+- Recentes: botão Limpar histórico com confirmação. Marca apenas os registros de histórico como excluídos; não exclui material original, roteiro, favorito ou arquivo offline. Sincroniza as exclusões quando possível.
+- Mão: novo ícone na régua V229; arraste a página em ambos os eixos dentro dos limites da área rolável. Mouse, toque e tela cheia usam o mesmo mecanismo. Não escreve na página. Alterna com caneta/marca-texto/borracha.
+- App: botões Voltar do Modo Aula usam seta e rótulo de acessibilidade; não adicionam linha à régua.
+
+ACESSO PERMANENTE
+- Endereço oficial estável após publicação:
+  https://marks-class-studio.netlify.app/.netlify/functions/scanner-v68?modo=app
+- Em Aplicativo > Dispositivos autorizados, há um botão para copiar o link permanente, distinto do convite privado. Em Configurações de PIN também é mostrado o endereço permanente.
+- Manifesto conserva id e escopo existentes; o endereço inicial aponta diretamente ao App. Atalhos antigos com ?entrar=app e token local válido também encaminham direto. O token existente é preservado, inclusive quando se reabre um convite no dispositivo já autorizado. O App continua validando a autorização online; revogação e saída explícita continuam bloqueando o acesso.
+- Na Central não se gera convite no login administrativo. Ao alternar para o App, reaproveita o dispositivo válido; quando necessário, autoriza o PC automaticamente pela sessão administrativa e reutiliza o token de tentativa inicial em caso de resposta perdida. Não exige gerar ou copiar link para uso no mesmo PC.
+- Para instalação nova com PIN, abra o endereço permanente no Safari, Adicionar à Tela de Início, depois abra o ícone e informe o PIN uma vez, se necessário. Sem PIN, o convite privado é necessário para autorizar um dispositivo ainda não registrado. O sistema em si não pode impedir que o iOS remova dados locais, nem transferir credenciais entre endereços/contextos de armazenamento distintos. Atalho antigo criado em Permalink ou com link expirado/revogado pode exigir uma instalação/autorização inicial no endereço publicado; não desinstale o App autorizado nem limpe seus dados sem necessidade.
+- Não houve alteração de chaves dos bancos de mídia, dados, backup ou sistema de preparação automática incremental; apenas atualização dos caches de código e manifesto. Dados já sincronizados no mesmo endereço e dispositivo devem ser reaproveitados. Não limpe os dados do navegador.
+
+TESTES
+Compilação npm run build; sintaxe JS; testes isolados de arrastar nos dois eixos, alternância de ferramentas, tombstone de Recentes sem tocar em favoritos/roteiro, inicialização offline com token existente, convite reaberto preservando token, resposta 401, saída/bloqueio, redirecionamento do link antigo e reaproveitamento de autorização PC. Não houve teste real no iPhone/Chromebook ou deploy Netlify. Valide após publicar: fechar app, reabrir pelo ícone, alternar modo avião, manter arquivos baixados e confirmar se o acesso persiste. Limitação do quadro branco no App da V228 permanece (sessão central autorizada).
