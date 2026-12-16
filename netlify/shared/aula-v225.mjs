@@ -1,17 +1,18 @@
 // Standalone, metadata-only classroom plans. No media/documents copied.
-const kinds=new Set(['activities','questions','keys','weekly']);
+const kinds=new Set(['activities','questions','keys','weekly','media','board']);
 const idOk=v=>typeof v==='string'&&/^[\w-]{1,150}$/.test(v);
+function minutes227(v){const n=Number(v??0);if(!Number.isFinite(n)||n<0||n>10080)throw Error('Duração inválida.');return Math.round(n*10)/10;}
 export function cleanAula225(v){
  if(!v||!idOk(v.id)||!['route','favorite','recent'].includes(v.kind)||typeof v.updatedAt!=='string'||!Number.isFinite(Date.parse(v.updatedAt)))throw Error('Registro do Modo Aula inválido.');
- const rec={id:v.id,kind:v.kind,updatedAt:new Date(v.updatedAt).toISOString(),deleted:v.deleted===true,title:String(v.title||'').slice(0,180),steps:[]};
+ const rec={id:v.id,kind:v.kind,updatedAt:new Date(v.updatedAt).toISOString(),deleted:v.deleted===true,title:String(v.title||'').slice(0,180),steps:[],duration:minutes227(v.duration)};
  if(rec.deleted)return rec;
- if(!Array.isArray(v.steps)||!v.steps.length||v.steps.length>80||!rec.title.trim())throw Error('Roteiro inválido.');
+ if(!Array.isArray(v.steps)||!v.steps.length||v.steps.length>3000||!rec.title.trim())throw Error('Roteiro inválido.');
  rec.steps=v.steps.map(s=>{
   if(!s||!kinds.has(s.kind)||!idOk(s.id))throw Error('Material inválido.');
   const version=Number(s.version||1);if(!Number.isInteger(version)||version<1||version>10000)throw Error('Versão inválida.');
-  const step={kind:s.kind,id:s.id,title:String(s.title||'').slice(0,180),version,layout:['side','reverse','top','bottom'].includes(s.layout)?s.layout:'side',media:null};
+  const step={kind:s.kind,id:s.id,title:String(s.title||'').slice(0,180),version,layout:['side','reverse','top','bottom'].includes(s.layout)?s.layout:'side',media:null,duration:minutes227(s.duration)};
   if(s.media){if(!['audio','video'].includes(s.media.kind)||!idOk(s.media.id))throw Error('Mídia inválida.');step.media={kind:s.media.kind,id:s.media.id,title:String(s.media.title||'').slice(0,180)};}
-  return step;
+  if(step.kind==='media'&&!step.media)throw Error('Selecione uma mídia.');return step;
  });return rec;
 }
 export async function routeAula225(b,store){

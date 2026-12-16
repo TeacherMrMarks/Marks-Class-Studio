@@ -8,7 +8,12 @@ export function cleanAudio226(r,withData=true){
  const meta={id:r.id,rev:r.rev,updatedAt:new Date(r.updatedAt).toISOString(),deleted:r.deleted===true,name:'',type:'',size:0};
  if(meta.deleted)return meta;
  if(typeof r.name!=='string'||!r.name.trim()||!MIME.test(r.type)||!Number.isInteger(r.size)||r.size<1||r.size>LIMIT)throw Error('Áudio inválido. Use um formato de áudio de até 3 MB.');
- Object.assign(meta,{name:r.name.slice(0,180),type:r.type,size:r.size});
+ const questionId=r.questionId===undefined?r.id:r.questionId;
+ if(questionId!==null&&!validId(questionId))throw Error('Vínculo inválido.');
+ const folder=r.folder===undefined?null:r.folder;
+ if(folder!==null&&(!Array.isArray(folder)||!folder.length||folder.length>8||folder.some(x=>typeof x!=='string'||!x.trim()||x.length>80||x.includes('/'))||!validId(r.libraryId)||! /^[a-f0-9-]{36}$/i.test(r.libraryId)))throw Error('Pasta inválida.');
+ if(questionId===null&&folder===null)throw Error('Áudio sem vínculo.');
+ Object.assign(meta,{name:r.name.slice(0,180),type:r.type,size:r.size,questionId,folder,libraryId:r.libraryId||null,audioRev:validId(r.audioRev)?r.audioRev:r.rev,duration:Number.isFinite(r.duration)&&r.duration>=0?r.duration:0,bpm:Number.isFinite(r.bpm)&&r.bpm>=20&&r.bpm<=300?r.bpm:null});
  if(!withData)return meta;
  if(typeof r.data!=='string'||r.data.length!==Math.ceil(r.size/3)*4||!/^[A-Za-z0-9+/]+={0,2}$/.test(r.data)||Buffer.from(r.data,'base64').length!==r.size)throw Error('Áudio incompleto.');
  return {...meta,data:r.data};
