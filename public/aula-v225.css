@@ -27,3 +27,5 @@
 .a225-stage[data-layout=bottom]:not(.a225-single):not(.a225-media-only):not(.a225-material-only):has(video){grid-template-rows:minmax(0,1fr) minmax(0,var(--a225-split,50%))}
 .a225-project-tools input[type=range]{flex:0 1 95px;width:95px;padding:0}
 @media(max-width:650px){.a225-stage[data-layout=side]:not(.a225-single):not(.a225-media-only):not(.a225-material-only),.a225-stage[data-layout=reverse]:not(.a225-single):not(.a225-media-only):not(.a225-material-only){grid-template-columns:minmax(0,1fr)}}
+.a227-route-row input[type=number]{width:68px;flex:0 0 68px;min-width:0;text-align:center}.a227-total{padding:12px;background:#ddf2e7;border:1px solid #b6d9c3;color:#195c3c;border-radius:8px;font-weight:650}.a225-body input[type=number]{max-width:110px}
+.a225-stage.a225-media-only .a225-media video{max-height:85%;width:100%;object-fit:contain}
