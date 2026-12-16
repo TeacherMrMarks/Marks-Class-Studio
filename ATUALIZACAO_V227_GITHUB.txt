@@ -1,0 +1,54 @@
+MARKS CLASS STUDIO — V227
+Base V226. Pacote cumulativo V218–V227.
+Extraia e copie TODAS as pastas e arquivos para a raiz do repositório
+existente (incluindo src, public e netlify); substitua os arquivos de
+mesmo nome e não apague os demais. Não inclui dist, node_modules, dados,
+credenciais ou mídias. Verifique pelo Permalink antes de publicar.
+Se estiver vendo a interface antiga após um novo deploy, recarregue
+a página (Ctrl+Shift+R no Chromebook); não apague armazenamento offline.
+
+CORREÇÕES
+Modo Aula: botão no HTML principal da Central, e instalação sem depender
+do armazenamento no app; carregamento de contingência para o módulo.
+Banco de Questões: botão Áudio nos cartões e Áudio da questão no editor.
+Abas: quebra de linhas, altura mínima e rolagem vertical se necessário,
+sem a barra horizontal sobre os botões.
+
+ÁUDIOS DE QUESTÕES
+Ao gravar ou importar, informe o nome; renomear, substituir,
+reproduzir, enviar ou mover para toda a árvore de pastas real.
+Um arquivo por explicação (até 3 MB), mantido no registro original.
+A Biblioteca exibe uma referência virtual; não importa a mídia de novo.
+Nome e pasta são compartilhados. O identificador de biblioteca é estável
+para playlists e roteiros. Pode retirar da Biblioteca mantendo a questão,
+desvincular da questão mantendo a Biblioteca, ou excluir de ambos.
+Se não restar vínculo, os bytes são removidos. Os dados legados V226
+continuam compatíveis. O backup geral e do app incluem conteúdo e vínculos.
+O backup separado da Biblioteca contém a referência e, se solicitado,
+o áudio compartilhado com seu ID original. Não duplica na restauração.
+O contador offline lista explicações separadamente das mídias comuns.
+Renomear/mover não baixa novamente os bytes em dispositivos já preparados.
+Gravação e reproduções dependem de formato e permissões do navegador.
+
+MODO AULA
+Acesso direto a Áudios, Vídeos, Quadros, questões e atividades; áudio
+ou vídeo pode ser etapa separada ou combinado com material pedagógico.
+Roteiros: duração planejada livre ou personalizada, opções rápidas,
+duração individual, total dinâmico, adicionar/reordenar/duplicar/editar/
+excluir, cronômetro por etapa, acrescentar 1 minuto, pausar/reiniciar,
+tempo total decorrido / restante. Avanço manual. Limite técnico de 3000
+etapas por roteiro para proteção do transporte, não limite de cinco.
+As etapas sem tempo indicado são livres. O cronômetro é reiniciado ao
+entrar novamente numa etapa; tempo total é contado desde o início da aula.
+Roteiros V225/V226 são compatíveis.
+
+VALIDAÇÃO REALIZADA
+Compilação TypeScript e Vite; verificação dos assets e CSS nos artefatos
+compilados; testes isolados do servidor e cliente, incluindo migração,
+referência única, renomeação, exclusão, sync, roteiro com 121 etapas,
+montagem do menu antes do adaptador. Não foi possível testar a interface
+em Chromium real nesta máquina (binário indisponível), nem o microfone,
+Netlify, iPhone ou projetor. Teste pelo Permalink antes de publicar.
+Não alteramos o banco de áudios comum nem os caches de mídia; a nova
+versão atualiza somente o shell estático e as chaves já existentes de
+explicações/roteiros.
