@@ -29,3 +29,40 @@
 @media(max-width:650px){.a225-stage[data-layout=side]:not(.a225-single):not(.a225-media-only):not(.a225-material-only),.a225-stage[data-layout=reverse]:not(.a225-single):not(.a225-media-only):not(.a225-material-only){grid-template-columns:minmax(0,1fr)}}
 .a227-route-row input[type=number]{width:68px;flex:0 0 68px;min-width:0;text-align:center}.a227-total{padding:12px;background:#ddf2e7;border:1px solid #b6d9c3;color:#195c3c;border-radius:8px;font-weight:650}.a225-body input[type=number]{max-width:110px}
 .a225-stage.a225-media-only .a225-media video{max-height:85%;width:100%;object-fit:contain}
+
+/* V228: fullscreen projection with compact chrome and safe overflow on phone. */
+dialog.a225-dialog:has(.a225-present)[open]{position:fixed!important;inset:0!important;width:100vw!important;max-width:none!important;height:100dvh!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;display:flex!important;overflow:hidden!important;box-sizing:border-box!important}
+.a225-dialog:has(.a225-present)>.a225-head{min-height:0!important;min-width:0!important;width:100%!important;box-sizing:border-box!important;padding:4px 8px!important;gap:5px!important;flex-wrap:nowrap!important}
+.a225-dialog:has(.a225-present)>.a225-head strong{font-size:13px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a225-dialog:has(.a225-present)>.a225-head button{min-height:29px!important;min-width:29px!important;padding:3px 6px!important;font-size:16px!important}
+.a228-page-indicator{white-space:nowrap;font-size:12px}
+.a225-dialog>main.a225-present{width:100%!important;max-width:none!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;box-sizing:border-box!important;overflow:hidden!important;flex:1 1 0!important;gap:0!important;background:white!important}
+.a225-dialog:has(.a225-present)>.a225-status{min-height:0;padding:2px 7px;line-height:1.1;font-size:10px}.a225-dialog:has(.a225-present)>.a225-status:empty{display:none}
+.a225-present .a225-stepbar{background:#183653;gap:5px;padding:3px 7px;flex-wrap:nowrap;box-sizing:border-box;width:100%;min-width:0}
+.a225-present .a225-stepbar .a225-count{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font-size:11px}.a225-stepbar small{white-space:nowrap;font-size:10px}
+.a225-present .a225-stage,.a225-external .a225-stage{padding:0;gap:3px;background:#fff;min-width:0;width:100%;box-sizing:border-box}
+.a225-stage .a225-material{border-radius:0;background:#fff;padding:4px 6px;display:block;overflow:auto;overscroll-behavior:contain}
+.a225-stage .a225-paper{margin-inline:auto;min-width:0;flex:none;max-width:none!important;align-self:auto}
+.a225-stage .a225-answer{margin:8px 0}
+.a225-stage .a225-ink{max-width:none!important;max-height:none!important}
+.a225-stage .a225-media{border-radius:0;padding:5px;gap:3px}
+.a225-stage[data-media=audio]:not(.a225-media-only) .a225-media{flex-direction:row;justify-content:flex-start;flex-wrap:wrap}
+.a225-stage[data-media=audio]:not(.a225-media-only) .a225-media audio{flex:1 1 180px;height:40px;min-width:0}
+.a225-stage[data-media=audio]:not(.a225-media-only) .a225-media strong{font-size:12px;max-width:40%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a225-stage[data-media=audio]:not(.a225-media-only) .a225-media-tools{display:none}
+.a225-stage.a225-media-only .a225-media video{height:100%;max-height:calc(100% - 40px)!important;object-fit:contain}
+.a225-picker.a228-tool-dialog[open]{width:min(620px,95vw)!important;max-width:95vw!important;max-height:85dvh!important;padding:0!important;overflow:hidden;gap:0}
+.a228-tool-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:#183653;color:#fff;flex:none}
+.a228-tool-dialog .a225-project-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));max-height:none;overflow:auto;gap:7px;padding:12px;background:#edf3fa;border-radius:0}
+.a228-tool-dialog .a225-project-tools button{min-height:38px;font-size:13px}
+.a228-browser{display:flex;flex-direction:column;gap:8px;min-height:0;min-width:0;max-width:100%}
+.a228-browser>input{width:100%}.a228-crumb{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.a228-media-list{min-height:0;overflow:auto;max-height:65dvh}
+.a228-folder{width:100%;display:flex;gap:12px;align-items:center;text-align:left;padding:12px!important;background:#fff!important;min-width:0}
+.a228-folder>span:nth-child(2){flex:1;min-width:0}.a228-folder strong,.a228-folder small{display:block;overflow-wrap:anywhere}.a228-folder small{font-size:12px;color:#536d86}
+.a228-folder-icon{font-size:24px;background:#fff1ce;padding:8px;border-radius:8px}
+.a228-preview:empty{display:none}.a228-preview{padding:8px;background:#e4eef9;border-radius:8px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.a228-preview audio,.a228-preview video{width:100%;max-height:25dvh}
+.a225-picker.a228-board-frame[open]{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:none!important;border-radius:0!important;overflow:hidden;gap:0}
+.a228-board-frame iframe{width:100%;flex:1;min-height:0;border:0;background:white}
+@media(max-width:650px){.a225-stage[data-layout=side]:not(.a225-single):not(.a225-media-only):not(.a225-material-only),.a225-stage[data-layout=reverse]:not(.a225-single):not(.a225-media-only):not(.a225-material-only){grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,35%) minmax(0,1fr)}.a225-stage[data-media=audio]:not(.a225-media-only){grid-template-rows:auto minmax(0,1fr)}.a225-stage[data-media=audio]:not(.a225-media-only) .a225-media strong{max-width:100%;flex:1 1 100%;text-align:left}.a225-stage[data-media=audio] .a225-media audio{max-width:100%}.a225-present .a225-stepbar small{max-width:30%;overflow:hidden;text-overflow:ellipsis}.a225-dialog:has(.a225-present)>.a225-head strong{min-width:0}.a225-dialog:has(.a225-present)>.a225-head{padding-top:max(4px,env(safe-area-inset-top))!important}}
