@@ -507,9 +507,50 @@ const renderSidebar = () => {paintLogos175();
 };
 
 const selectObject=(id:string|null)=>{selectedObjectId=id;pagesMount.querySelectorAll<HTMLElement>('.floating-object').forEach(el=>{el.classList.toggle('selected',el.dataset.id===id);if(el.dataset.id===id)placeObjectToolbar216(el);});};
+// V217: visual treatment only; decorate the existing controls before binding their original actions.
+function decorateObjectToolbar217(item:HTMLElement){
+ const toolbar=item.querySelector<HTMLElement>('.object-controls');if(!toolbar)return;
+ toolbar.classList.add('mks217-toolbar');
+ const paths={
+  move:'<path d="M12 3v18M3 12h18M8 7l4-4 4 4M8 17l4 4 4-4M7 8l-4 4 4 4M17 8l4 4-4 4"/>',
+  up:'<path d="M12 21V3m-5 5 5-5 5 5"/>',
+  down:'<path d="M12 3v18m-5-5 5 5 5-5"/>',
+  crop:'<path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/>',
+  left:'<path d="M3 5h18M3 10h12M3 15h18M3 20h12"/>',
+  center:'<path d="M3 5h18M6 10h12M3 15h18M6 20h12"/>',
+  right:'<path d="M3 5h18M9 10h12M3 15h18M9 20h12"/>',
+  more:'<circle cx="12" cy="5" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.6" fill="currentColor" stroke="none"/>',
+  close:'<path d="m6 6 12 12M18 6 6 18"/>'
+ };
+ const specs:Array<[string,keyof typeof paths,string,boolean?,string?]>=[
+  ['[data-drag]','move','Mover'],
+  ['[data-page-move="-1"]','up','Mover para página anterior',true],
+  ['[data-page-move="1"]','down','Mover para página seguinte'],
+  ['[data-image-edit]','crop','Recortar e editar imagem',true,'Recortar'],
+  ['[data-align-image="left"]','left','Alinhar à esquerda',true],
+  ['[data-align-image="center"]','center','Centralizar'],
+  ['[data-align-image="right"]','right','Alinhar à direita'],
+  ['[data-front]','up','Trazer à frente',true],
+  ['[data-back]','down','Enviar para trás'],
+  ['[data-object-menu216]','more','Opções do objeto',true],
+  ['[data-delete]','close','Excluir']
+ ];
+ const options=toolbar.querySelector<HTMLButtonElement>('[data-object-menu216]'),remove=toolbar.querySelector<HTMLButtonElement>('[data-delete]');
+ if(options&&remove)toolbar.insertBefore(options,remove);
+ for(const [selector,icon,title,separator,label] of specs){
+  const b=toolbar.querySelector<HTMLButtonElement>(selector);if(!b)continue;
+  b.type='button';b.title=title;b.setAttribute('aria-label',title);b.classList.add('mks217-tool');
+  if(separator)b.classList.add('mks217-group-start');
+  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+paths[icon]+'</svg>'+(label?'<span>'+label+'</span>':'');
+  if(label)b.classList.add('mks217-label-tool');
+ }
+ const border=toolbar.querySelector<HTMLButtonElement>('[data-border]');if(border){border.classList.add('mks217-tool','mks217-label-tool','mks217-group-start');border.setAttribute('aria-label',border.title||'Borda da caixa de texto');}
+}
 function placeObjectToolbar216(item:HTMLElement){
  const toolbar=item.querySelector<HTMLElement>('.object-controls'),page=item.closest<HTMLElement>('.page');if(!toolbar||!page||!item.classList.contains('selected'))return;
  const r=page.getBoundingClientRect(),o=item.getBoundingClientRect(),scale=page.offsetWidth?r.width/page.offsetWidth:1;if(!scale||!r.width)return;
+ // Keep the toolbar's visual scale comfortable without changing document zoom.
+ toolbar.style.setProperty('--mks217-unit',Math.max(.5,Math.min(2.5,1/scale))+'px');
  const v=window.visualViewport,left=Math.max(r.left,(v?.offsetLeft||0)+5),right=Math.min(r.right,(v?.offsetLeft||0)+(v?.width||innerWidth)-5),top=Math.max(r.top,(v?.offsetTop||0)+5),bottom=Math.min(r.bottom,(v?.offsetTop||0)+(v?.height||innerHeight)-5);
  if(right<=left||bottom<=top)return;
  toolbar.style.maxWidth=Math.max(45,(right-left)/scale-6)+'px';toolbar.style.left='0';toolbar.style.top='0';
@@ -601,6 +642,7 @@ const renderFloatingObjects = (pageEl: HTMLElement, pageId: string, source:Activ
     if (obj.type === 'image') item.innerHTML = `<img draggable="false" src="${escapeHtml(obj.src || '')}" alt="Imagem inserida"><div class="object-controls"><button data-drag title="Mover">✥</button><button type="button" data-object-menu216 title="Opções do objeto" aria-label="Opções do objeto" aria-expanded="false">⋮</button><button data-page-move="-1" title="Mover para página anterior">P↑</button><button data-page-move="1" title="Mover para página seguinte">P↓</button><button data-image-edit title="Recortar e editar imagem">Recortar</button><button data-align-image="left" title="Alinhar à esquerda">←</button><button data-align-image="center" title="Centralizar">↔</button><button data-align-image="right" title="Alinhar à direita">→</button><button data-front title="Trazer à frente">↑</button><button data-back title="Enviar para trás">↓</button><button data-delete title="Excluir">✕</button></div>${["nw","n","ne","w","e","sw","s","se"].map(side=>`<span class="resize-handle mks-grip grip-${side}" data-axis="${side}" title="Redimensionar imagem"></span>`).join("")}`;
     else item.innerHTML = `<div class="textbox-content" contenteditable="true" spellcheck="true">${obj.html || ''}</div><div class="object-controls"><button data-drag title="Mover">✥</button><button type="button" data-object-menu216 title="Opções do objeto" aria-label="Opções do objeto" aria-expanded="false">⋮</button><button data-align-image="left" title="Alinhar à esquerda">←</button><button data-align-image="center" title="Centralizar">↔</button><button data-align-image="right" title="Alinhar à direita">→</button><button data-border title="Borda da caixa de texto: preta, branca ou sem borda">Borda ▾</button><button data-front>↑</button><button data-delete>✕</button></div><span class="resize-handle"></span>`;
     if(readonly){item.classList.remove('selected');item.querySelectorAll('.object-controls,.resize-handle').forEach(x=>x.remove());item.querySelectorAll('[contenteditable]').forEach(x=>x.removeAttribute('contenteditable'));const text=item.querySelector<HTMLElement>('.textbox-content');if(text)text.style.border=textboxBorderV643(obj);targetLayer.append(item);return;}
+    decorateObjectToolbar217(item);
     item.addEventListener('pointerdown', (e) => { selectObject(obj.id);if(!(e.target as Element).closest('.textbox-content,button')){savedRange=null;savedHeader=null;getSelection()?.removeAllRanges();item.focus({preventScroll:true});} });
     item.querySelectorAll('button,.resize-handle').forEach(el=>el.addEventListener('pointerdown',e=>{selectObject(obj.id);e.stopPropagation();}));
     item.querySelector<HTMLButtonElement>('[data-object-menu216]')?.addEventListener('click',e=>{e.stopPropagation();openObjectMenu216(obj,e.currentTarget as HTMLButtonElement);});
@@ -3426,6 +3468,7 @@ function setupSchool135(){
  const video206=document.createElement('button');video206.id='videoLibrary206';video206.type='button';video206.innerHTML='<svg class="ui-icon v471-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 8 6 4-6 4z"/></svg><span>Biblioteca de Vídeos</span>';video206.onclick=()=>void (window as any).mksVideo206?.open();nav.append(video206);setupNavCountsV61(nav,[{id:'videoLibrary206',label:'vídeos cadastrados',read:()=> (window as any).mksVideo206?.count()??NaN}]);
  const offline206=document.createElement('button');offline206.type='button';offline206.textContent='Armazenamento offline';offline206.onclick=()=>void (window as any).mksVideo206?.storage();document.getElementById('settings-panel134-backup')?.append(offline206);
  (window as any).mksScope206=()=>accountEmail;
+ window.dispatchEvent(new Event('mks-media-ready217'));
  (window as any).mksCentralOfflineStats206=()=>{const list=getLibrary(),bytes=(v:unknown)=>new Blob([JSON.stringify(v)]).size,docs=list.filter(a=>a.folderV66==='documents'),acts=list.filter(a=>a.folderV66!=='documents'),other=dataStorage.keys().filter(k=>k!==LIBRARY_KEY);return [{label:'Atividades',count:acts.length,bytes:acts.reduce((n,a)=>n+bytes(a),0)},{label:'Documentos',count:docs.length,bytes:docs.reduce((n,a)=>n+bytes(a),0)},{label:'Demais dados locais',count:other.length,bytes:other.reduce((n,k)=>n+new Blob([dataStorage.getItem(k)||'']).size,0)}];};
  const buttons=[...nav.querySelectorAll<HTMLButtonElement>(':scope > button:not([hidden])')];buttons.sort((a,b)=>a.id==='v45Settings'?1:b.id==='v45Settings'?-1:(a.querySelector('span')?.textContent||a.textContent||'').localeCompare(b.querySelector('span')?.textContent||b.textContent||'','pt-BR',{sensitivity:'base'}));for(const btn of buttons){nav.append(btn);const fly=document.getElementById(btn.id+'-fly135');if(fly)nav.append(fly);}
  if(runtime)try{schoolUI135=runtime.mount({edit:true,read:readSchool135,ready:()=>schoolConfirmed135||!!dataStorage.getItem(SCHOOL_KEY135),change:editSchool135,extractRoster:extractRoster139});}catch(e){console.warn('Módulo escolar:',e);}
