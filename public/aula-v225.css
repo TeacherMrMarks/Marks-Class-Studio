@@ -98,3 +98,20 @@ dialog.a225-dialog:has(.a225-present)[open]{position:fixed!important;inset:0!imp
 .a225-dialog .a230-back svg,.a225-picker .a230-back svg{display:block}
 .a225-head .a230-clear-history{font-size:12px!important;min-width:0!important;white-space:nowrap!important;padding:6px 8px!important}
 @media(max-width:450px){.a225-head .a230-clear-history{font-size:11px!important;padding:5px!important}.a225-head .a230-back{width:34px!important;min-width:34px!important;flex-basis:34px!important}}
+
+/* V231: independent read-only material/media previews inside Modo Aula. */
+.a225-picker.a231-preview[open]{width:min(1000px,96vw);height:min(820px,92dvh);max-height:92dvh;padding:0;gap:0;overflow:hidden}
+.a231-preview .a225-head{flex:none;gap:6px;padding:9px 12px}
+.a231-preview .a225-head strong{font-size:15px}
+.a231-preview-content{min-height:0;min-width:0;flex:1;overflow:auto;padding:10px;overscroll-behavior:contain}
+.a231-preview-sheet{width:min(100%,840px);margin:0 auto}
+.a231-preview-sheet img{display:block;width:100%;height:auto;max-width:none;background:#fff;box-shadow:0 1px 6px #17365322}
+.a231-preview-footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;flex:none;padding:8px 12px;background:#edf3f9;border-top:1px solid #bfd0e2}
+.a231-page-controls{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.a231-page-count{min-width:44px;text-align:center;font-variant-numeric:tabular-nums}
+.a225-picker.a231-media-preview[open]{width:min(760px,96vw);height:auto;max-height:92dvh}
+.a231-media-preview .a231-preview-content{display:flex;flex-direction:column;align-items:center;gap:8px}
+.a231-media-preview audio,.a231-media-preview video{display:block;width:100%;max-height:65dvh;object-fit:contain}
+.a231-media-preview .a231-preview-footer{justify-content:flex-end}
+.a225-dialog button.a231-preview-btn,.a225-picker button.a231-preview-btn{color:#245686;background:#f4f8fd}
+@media(max-width:650px){.a231-preview .a225-head{padding:7px 8px}.a231-preview .a225-head strong{font-size:13px}.a231-preview-content{padding:6px}.a231-preview-footer{padding:6px}.a231-page-controls{gap:3px}.a231-page-controls button{padding:5px 9px}}

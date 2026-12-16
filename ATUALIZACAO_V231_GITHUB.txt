@@ -1,0 +1,16 @@
+MARKS CLASS STUDIO — V231
+Atualização cumulativa sobre V230. Única alteração funcional: prévias no Modo Aula (Central e App).
+
+INSTALAÇÃO
+Extraia o ZIP e copie os arquivos para o repositório GitHub, conservando a estrutura e substituindo os equivalentes. Não exclua outros arquivos. Teste no Permalink; o armazenamento e a autorização do endereço publicado são separados do endereço de teste.
+
+MODO AULA
+- Atividades, questões, gabaritos e atividades da semana: botão Visualizar ao lado de Selecionar. Utiliza o renderizador de documentos já existente, respeitando a versão selecionada. Permite navegar pelas páginas e ampliar o zoom.
+- Áudios e vídeos: botões Ouvir/Assistir ao lado de Selecionar; player com controles dentro da prévia. Reutiliza o arquivo da biblioteca e o acesso offline existente.
+- A prévia não altera o roteiro nem insere o material na projeção. Ao fechar, a lista anterior mantém os filtros, a pasta e a seleção de versão, sem reconstruir a lista.
+- Selecionar na prévia executa exatamente a ação do botão Selecionar da lista. Ao fechar a prévia de mídia, a reprodução é interrompida e a URL temporária do arquivo é liberada. Caso uma mídia da projeção estivesse tocando, ela é pausada durante a prévia e a retomada é solicitada ao navegador ao fechar sem selecionar.
+- Disponível também nas seleções feitas dentro do roteiro, da projeção multimídia e nos botões Trocar material / Trocar mídia / Questões do banco.
+- Não cria arquivos pedagógicos duplicados; nenhuma alteração em bancos de mídia, sincronização de dados, backup, autorização, link permanente, editor ou mapa. Atualizados os identificadores de versão/cache do código para V231.
+
+VALIDAÇÃO
+npm run build concluído; sintaxe do módulo verificada; testes isolados com DOM/pontos de integração simulados de renderização, seleção da versão, paginação, zoom, cancelamento, seleção explícita, player, pausa/retomada e liberação da URL temporária. A renderização PDF e a mídia utilizam as funções existentes. Não foi possível iniciar o Chromium local para validar a interface no navegador real; teste no Permalink e no App após publicação, inclusive com materiais já armazenados offline. Não limpe o armazenamento nem desinstale o App para atualizar.
