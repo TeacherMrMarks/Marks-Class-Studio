@@ -1,3 +1,4 @@
+import {writeStudentNote233} from '../shared/mobile-notes-v128.mjs';
 import {video206} from '../shared/video-v206.mjs';
 import {audio182} from '../shared/audio-v182.mjs';
 import {route158} from '../shared/pedagogical-v158.mjs';
@@ -86,6 +87,7 @@ export default async(req:Request)=>{if(req.method==='GET'&&new URL(req.url).sear
  if(['mobile-pedagogical158','pedagogical158'].includes(b.action))return json({ok:true,...await route158(b,store)});
  if(mobile&&b.action==='mobile-device-check142')return json({ok:true,version:APP_VERSION});
  if(!mobile&&['weekly-backup135','weekly-restore135'].includes(b.action))return await weeklyBackup135(b);
+ if(mobile&&b.action==='mobile-student-note233')return await writeStudentNote233(b);
  if(mobile&&b.action==='mobile-school-list135'){const aux=getStore({name:'marks-class-aux-v8',consistency:'strong'});const row=await aux.get('school-v135/school-v135',{type:'json'});return json({ok:true,school:row?.item?cleanSchool135(row.item):null});}
  if((mobile&&b.action==='mobile-weekly-list127')||(!mobile&&['weekly-list127','weekly-add127','weekly-remove127'].includes(b.action)))return await weekly127(b,mobile);
  if(mobile&&['mobile-acervo-list126','mobile-acervo-item126'].includes(b.action))return await mobileAcervo126(b,store);
