@@ -1,0 +1,38 @@
+MARKS CLASS STUDIO — V226 | Explicação em áudio por questão
+Base: V225. Pacote cumulativo V218–V226.
+Extraia e copie os arquivos na raiz do repositório existente, preservando
+as pastas e substituindo os arquivos de mesmo nome. Não apague os demais.
+Não inclui bancos, mídias, backups, credenciais, node_modules ou dist.
+Teste primeiro pelo Permalink; publique somente após conferir.
+
+Banco de Questões (Central e app): botão Áudio em cada registro.
+No editor da Central, Explicação em áudio salva primeiro a questão nova
+ou alterada, evitando gravações vinculadas a um rascunho sem ID persistido.
+Nos blocos, é possível escolher o bloco ou uma pergunta com identificação
+própria gravada. Gravar com microfone, parar e salvar, importar, reproduzir,
+substituir ou excluir apenas o áudio. A questão e seus PDFs não são alterados.
+Modo Aula: botão Ouvir explicação aparece quando existe áudio disponível
+na questão selecionada. Pausa a mídia em andamento antes da explicação.
+O áudio original da aula permanece selecionado para retomada manual.
+
+Armazenamento: arquivos independentes, por ID, com sincronização autenticada
+e incremental. A preparação offline usa o mesmo banco local V225 em novas
+chaves, sem apagar ou recarregar as mídias anteriores. A seção de armazenamento
+mostra as explicações gravadas localmente. Backups local, completo e do app
+incluem os bytes, com restauração por ID/data; não há cópias na Biblioteca.
+A exclusão explícita substitui o áudio por um registro de exclusão.
+A exclusão da questão mantém seu áudio separado para eventual restauração.
+Duplicar questão não duplica a gravação.
+
+Limite de 3 MB por explicação para caber no transporte atual do servidor.
+Recomendação: MP3 ou M4A para compatibilidade entre Chromebook e iPhone.
+A gravação depende da permissão de microfone, HTTPS e suporte do navegador.
+A duração máxima depende da taxa de bits; um arquivo acima do limite é recusado
+e o áudio anterior permanece preservado. O app limita backups a 100 MB.
+
+Validação: compilação TypeScript/Vite, sintaxe JavaScript e testes isolados
+com armazenamento simulado para sync, restauração, exclusão, validação e
+consulta incremental. Ainda não testado com microfone real, iPhone ou Netlify.
+No Permalink: gravar áudio em questão existente; importar MP3/M4A; criar
+questão e gravar; reproduzir no Modo Aula; conferir app e Central após sync;
+testar offline, substituir, excluir, backup e reabrir.
