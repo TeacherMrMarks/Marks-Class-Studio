@@ -1,0 +1,15 @@
+MARKS CLASS STUDIO — V221
+Atualização incremental sobre V220. Extraia e copie os arquivos para os
+mesmos caminhos no GitHub. Não apague arquivos antigos nem armazenamento local.
+
+Único ajuste visual: Mapa de Salas > Carteira — Vista superior.
+As mãos do ícone foram recuadas para a borda inferior da carteira, afastando
+o desenho da área de nome. O mesmo desenho é usado na Central, no App e
+na geração/visualização do PDF. Mantidos os dois primeiros nomes, o restante
+do desenho, as dimensões e a organização das carteiras.
+
+V220 preservada. Somente os identificadores de versão e caches públicos da
+interface avançaram; preparação offline e dados locais não foram modificados.
+
+Validação: sintaxe JS, igualdade do desenho em tela e PDF, cálculo da zona
+livre do nome e integridade do ZIP. Prévia real e build a conferir no Permalink.
