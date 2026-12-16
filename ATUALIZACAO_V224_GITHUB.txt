@@ -1,0 +1,16 @@
+MARKS CLASS STUDIO — V224 (ATUALIZAÇÃO CUMULATIVA)
+Inclui todos os arquivos da V223, além da correção pontual do mapa.
+Extraia e copie os arquivos nos respectivos caminhos do GitHub,
+aceitando substituir. Não exclua outros arquivos nem dados locais.
+
+Todos os modelos: dois primeiros nomes, na frente (parte superior)
+do cartão, sem reticências; nomes longos podem ocupar mais linhas.
+Avatar de costas, mesa à frente da cadeira, aluno sentado voltado
+para o quadro branco. Vista superior mantém o desenho de mãos e
+cabeça atrás da placa branca do nome, agora separada da imagem.
+Central, app e PDF usam as mesmas artes e regra de nomes.
+Preservadas as posições livres e o mecanismo de movimentação V223.
+
+Teste local: sintaxe JS, nomes completos, coordenadas do PDF simulado
+em cinco modos e duas orientações, mapa de 33 alunos e posições livres.
+Teste visual no Permalink e build Netlify ainda necessários.
