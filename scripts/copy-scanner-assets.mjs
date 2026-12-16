@@ -6,7 +6,12 @@ for(const f of readdirSync('node_modules/tesseract.js-core'))if(/\.(wasm|js)$/.t
 for(const lang of ['por','eng'])copyFileSync('node_modules/@tesseract.js-data/'+lang+'/4.0.0_best_int/'+lang+'.traineddata.gz','dist/scanner-ocr-lang/'+lang+'.traineddata.gz');
 
 // V206: offline PDF rendering uses public build assets, not authenticated records.
-import {writeFileSync,statSync} from 'node:fs';
+import {writeFileSync,statSync,readFileSync} from 'node:fs';
 import {join} from 'node:path';
 function offlineAssets206(dir,base='/assets'){return readdirSync(dir).flatMap(name=>{const file=join(dir,name);return statSync(file).isDirectory()?offlineAssets206(file,base+'/'+name):[base+'/'+name];});}
 writeFileSync('dist/pdf-offline-manifest-v206.json',JSON.stringify(offlineAssets206('dist/assets')));
+
+// V218: generated shell manifest contains only build assets and static public files.
+const centralHtml218=readFileSync('dist/index.html','utf8');
+const centralRefs218=[...centralHtml218.matchAll(/(?:src|href)="(\/[^"]+)"/g)].map(m=>m[1]).filter(x=>!x.startsWith('//')&&!x.startsWith('/.netlify/'));
+writeFileSync('dist/central-offline-manifest-v218.json',JSON.stringify([...new Set(['/index.html','/pedagogical-pdf-v158.html','/mobile-pdf-v126.html','/pedagogical-v159.css',...centralRefs218,...offlineAssets206('dist/assets')])]));
