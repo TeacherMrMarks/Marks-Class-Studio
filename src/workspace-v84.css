@@ -504,3 +504,23 @@ html.v84-workspace .v84-chrome .v84-tools .v216-organize .ribbon-panel button{di
   }
  }
 }
+
+/* V219 — image-only toolbar: never wider than the selected visible image. */
+@media screen{
+ html .page .floating-object.image.selected .object-controls.mks219-image-toolbar{
+  display:grid;grid-template-columns:repeat(var(--mks219-cols,1),minmax(0,1fr));align-items:center;
+  gap:calc(2 * var(--mks217-unit));padding:calc(2 * var(--mks217-unit));min-width:0;
+  overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;box-sizing:border-box;
+ }
+ html .page .floating-object.image.selected .mks219-image-toolbar button.mks217-tool{
+  width:100%;min-width:0;max-width:100%;margin:0;padding:calc(2 * var(--mks217-unit));
+ }
+ html .page .floating-object.image.selected .mks219-image-toolbar button.mks217-group-start::before{display:none}
+ html .page .floating-object.image.selected .mks219-image-toolbar button.mks219-proxy-source{display:none!important}
+ html .page .floating-object.image.selected .mks219-image-toolbar button.mks217-tool svg{max-width:100%}
+ html .page .floating-object.image.selected .mks219-image-toolbar:not(.mks219-wide) button[data-image-edit] span{display:none}
+ html .page .floating-object.image.selected .mks219-image-toolbar.mks219-wide button[data-image-edit]{gap:calc(2 * var(--mks217-unit));font-size:calc(10 * var(--mks217-unit))!important}
+ .mks219-image-group{width:230px}
+ .mks219-image-group>button{display:flex;align-items:center;gap:9px}
+ .mks219-image-group>button svg{width:18px;height:18px;flex:none}
+}
