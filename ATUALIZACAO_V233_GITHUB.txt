@@ -1,0 +1,21 @@
+MARKS CLASS STUDIO — V233
+Base V232. Somente notas individuais de alunos e exportação PDF de turmas (Central/App), além das referências da versão. Mantidas as rotinas V232 de autenticação, sincronização de questões, diagnóstico e endereço permanente.
+
+INSTALAÇÃO
+Faça backup local antes de atualizar. Copie o conteúdo do ZIP na raiz do repositório GitHub, mantendo a estrutura e substituindo os equivalentes. NÃO apague os demais arquivos. Este pacote inclui os arquivos da atualização V232 e os novos/alterados da V233. Teste antes de publicar e conserve o atalho existente do iPhone e o armazenamento local. Endereço oficial: https://marks-class-studio.netlify.app/app.html?modo=app
+
+TURMAS
+- Central: em Minhas Turmas, ao lado de Visualizar turma, Gerar PDF e WhatsApp.
+- Na lista de alunos, botão Anotações ao lado de Editar; abre o bloco já existente filtrado pelo ID do aluno. Pode criar vários registros, reeditar, visualizar, exportar e compartilhar. O bloco geral também mostra os registros, com identificação do aluno.
+- App: PDF/WhatsApp na relação de turmas e nos detalhes, botão Anotações em cada aluno. Cadastro escolar permanece somente para consulta no App. O editor de anotações no App trabalha com texto; se editar texto contendo formatação/imagens criadas na Central, há aviso de substituição. Se editar apenas o título, o HTML original é preservado.
+- PDF: A4 retrato único, logo central, escola, professor, turma, ano atual, componente quando informado, número, código em branco (não cadastrado), nome completo e campo livre. Até 40 alunos com tamanho ajustado (e para mais alunos a fonte é reduzida). Nome: Lista da Turma [turma] - [ano].pdf. Se turno/componente não estiver disponível, o campo é deixado em branco; na Central usa o componente do editor atual.
+- Compartilhamento depende da conexão e do suporte do aparelho: no App, Gerar PDF/WhatsApp mostra a prévia e permite compartilhar o arquivo; no PC, se não houver compartilhamento de arquivos, baixa o PDF e abre o WhatsApp para anexar manualmente.
+
+DADOS
+- O vínculo utiliza ID estável do aluno, com nome/turma de referência. O registro é o mesmo do bloco de anotações e da nuvem, não uma cópia em outra biblioteca.
+- No App a criação e a edição são gravadas na fila local offline e reconciliadas na reconexão. Se houver alteração concorrente, a fila conserva a cópia e oferece salvar como nova anotação para manter ambas; anotações pendentes integram o backup do App. A Central utiliza o backup de anotações já existente.
+- O App consulta as notas existentes em seu acervo offline quando já preparadas. Uma anotação recém-criada na Central só chega ao App depois da sincronização online. A Central consulta o acervo de anotações ao abrir o bloco de um aluno e periodicamente enquanto ele estiver aberto.
+- Nenhuma atualização de banco escolar, de questões, de mídia ou de credenciais foi introduzida.
+
+VALIDAÇÃO
+Build V233 concluído. Teste executado do gerador real: PDF A4 de uma página com 40 nomes completos, texto extraído e ano 2027 no nome. Verificado render de uma página e manifesto offline. Testes isolados com armazenamento simulado: leitura/mesclagem central preservando o vínculo, criação e edição pela rota App, idempotência, conflito, escape HTML, fila offline e confirmação. Não houve teste visual da interface em navegador (executável indisponível), nem teste real no Netlify/iPhone ou envio real por WhatsApp. Teste com dados de exemplo antes de publicar; confira sincronização e backup, especialmente de notas pendentes.

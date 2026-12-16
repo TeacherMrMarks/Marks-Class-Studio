@@ -25,4 +25,11 @@
   for = "/weekly-sw-v127.js"
   [headers.values]
     Cache-Control = "no-cache, must-revalidate"
-    Service-Worker-Allowed = "/.netlify/functions/scanner-v68"
+    Service-Worker-Allowed = "/"
+
+[[headers]]
+  for = "/app.html"
+  [headers.values]
+    Cache-Control = "no-cache, must-revalidate"
+    Referrer-Policy = "no-referrer"
+    X-Content-Type-Options = "nosniff"
