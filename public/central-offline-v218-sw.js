@@ -1,5 +1,5 @@
 // V218 — public static files only. No authenticated API responses or POST caching.
-const CACHE='mks-central-shell-v218',MANIFEST='/central-offline-manifest-v218.json';
+const CACHE='mks-central-shell-v219',MANIFEST='/central-offline-manifest-v218.json';
 let allowed;
 async function paths(){if(allowed)return allowed;const c=await caches.open(CACHE),r=await c.match(MANIFEST);allowed=new Set(r?await r.json():[]);return allowed;}
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);const r=await fetch(MANIFEST,{cache:'reload'});if(!r.ok)throw Error('Manifesto indisponível');const files=await r.clone().json();if(!Array.isArray(files)||files.some(x=>typeof x!=='string'||!x.startsWith('/')||x.startsWith('//')||x.startsWith('/.netlify/')||x.includes('..')))throw Error('Manifesto inválido');await c.addAll(files.map(x=>new Request(x,{cache:'reload'})));await c.put(MANIFEST,r);await self.skipWaiting();})()));
