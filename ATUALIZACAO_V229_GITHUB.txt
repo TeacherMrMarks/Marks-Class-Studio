@@ -1,0 +1,16 @@
+MARKS CLASS STUDIO — V229
+Atualização cumulativa sobre V228. Sem dados pessoais, mídias ou bancos de dados no ZIP.
+
+Instalação: extraia o ZIP, copie para o repositório GitHub preservando pastas e substitua somente os arquivos correspondentes. Não remova os demais arquivos do projeto. Não limpe IndexedDB, caches de mídia ou dados do usuário. Teste o Permalink antes de publicar.
+
+Modo Aula (Central e App):
+- Uma única régua superior, iniciada após o título Modo Aula. Sem segunda linha de etapas nem janela com a lista de ferramentas.
+- 34 controles no trilho, mais três controles fixos para recolher/restaurar a régua, tela cheia e voltar. Ícones vetoriais locais, coloridos, nomes acessíveis e dicas de função; em telas de toque, pressione e segure para ver a identificação em controles disponíveis.
+- Roda do mouse ou rolagem horizontal; em telas menores, deslize a régua lateralmente. Alvos de toque ampliados e respeito às áreas de segurança do iPhone.
+- Etapa atual e página na régua. O ícone Etapas abre o roteiro com título das atividades, duração e seleção direta; anterior e próxima etapa na janela. Cronômetro mostra o tempo na régua, com janela para iniciar, pausar, retomar, reiniciar, adicionar minuto e desativar.
+- Mantidos ajuste à largura, página inteira, zoom, anotações, correção, quadro branco, cortina, favoritos, troca de material/mídia, áudio explicativo, reprodução, busca de questões, segunda tela e controles de divisão. Controles inativos (ex.: reproduzir sem mídia) permanecem identificáveis, porém desabilitados. Player nativo continua disponível para volume e posição.
+- Status temporários flutuam sobre a apresentação, sem criar uma barra inferior.
+- Sem alterações nas estruturas de storage, dados, backup, bibliotecas ou servidor da V228. A mudança de versão atualiza apenas a identificação e o cache de interface.
+- Mantida a limitação da V228: quadro branco no aplicativo usa sessão autorizada da Central e pode exigir conexão. O modo aula preserva a projeção original; não há segmentação automática de questões dentro de PDF.
+
+Verificação: compilação npm run build; sintaxe JavaScript; teste DOM simulado dos 34 controles, três controles fixos, ausência da segunda barra, abrir etapas, timer, estado da caneta, ajuste de ampliação e recolher/restaurar. O navegador Chromium local não possui binário executável, então não houve teste visual em aparelho real. Valide no Chromebook e iPhone (vertical e horizontal), além do acesso offline já preparado e das funções que dependem de mídia ou sessão.
