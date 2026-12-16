@@ -1,0 +1,27 @@
+MARKS CLASS STUDIO — V217
+Atualização incremental da V216 (já instalada e aprovada).
+Extraia o ZIP e copie os arquivos para os mesmos caminhos na raiz do GitHub.
+Substitua somente os arquivos enviados; não limpe o armazenamento do navegador.
+
+1. Barra de ferramentas dos objetos e imagens
+- Visual branco, ícones azul-marinho uniformes, divisórias discretas, sombra e bordas arredondadas.
+- Ícones de mover, página anterior/próxima, recortar, alinhar, camadas, opções e excluir.
+- Menu de três pontos no final, imediatamente antes de excluir.
+- Escala visual compensada pelo zoom, com quebra de linha quando necessário e posicionamento seguro.
+- Mantidos os comandos originais, inclusive movimento livre e retorno ao fluxo.
+
+2. Contadores das Bibliotecas de Áudios e Vídeos
+- Consulta dos catálogos em segundo plano após a abertura/identificação na Central e App.
+- Atualização automática dos contadores sem entrar nas bibliotecas.
+- Consulta metadados; não baixa, apaga ou reenvia arquivos de mídia na inicialização.
+- Reutiliza catálogo conhecido quando disponível offline e atualiza no retorno da conexão.
+- Fluxos existentes de importação, reprodução, organização e preparação offline preservados.
+
+Nenhuma alteração adicional no mapa de salas, layout de documentos, editor,
+arquivos de mídia, PDFs, backup ou motor de sincronização.
+
+Validação: sintaxe JS/TS, testes isolados de preservação dos comandos e
+posicionamento da barra, consulta automática dos contadores, deduplicação,
+controle de autenticação, catálogo conhecido offline e intervalo de consultas;
+ZIP validado. Build integral indisponível: dependências npm ausentes no cache
+(ENOTCACHED). Faça o teste final no permalink no PC e iPhone antes de publicar.
