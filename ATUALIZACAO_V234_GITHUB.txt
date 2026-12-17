@@ -1,0 +1,19 @@
+MARKS CLASS STUDIO — V234
+Base V233. Alteração exclusiva: visualização e edição do cabeçalho do PDF da lista de turma, na Central e no App. Demais funcionalidades e dados preservados.
+
+INSTALAÇÃO
+Faça backup local. Copie o conteúdo do ZIP na raiz do repositório GitHub, mantendo a estrutura e substituindo os equivalentes. NÃO apague os demais arquivos. Este pacote contém os arquivos da V233 e os arquivos novos/alterados da V234. Teste pelo Permalink antes de publicar; mantenha o atalho e o armazenamento do iPhone.
+Endereço oficial do App: https://marks-class-studio.netlify.app/app.html?modo=app
+
+COMO USAR
+1. Em Turmas, clique em Gerar PDF (ou WhatsApp).
+2. Confira ou edite Professor e Componente curricular. A Central usa os dados do editor como padrão; o App usa o nome do professor do cadastro escolar e o componente, se estiver disponível. Caso não haja componente cadastrado no App, preencha o campo livre.
+3. Clique em Visualizar PDF. É gerado o documento A4 aprovado na V233, com a prévia real do mesmo arquivo que será baixado.
+4. Baixar PDF, Abrir PDF / imprimir ou WhatsApp. Se o aparelho não permitir compartilhamento direto de arquivos, baixe o PDF e anexe no WhatsApp.
+5. Se editar o professor/componente após visualizar, gere nova prévia. Os botões de exportação permanecem desativados até gerar o PDF atualizado.
+
+O ano continua automático, assim como o nome do arquivo. A personalização vale apenas para a exportação em andamento, sem alterar o professor/componente do editor ou o cadastro da turma.
+A geração usa recursos locais do PDF já disponíveis offline, sem envio de nomes à internet; o compartilhamento externo requer conexão.
+
+VALIDAÇÃO
+Build V234 concluído. Teste isolado do gerador real confirmou cabeçalho editado (Maria Silva/Matemática), 40 nomes em uma página A4, ano 2027 e nome do arquivo. Teste simulado da interface confirmou edição local, prévia necessária, invalidação de prévia antiga, download, compartilhamento e fechamento. Conferidos os manifestos de cache offline e o ZIP. Não houve teste visual em navegador real nem teste de publicação ou de iPhone. Valide pelo Permalink antes de publicar.

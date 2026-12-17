@@ -1,4 +1,3 @@
-import {makeRoster233,rosterFilename233,rosterTitle233} from './roster-v233.js';
 import {normalizeColumns215,defaultColumns215,columnsLanes215,ensureColumns215,columnsHtml215,laneAt215,type Columns215} from './columns-v215';
 import {fitMenu205,releaseMenu205,revealSubmenu205} from './menu-viewport-v205';
 import {decorateEditorIcons203} from './editor-icons-v203';
@@ -2597,7 +2596,7 @@ function setupProfessionalV45(){
  setNav(false);trigger.focus({preventScroll:true});e.preventDefault();}});
  collapse.addEventListener('click',()=>setNav(false));
  $('v45Editor').onclick=()=>{setNav(false);};
- $('aula225Menu').onclick=async()=>{try{if(!(window as any).mksAula225){await import(/* @vite-ignore */ new URL('/aula-v225.js?release=V233',location.origin).href);}if(!(window as any).mksAula225)throw Error('Modo Aula indisponível. Confira os arquivos da atualização.');await (window as any).mksAula225.open();}catch(e){alert(e instanceof Error?e.message:String(e));}};
+ $('aula225Menu').onclick=async()=>{try{if(!(window as any).mksAula225){await import(/* @vite-ignore */ new URL('/aula-v225.js?release=V234',location.origin).href);}if(!(window as any).mksAula225)throw Error('Modo Aula indisponível. Confira os arquivos da atualização.');await (window as any).mksAula225.open();}catch(e){alert(e instanceof Error?e.message:String(e));}};
  $('v45Mount').onclick=openMontageV45;
  const libraryBtn=document.getElementById('v45Library') as HTMLButtonElement|null;
  const modelsBtn=document.getElementById('v45Models') as HTMLButtonElement|null;
@@ -3547,8 +3546,7 @@ async function extractRoster139(file:File):Promise<string>{
 function setupSchool135(){
  Object.assign(window,{mksStudentNotes233:(c:any,a:any)=>notesV53.openStudent({id:a.id,name:a.name,classId:c.id,className:c.name}),mksRoster233:(c:any,share=false)=>{try{
  const profile={school:activity.school,teacher:activity.teacher,subject:activity.subject,logoDataUrl:activity.logoDataUrl||readSchool135().schedule.logo||defaultSchoolLogo};
- const data={className:c.name,students:c.students,profile},pdf=makeRoster233(data),name=rosterFilename233(c.name),blob=pdf.output('blob');if(!share){downloadBlob(blob,name);return;}
- const d=document.createElement('dialog');d.className='modal small-modal';const h=document.createElement('h3');h.textContent=rosterTitle233(c.name);const msg=document.createElement('p');msg.textContent='Escolha o WhatsApp no compartilhamento ou baixe e anexe o PDF.';const file=new File([blob],name,{type:'application/pdf'});const b=document.createElement('button');b.textContent=navigator.canShare?.({files:[file]})?'Compartilhar PDF':'Baixar PDF e abrir WhatsApp';b.onclick=()=>{if(navigator.canShare?.({files:[file]}))void navigator.share({files:[file]}).catch(e=>{if(e.name!=='AbortError')msg.textContent='Não foi possível compartilhar. Baixe o PDF.';});else{downloadBlob(blob,name);window.open('https://wa.me/','_blank','noopener,noreferrer');}};const dl=document.createElement('button');dl.textContent='Baixar PDF';dl.onclick=()=>downloadBlob(blob,name);const close=document.createElement('button');close.textContent='Fechar';close.onclick=()=>d.close();d.append(h,msg,b,dl,close);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();
+ const open=(window as any).mksRosterExport234;if(!open)throw Error('Visualizador indisponível. Atualize a página.');open({className:c.name,students:c.students,profile},{whatsapp:share});
  }catch(e){alert(String(e));}}});
 
  Object.assign(window,{mksSchoolProfile138:()=>({school:activity.school,teacher:activity.teacher,logoDataUrl:readSchool135().schedule.logo||defaultSchoolLogo})});

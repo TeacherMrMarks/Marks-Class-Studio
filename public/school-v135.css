@@ -151,3 +151,22 @@ html.v84-workspace .v84-chrome .v84-left .alert-rail179 .mcs186-fold-icon{width:
 @media(max-width:650px){.mcs184-mobile-map .mcs181-room[data-icon=topdesk] .mcs186-seatcontent .mcs186-art{width:26px;height:26px}.mcs184-mobile-map .mcs181-room[data-icon=topdesk] .mcs224-seatname{padding:1px;border-width:1px}}
 
 .class-summary138>.school-roster-actions233{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}.school-roster-actions233 button:nth-child(2){background:#2466ae;color:white}.school-roster-actions233 button:nth-child(3){background:#237a50;color:white}.school-class-rows138 .school-row135{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto auto auto}.school-class-rows138 .school-row135 button:nth-last-child(2){background:#2466ae;color:white}@media(max-width:600px){.class-summary138{flex-wrap:wrap}.class-summary138>.school-roster-actions233{justify-content:flex-start}.school-class-rows138 .school-row135{grid-template-columns:repeat(3,minmax(0,1fr))}.school-class-rows138 .school-row135 button{padding-inline:5px}}
+
+/* V234: only roster preview and per-export header editing. */
+.mks-roster234{box-sizing:border-box;width:min(880px,96vw);max-width:96vw;max-height:94dvh;overflow:auto;background:#f6fafc;color:#17334b;border:1px solid #9bb4c8;border-radius:12px;padding:14px;font:14px Arial,sans-serif;box-shadow:0 20px 60px #0005}
+.mks-roster234::backdrop{background:#0a172c75}
+.mks-roster234>header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 12px;border-bottom:1px solid #c5d3e0}
+.mks-roster234 h2{margin:0;font-size:17px;overflow-wrap:anywhere}
+.mks-roster234 .mks-roster-fields234{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.mks-roster234 label{display:flex;flex-direction:column;gap:5px;color:#17334b;font-size:13px;font-weight:600;min-width:0}
+.mks-roster234 input{box-sizing:border-box;width:100%;min-width:0;border:1px solid #b7c9d7;border-radius:6px;background:white;color:#17334b;padding:9px;font:14px Arial,sans-serif}
+.mks-roster234 .mks-roster-tools234{display:flex;flex-wrap:wrap;gap:7px}
+.mks-roster234 button{min-height:36px;border:1px solid #b5c9db;border-radius:6px;background:#e8f0f8;color:#143b60;padding:7px 11px;font:600 13px Arial,sans-serif;cursor:pointer}
+.mks-roster234 button.mks-roster-primary234{background:#2466ae;color:white}
+.mks-roster234 button.mks-roster-share234{background:#237a50;color:white}
+.mks-roster234 button:disabled{opacity:.48;cursor:default}
+.mks-roster234>p{margin:10px 0;color:#52667e;font-size:13px}
+.mks-roster234 .mks-roster-stage234{background:#e7eef4;padding:8px;border-radius:6px}
+.mks-roster234 .mks-roster-stage234[hidden]{display:none!important}
+.mks-roster234 .mks-roster-stage234 img{display:block;max-width:100%;width:100%;height:auto;background:white;border:1px solid #d5e3f3;box-sizing:border-box}
+@media(max-width:560px){.mks-roster234{padding:11px}.mks-roster234 .mks-roster-fields234{grid-template-columns:1fr}.mks-roster234 .mks-roster-tools234 button{flex:1 1 42%}}
