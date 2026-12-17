@@ -1,0 +1,18 @@
+MARKS CLASS STUDIO — V235
+Base V234. Alteração exclusiva: aniversariantes. Controle Remoto fica para uma versão futura.
+
+INSTALAÇÃO
+Faça backup local, extraia o ZIP na raiz do repositório GitHub, substituindo os arquivos correspondentes sem apagar os demais. Pacote cumulativo da V234 com os arquivos novos/alterados da V235. Teste pelo Permalink antes de publicar. Mantenha o endereço oficial do app e o armazenamento existente.
+
+CENTRAL — ANIVERSARIANTES
+• Adicionar aniversariante: escolha pessoa sem vínculo com turma (Família, Amigos, Outros) ou aluno ainda sem data cadastrada. Alunos que já têm aniversário são editados na turma ou na lista.
+• No cadastro do aluno, informe dia, mês e ano, e opcionalmente telefone com DDD ou código internacional. O aniversário sem ano permanece disponível somente se não houver data completa, para preservar registros anteriores.
+• A data alimenta a lista e os lembretes existentes; a idade será calculada para o aniversário seguinte ou o dia atual. O telefone não entra nas listas PDF.
+• Modelos de mensagem: personalize alunos, pessoas pessoais e registros sem ano. Variáveis: {{nome}}, {{nome_completo}}, {{idade}}, {{professor}}, {{turma}}. Os modelos ficam no mesmo registro escolar já sincronizado e incluído no backup.
+• No lembrete do dia, a mensagem pode ser editada ou restaurada antes de abrir o WhatsApp. A confirmação de envio ocorre no WhatsApp. O alerta permanece até ser fechado; o som continua sujeito à duração configurada.
+• Pessoas pessoais não entram nas turmas nem nas listas de alunos. Filtro por categoria na Central e no App.
+• App: recebe os cadastros, modelos e telefones pelo mecanismo escolar existente; visualiza idade, mensagem e lembrete. Edição permanente dos cadastros e modelos continua na Central, como na V234. A composição da mensagem funciona com os dados já baixados offline; WhatsApp requer conexão para enviar. Notificações em segundo plano dependem das permissões e recursos do aparelho.
+• Validação: compilação TypeScript/Vite e testes de schema, datas/idade, modelos, telefones, lembretes e registros legados. Teste de interface real no Chromebook/iPhone e de sincronização na hospedagem ainda pendente.
+
+IDEIA GUARDADA — CONTROLE REMOTO (NÃO IMPLEMENTADO NESTA VERSÃO)
+Controle por iPhone do Marks Class Studio aberto no Chromebook, mantendo o App independente. Pareamento explícito e seguro, sessão revogável, identificação do dispositivo, status e reconexão. Prioridade: Modo Aula, etapas, páginas, zoom, navegação, mídia, cronômetro, cortina, gabarito, quadro branco e projeção. Planejar também acesso a outros recursos da Central e retorno visual do estado. Avaliar comunicação em tempo real na rede e via serviço autenticado; testar no hotspot do iPhone. Não é acesso remoto ao sistema operacional. Não alterar o offline existente nem a sincronização geral.

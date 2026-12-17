@@ -170,3 +170,8 @@ html.v84-workspace .v84-chrome .v84-left .alert-rail179 .mcs186-fold-icon{width:
 .mks-roster234 .mks-roster-stage234[hidden]{display:none!important}
 .mks-roster234 .mks-roster-stage234 img{display:block;max-width:100%;width:100%;height:auto;background:white;border:1px solid #d5e3f3;box-sizing:border-box}
 @media(max-width:560px){.mks-roster234{padding:11px}.mks-roster234 .mks-roster-fields234{grid-template-columns:1fr}.mks-roster234 .mks-roster-tools234 button{flex:1 1 42%}}
+
+/* V235: birthday message editor; scroll remains available on small screens. */
+.birthday-message235{display:grid;gap:8px;min-width:0;margin:8px 0 12px;padding:10px;border:1px solid #d9a8bb;border-radius:9px;background:#fff;color:#17364e}
+.birthday-message235 textarea,.school-edit135 textarea{box-sizing:border-box;width:100%;min-width:0;resize:vertical;border:1px solid #aebfca;border-radius:6px;padding:9px;font:inherit;color:#17364e;background:#fff}
+.birthday-message235 button:last-of-type{background:#147749;color:white;border-color:#147749}.birthday-message235 button:disabled{opacity:.5;cursor:not-allowed}.school-edit135 label[hidden]{display:none!important}
