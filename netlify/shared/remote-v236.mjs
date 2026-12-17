@@ -1,5 +1,5 @@
 // Ephemeral, opt-in remote control. Never stores credentials or document contents.
-const commands=new Set('open browse select prev next stepPrev stepNext minus plus width page zoom pan play back10 next10 speed reveal answer keys nextQuestion curtain board timerStart timerPause timerAdd timerOff mediaWide docWide split layout hand pen highlight erase clear back full previewAula module native nativeSearch resourceBrowse resourcePreview resourceProject libraryItem libraryFolder libraryPlaylist libraryRoot libraryQueue libraryStop libraryNext libraryPrev libraryVolume librarySeek libraryRepeat libraryShuffle home fullToggle touchMove touchScroll touchClick touchRight touchDouble touchDrag gameAction gameField gameNumber boardAction boardText'.split(' '));
+const commands=new Set('open browse select prev next stepPrev stepNext minus plus width page zoom pan play back10 next10 speed reveal answer keys nextQuestion curtain board timerStart timerPause timerAdd timerOff mediaWide docWide split layout hand pen highlight erase clear back full previewAula module native laser244 shade244 type242 nativeSearch resourceBrowse resourcePreview resourceProject libraryItem libraryFolder libraryPlaylist libraryRoot libraryQueue libraryStop libraryNext libraryPrev libraryVolume librarySeek libraryRepeat libraryShuffle home fullToggle touchMove touchScroll touchClick touchRight touchDouble touchDrag gameAction gameField gameNumber boardAction boardText'.split(' '));
 const modules=new Set('aula audio video questions activities documents keys agenda performance draw bingo notes schedule classes birthdays maps plan skills images organize mount editor whiteboard weekly'.split(' '));
 const kinds=new Set(['route','favorite','recent','activities','questions','keys','weekly','audio','video']);
 const hex=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),v=>v.toString(16).padStart(2,'0')).join('');
@@ -12,6 +12,7 @@ function cleanCommand(b){
  const c={id:b.id,command:b.command};
  if(c.command==='module'){if(!modules.has(b.module))return null;c.module=b.module;}
  if(['native','resourcePreview','resourceProject','libraryItem','libraryFolder','libraryPlaylist'].includes(c.command)){if(!idOk(b.item))return null;c.item=b.item;}
+ if(c.command==='type242'){if(typeof b.text!=='string'||!b.text.length||b.text.length>1000)return null;c.text=b.text;}
  if(c.command==='nativeSearch')c.query=str(b.query,150);
  if(c.command==='resourceProject'||c.command==='resourcePreview')c.version=Math.round(num(b.version,1,10000));
  if(c.command==='resourceBrowse'){if(!kinds.has(b.kind)&&b.kind!=='documents')return null;c.kind=b.kind;}
