@@ -47,7 +47,7 @@ export function accessScreen142(host:HTMLElement,loginAdmin:(email:string,passwo
  const invite=linkCandidate();if(invite)await pinRequest142('app-link-status143',{},invite);
  if(!invite&&adminEntered141()&&await prepareApp141()){go();return;}
  if(cfg.enabled){status.textContent='Informe o PIN definido na Central.';form.hidden=false;form.style.display='';input.focus();return;}
- const old=candidate();if(old){try{let t=old;if(invite){const j=await pinRequest142('app-link-login230',{deviceToken230:pendingToken230(),name:'iPhone / dispositivo móvel'},invite);if(j.origin!==location.origin||!valid(j.token))throw Error('Autorização não confirmada.');t=j.token;}else await pinRequest142('mobile-device-check142',{},old);sessionStorage.setItem(deviceKey,t);localStorage.setItem(deviceKey,t);localStorage.setItem(candidateKey143,t);localStorage.removeItem(lockedKey143);localStorage.removeItem(pendingDevice230);sessionStorage.removeItem('mks-invite143');go();return;}catch(e){if((e as {status?:number})?.status===409)localStorage.removeItem(pendingDevice230);if((e as {status?:number})?.status!==401)throw e;}}
+ const old=candidate();if(old){try{let t=old;if(invite){const j=await pinRequest142('app-link-login230',{deviceToken230:pendingToken230(),name:'Dispositivo móvel'},invite);if(j.origin!==location.origin||!valid(j.token))throw Error('Autorização não confirmada.');t=j.token;}else await pinRequest142('mobile-device-check142',{},old);sessionStorage.setItem(deviceKey,t);localStorage.setItem(deviceKey,t);localStorage.setItem(candidateKey143,t);localStorage.removeItem(lockedKey143);localStorage.removeItem(pendingDevice230);sessionStorage.removeItem('mks-invite143');go();return;}catch(e){if((e as {status?:number})?.status===409)localStorage.removeItem(pendingDevice230);if((e as {status?:number})?.status!==401)throw e;}}
  status.textContent='Entre na Central para autorizar este dispositivo ou definir o PIN do aplicativo.';}catch(e){status.textContent=e instanceof Error?e.message:String(e);if((e as {status?:number})?.status===401&&linkCandidate())sessionStorage.removeItem('mks-invite143');}finally{btn.disabled=false;}};
  form.onsubmit=async e=>{e.preventDefault();const submit=form.querySelector<HTMLButtonElement>('button')!;submit.disabled=true;status.textContent='';try{const j=await pinRequest142('app-pin-login142',{pin:input.value,viaLink:!!linkCandidate(),name:'Dispositivo PIN · '+(/iPhone|iPad|Android/i.test(navigator.userAgent)?'Celular':'Computador')},linkCandidate()||token141()||candidate());if(!valid(j.token||'')||j.origin!==location.origin||j.version!==APP_VERSION)throw Error('Autorização não confirmada.');localStorage.setItem(deviceKey,j.token);sessionStorage.setItem(deviceKey,j.token);localStorage.setItem(candidateKey143,j.token);localStorage.removeItem(lockedKey143);localStorage.removeItem(pendingDevice230);sessionStorage.removeItem('mks-invite143');input.value='';go();}catch(e){input.value='';status.textContent=e instanceof Error?e.message:String(e);}finally{submit.disabled=false;}};
  const adminForm=host.querySelector<HTMLFormElement>('#adminForm144')!,email=host.querySelector<HTMLInputElement>('#adminEmail144')!,pass=host.querySelector<HTMLInputElement>('#adminPassword144')!,adminStatus=host.querySelector<HTMLElement>('#adminStatus144')!,adminBtn=host.querySelector<HTMLButtonElement>('#chooseAdmin142')!,show=host.querySelector<HTMLButtonElement>('#showPassword144')!;
@@ -59,7 +59,7 @@ export function accessScreen142(host:HTMLElement,loginAdmin:(email:string,passwo
 declare const __MKS_SITE_URL__:string;
 function installLink168(form:HTMLFormElement){
  const section=document.createElement('section'),field=document.createElement('input'),btn=document.createElement('button'),hint=document.createElement('p');
- const title=document.createElement('strong');title.textContent='Instalar no iPhone';
+ const title=document.createElement('strong');title.textContent='Instalar no Android ou iPhone';
  const configured=__MKS_SITE_URL__.startsWith('https://')?new URL(__MKS_SITE_URL__).origin:location.origin;
  const origin=/--.+\.netlify\.app$/i.test(new URL(configured).hostname)?'https://marks-class-studio.netlify.app':configured;
  const preview=/--.+\.netlify\.app$/i.test(new URL(origin).hostname);
@@ -70,7 +70,7 @@ function installLink168(form:HTMLFormElement){
   btn.type='button';btn.textContent='Copiar link do aplicativo';
   btn.onclick=async()=>{try{await navigator.clipboard.writeText(field.value);btn.textContent='Link copiado';}catch{field.select();btn.textContent='Selecione Copiar';}};
   section.append(field,btn);
-  hint.textContent='Abra no Safari. Na tela do Marks Class Studio, use Compartilhar → Adicionar à Tela de Início. Use o endereço permanente: não contém credenciais. A autorização inicial é feita pelo PIN ou por convite privado, quando o PIN está desativado.';
+  hint.textContent='No Android, abra no Chrome e procure Instalar aplicativo ou Adicionar à tela inicial no menu ⋮. No iPhone, abra no Safari e use Compartilhar → Adicionar à Tela de Início. Use o endereço permanente: não contém credenciais. A autorização inicial é feita pelo PIN ou por convite privado, quando o PIN está desativado.';
  }
  section.append(hint);form.prepend(section);
 }

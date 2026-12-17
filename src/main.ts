@@ -76,6 +76,24 @@ import { dataStorage, flushStorage } from './storage';
 import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
 import mammoth from 'mammoth';
+import {qrImageV83,setupScannerAdminV68} from './scanner-v68';
+Object.assign(window,{
+ qr242:(s:string)=>qrImageV83(s,{width:190,margin:3}),
+ pdf242:async(f:File)=>getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise,
+ word242:async(f:File)=>{
+ const {value}=await mammoth.convertToHtml({arrayBuffer:await f.arrayBuffer()});
+ const tpl=document.createElement('template');tpl.innerHTML=value;
+ const allowed=new Set('P H1 H2 H3 H4 H5 H6 UL OL LI STRONG EM U S SUB SUP TABLE THEAD TBODY TR TD TH BR IMG BLOCKQUOTE'.split(' '));
+ for(const n of Array.from(tpl.content.querySelectorAll('*'))){
+ if(!allowed.has(n.tagName)){n.replaceWith(...Array.from(n.childNodes));continue}
+ const src=n.getAttribute('src')||'';
+ for(const attr of Array.from(n.attributes))n.removeAttribute(attr.name);
+ if(n.tagName==='IMG'&&/^data:image\/(png|jpeg|gif|webp);base64,/i.test(src)){n.setAttribute('src',src);n.setAttribute('style','max-width:100%')}
+ if(n.matches('td,th'))n.setAttribute('style','border:1px solid #aaa;padding:5px')
+ }
+ return tpl.content
+ }
+});
 import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import defaultSchoolLogo from './logo-ione-v3.png?inline';
@@ -193,7 +211,7 @@ type Activity = {
 
 type HeaderField = 'school'|'title';
 type HistoryItem = { id: string; savedAt: string; activity: Activity };
-type ImageBankItem = { id: string; name: string; dataUrl: string; createdAt: string };
+type ImageBankItem = { edited244?:string; folder244?:string; id: string; name: string; dataUrl: string; createdAt: string };
 
 type ImportCandidate = {
   sourceName: string;
@@ -367,7 +385,7 @@ app.innerHTML = `
         <button id="v45Editor" type="button" aria-current="page"><svg class="ui-icon v471-nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 7h10M7 11h10M7 15h5"/></svg><span>Editor principal</span></button>
         <button id="myActivitiesBtn" type="button"><svg class="ui-icon v471-nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Atividades</span></button>
         <button id="myDocumentsV66" type="button"><svg class="ui-icon v471-nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM7 11h10M7 15h7"/></svg><span>Documentos</span></button><button id="organizeQuestionsV39" type="button" title="Reordenar blocos vinculados"><svg class="ui-icon v471-nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4 4v16m-2-2 2 2 2-2"/></svg><span>Organizar questões</span></button><button id="v45Mount" type="button"><svg class="ui-icon v471-nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 8v8m-4-4h8"/></svg><span>Montar atividade</span></button><button id="bankTopBtn" type="button"><svg class="ui-icon v471-nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 11h6M9 15h4M3 7h4M3 11h4M3 15h4"/></svg><span>Banco de questões</span></button>
-        <button id="imageBankBtn" type="button"><svg class="ui-icon v471-nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="2"/><path d="m3 19 6-7 4 4 3-3 5 6"/></svg><span>Imagens</span></button>
+        <button id="imageBankBtn" type="button"><svg class="ui-icon v471-nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="2"/><path d="m3 19 6-7 4 4 3-3 5 6"/></svg><span>Biblioteca de Imagens</span></button>
         
 
 
@@ -443,7 +461,7 @@ app.innerHTML = `
 <dialog id="tableEditDialog" class="modal small-modal"><div class="modal-head"><strong>Editar tabela</strong><button data-close="tableEditDialog">✕</button></div><div class="ai-form"><div class="table-actions"><button data-table-action="row+">Adicionar linha</button><button data-table-action="row-">Excluir linha</button><button data-table-action="col+">Adicionar coluna</button><button data-table-action="col-">Excluir coluna</button><button data-table-action="merge">Mesclar com célula à direita</button><button data-table-action="split">Dividir célula</button><button data-table-action="border">Bordas / sem bordas</button><button data-table-action="borderstyle">Estilo das bordas</button><button data-table-action="halign">Alinhamento horizontal</button><button data-table-action="width">Largura da coluna</button><button data-table-action="height">Altura da linha</button><button data-table-action="fill">Cor da célula</button><button data-table-action="valign">Alinhamento vertical</button><button data-table-action="delete">Excluir tabela</button></div></div></dialog>
 <dialog id="modelsDialog" class="modal"><div class="modal-head"><div><strong>Modelos</strong><small>Estruturas prontas e layouts salvos</small></div><button data-close="modelsDialog">✕</button></div><div class="modal-actions"><button id="pedEnglish">Modelos de Língua Inglesa</button><button id="pedLife">Modelos de Projeto de Vida</button></div><div id="modelsList" class="model-grid"></div><div class="modal-actions"><button class="btn primary" id="saveLayoutModelBtn">Salvar layout atual</button><button class="btn" data-close="modelsDialog">Fechar</button></div></dialog>
 
-<dialog id="imageBankDialog" class="modal wide-modal"><div class="modal-head"><div><strong>Banco de imagens</strong><small>Imagens reutilizáveis</small></div><button data-close="imageBankDialog">✕</button></div><div class="image-bank-tools"><input id="imageBankUpload" type="file" accept="image/*" multiple /><div class="web-image-search"><input id="webImageQuery" placeholder="Tema para pesquisar imagens" /><button id="openGoogleImagesBtn" class="btn">Pesquisar no Google Imagens</button></div></div><div id="imageBankList" class="image-grid"></div><div class="modal-actions"><button class="btn" data-close="imageBankDialog">Fechar</button></div></dialog>
+<dialog id="imageBankDialog" class="modal wide-modal"><div class="modal-head"><div><strong>Biblioteca de Imagens</strong><small>Imagens reutilizáveis</small></div><button data-close="imageBankDialog">✕</button></div><div class="image-bank-tools"><input id="imageBankUpload" type="file" accept="image/*" multiple /><div class="web-image-search"><input id="webImageQuery" placeholder="Tema para pesquisar imagens" /><button id="openGoogleImagesBtn" class="btn">Pesquisar no Google Imagens</button></div></div><div id="imageBankList" class="image-grid"></div><div class="modal-actions"><button class="btn" data-close="imageBankDialog">Fechar</button></div></dialog>
 
 <dialog id="aiMenuDialog" class="modal small-modal"><div class="modal-head"><strong>Assistente IA</strong><button data-close="aiMenuDialog">✕</button></div><div class="pdf-options"><button id="openAiRibbonBtn">Criar atividade / gerar questões</button><button id="aiRewriteBtn">Melhorar texto selecionado</button><button id="aiSimilarBtn">Criar questão semelhante à seleção</button><button id="aiAdaptBtn">Adaptar dificuldade da seleção</button><button id="aiKeyBtn">Gerar gabarito do documento</button><button id="aiImportBtn">Reconstruir arquivo importado</button></div><div class="ai-status">A IA exige uma chave OPENAI_API_KEY no Netlify.</div></dialog>
 <dialog id="saveDialog" class="modal small-modal"><div class="modal-head"><strong id="saveDialogTitle">Salvar atividade</strong><button data-close="saveDialog">✕</button></div><form id="saveForm" class="ai-form"><label>Nome no acervo<input id="saveName" required maxlength="180" /></label><label>Componente<select id="saveComponent"><option value="none">Sem componente</option><option value="english">Língua Inglesa</option><option value="life-project">Projeto de Vida</option></select></label><label>Série / turma (opcional)<input id="saveGrade" placeholder="Deixe em branco se não se aplicar" /></label><label>Salvar em<select id="saveFolderV66"><option value="activity">Minhas atividades</option><option value="documents">Meus documentos</option></select></label><div class="ai-status">O nome do acervo é independente do título impresso.</div><div class="modal-actions"><button type="button" class="btn" data-close="saveDialog">Cancelar</button><button class="btn primary" id="saveConfirm" type="submit">Salvar</button></div></form></dialog>
@@ -2257,10 +2275,97 @@ $('saveLayoutModelBtn').addEventListener('click',()=>{const name=prompt('Nome pa
 
 // Banco de imagens
 const saveRemoteImage=async(item:ImageBankItem)=>{try{const r=await centralFetch204('/.netlify/functions/save-image',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(item)});return await cloudAckV57(r,'save-image');}catch{return false;}};let imageBankCache:ImageBankItem[]=[];
-const mergeRemoteImages=async()=>{const local=getImageBank();if(!navigator.onLine)return local;try{const remote=await getCloud<ImageBankItem>('list-images');const map=new Map<string,ImageBankItem>();[...remote,...local].forEach((i:any)=>i?.id&&!imageDeleted().includes(i.id)&&map.set(i.id,i));const merged=[...map.values()].sort((a,b)=>b.createdAt.localeCompare(a.createdAt));setImageBank(merged);return merged;}catch{return local;}};
-const paintImageBank=()=>{const mount=$('imageBankList');if(!imageBankCache.length){mount.innerHTML='<div class="empty">Banco de imagens vazio.</div>';return;}mount.innerHTML=imageBankCache.map(i=>`<article class="image-card"><img src="${i.dataUrl}" alt="${escapeHtml(i.name)}"><div><strong>${escapeHtml(i.name)}</strong><div class="card-actions"><button data-use-image="${i.id}">Inserir</button><button class="danger" data-delete-image="${i.id}">Excluir</button></div></div></article>`).join('');mount.querySelectorAll<HTMLButtonElement>('[data-use-image]').forEach(b=>b.addEventListener('click',()=>{const i=imageBankCache.find(x=>x.id===b.dataset.useImage);if(i){addFloatingImage(i.dataUrl,i.name);closeDialog('imageBankDialog');}}));mount.querySelectorAll<HTMLButtonElement>('[data-delete-image]').forEach(b=>b.addEventListener('click',async()=>{const id=b.dataset.deleteImage||'';if(!confirm('Excluir esta imagem do banco?'))return;markImageDeleted(id);imageBankCache=imageBankCache.filter(x=>x.id!==id);setImageBank(imageBankCache);paintImageBank();if(navigator.onLine)await flushImages();}));};
-$('imageBankBtn').addEventListener('click',async()=>{showDialog('imageBankDialog');imageBankCache=await mergeRemoteImages();paintImageBank();});
-$<HTMLInputElement>('imageBankUpload').addEventListener('change',async e=>{const input=e.target as HTMLInputElement;for(const f of [...(input.files||[])].filter(x=>x.type.startsWith('image/'))){const item={id:newId(),name:f.name,dataUrl:await fileToDataUrl(f),createdAt:nowIso()};imageBankCache.unshift(item);markImagePending(item.id,true);if(navigator.onLine)void saveRemoteImage(item).then(ok=>{if(ok)markImagePending(item.id,false);});}try{setImageBank(imageBankCache);}catch{toast('Espaço local cheio; mantenha a página aberta e verifique o backup na nuvem.');}paintImageBank();input.value='';});
+function mergeImages244(remote:ImageBankItem[],local:ImageBankItem[]){
+ const deleted=new Set(imageDeleted()),pendingIds=new Set(imagePending())
+ const map=new Map<string,ImageBankItem>()
+ for(const item of remote)if(item?.id&&!deleted.has(item.id))map.set(item.id,item)
+ for(const item of local){
+ if(!item?.id||deleted.has(item.id))continue
+ const cloud=map.get(item.id)
+ if(!cloud||pendingIds.has(item.id)||(item.edited244||'')>=(cloud.edited244||''))map.set(item.id,item)
+ }
+ return [...map.values()]
+}
+const mergeRemoteImages=async()=>{if(!navigator.onLine)return getImageBank();try{const remote=await getCloud<ImageBankItem>('list-images');const merged=mergeImages244(remote,getImageBank()).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));setImageBank(merged);return merged;}catch{return getImageBank();}};
+let path244='',list244=false
+const selected244=new Set<string>()
+const extraFolders244=new Set<string>()
+function folders244(){
+ const paths=new Set(['',...extraFolders244])
+ for(const i of imageBankCache){let parent='';for(const bit of (i.folder244||'').split('/').filter(Boolean)){parent=parent?parent+'/'+bit:bit;paths.add(parent)}}
+ return [...paths].sort((a,b)=>a.localeCompare(b,'pt-BR'))
+}
+function slides244(items:ImageBankItem[]){
+ if(!items.length)return toast('Selecione imagens ou escolha uma pasta com imagens.')
+ const d=document.createElement('dialog'),img=new Image(),bar=document.createElement('div')
+ d.style.cssText='background:#091d30;width:100vw;height:100dvh;max-height:none;max-width:none;border:0;padding:0;margin:0;text-align:center'
+ img.style.cssText='width:100%;height:calc(100% - 70px);object-fit:contain'
+ let index=0,timer=0
+ const label=document.createElement('span');label.style.color='white'
+ const show=(step:number)=>{index=(index+step+items.length)%items.length;img.src=items[index].dataUrl;label.textContent=' '+(index+1)+' / '+items.length+' '}
+ function action(t:string,fn:(b:HTMLButtonElement)=>void){const b=document.createElement('button');b.textContent=t;b.onclick=()=>fn(b);bar.append(b)}
+ action('‹',()=>show(-1));bar.append(label);action('›',()=>show(1))
+ action('Automático',b=>{if(timer){clearInterval(timer);timer=0;b.textContent='Automático'}else{timer=window.setInterval(()=>show(1),5000);b.textContent='Pausar'}})
+ action('⛶',()=>{if(document.fullscreenElement===d)void document.exitFullscreen();else void d.requestFullscreen?.().catch(()=>{})});action('Fechar',()=>d.close())
+ d.onkeydown=e=>{if(e.key==='ArrowLeft')show(-1);if(e.key==='ArrowRight')show(1)}
+ d.onclose=()=>{clearInterval(timer);d.remove()};d.append(img,bar);document.body.append(d);show(0);d.showModal()
+}
+function paintImageBank(){
+ const mount=$('imageBankList'),bar=document.getElementById('imageTools244')||document.createElement('div')
+ bar.id='imageTools244';bar.style.cssText='display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px 0';bar.replaceChildren();mount.before(bar)
+ const select=document.createElement('select');select.style.maxWidth='220px';select.setAttribute('aria-label','Pasta de imagens')
+ for(const path of folders244())select.add(new Option(path||'Todas as imagens',path))
+ select.value=path244;select.onchange=()=>{path244=select.value;paintImageBank()};bar.append(select)
+ const rows=imageBankCache.filter(i=>!path244||i.folder244===path244||i.folder244?.startsWith(path244+'/'))
+ const count=document.createElement('small'),update=()=>count.textContent=rows.length+' imagens · '+selected244.size+' selecionadas'
+ function action(host:HTMLElement,t:string,fn:()=>void){const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=fn;host.append(b)}
+ action(bar,'+ Pasta',()=>{const name=prompt('Nome da pasta em '+(path244||'Biblioteca'))?.trim();if(!name||name.includes('/'))return;path244=path244?path244+'/'+name:name;extraFolders244.add(path244);paintImageBank()})
+ action(bar,list244?'Grade':'Lista',()=>{list244=!list244;paintImageBank()})
+ action(bar,'Selecionar todas',()=>{rows.forEach(i=>selected244.add(i.id));paintImageBank()})
+ action(bar,'Limpar',()=>{selected244.clear();paintImageBank()})
+ action(bar,'Mover para cá',async()=>{
+ if(!selected244.size||!confirm('Mover as selecionadas para '+(path244||'a raiz')+'?'))return
+ const merged=getImageBank().map(i=>selected244.has(i.id)?{...i,folder244:path244,edited244:nowIso()}:i)
+ setImageBank(merged);for(const i of merged)if(selected244.has(i.id))markImagePending(i.id,true)
+ selected244.clear();imageBankCache=merged;paintImageBank();if(navigator.onLine)await flushImages()
+ })
+ action(bar,'Apresentar',()=>slides244(selected244.size?imageBankCache.filter(i=>selected244.has(i.id)):rows))
+ bar.append(count);update();mount.replaceChildren();mount.style.gridTemplateColumns=list244?'1fr':''
+ for(const i of rows){
+ const card=document.createElement('article'),img=new Image(),detail=document.createElement('div'),name=document.createElement('strong'),check=document.createElement('input'),buttons=document.createElement('div')
+ card.className='image-card';img.src=i.dataUrl;img.alt=i.name;img.loading='lazy';img.onclick=()=>slides244([i])
+ if(list244){card.style.cssText='display:flex;align-items:center;gap:12px';img.style.cssText='width:86px;height:68px;object-fit:contain'}
+ check.type='checkbox';check.checked=selected244.has(i.id);check.setAttribute('aria-label','Selecionar '+i.name);check.onchange=()=>{check.checked?selected244.add(i.id):selected244.delete(i.id);update()}
+ name.textContent=i.name;buttons.className='card-actions'
+ action(buttons,'Inserir',()=>{addFloatingImage(i.dataUrl,i.name);closeDialog('imageBankDialog')})
+ action(buttons,'Projetar',()=>slides244([i]))
+ action(buttons,'Excluir',async()=>{if(!confirm('Excluir esta imagem do banco?'))return;markImageDeleted(i.id);selected244.delete(i.id);imageBankCache=getImageBank().filter(x=>x.id!==i.id);setImageBank(imageBankCache);paintImageBank();if(navigator.onLine)await flushImages()})
+ detail.append(check,name,document.createElement('br'),document.createTextNode(i.folder244||'Raiz'),buttons);card.append(img,detail);mount.append(card)
+ }
+}
+async function openImages244(){
+ showDialog('imageBankDialog');selected244.clear();path244='';imageBankCache=await mergeRemoteImages();paintImageBank()
+}
+$('imageBankBtn').addEventListener('click',openImages244)
+async function importImages244(files:File[]){
+ const choose=(window as any).batch242()
+ for(const f of files){
+ if(!f.type.startsWith('image/'))continue
+ const folder=path244,ext=f.name.match(/\.[^.]+$/)?.[0]||'',base=ext?f.name.slice(0,-ext.length):f.name
+ const decision=await choose(base,getImageBank().filter(i=>(i.folder244||'')===folder).map(i=>({name:i.name.replace(/\.[^.]+$/,''),row:i})))
+ if(!decision)continue
+ const item={id:newId(),name:decision.name+ext,folder244:folder,dataUrl:await fileToDataUrl(f),createdAt:nowIso()}
+ const data=getImageBank().map(i=>i.id===decision.old?.row.id?{...i,edited244:nowIso(),name:decision.copy+(i.name.match(/\.[^.]+$/)?.[0]||'')}:i)
+ imageBankCache=[item,...data];setImageBank(imageBankCache);markImagePending(item.id,true)
+ if(decision.old)markImagePending(decision.old.row.id,true)
+ paintImageBank()
+ }
+ if(navigator.onLine)await flushImages()
+}
+$<HTMLInputElement>('imageBankUpload').onchange=async e=>{const input=e.target as HTMLInputElement;const files=[...(input.files||[])];input.value='';try{await importImages244(files)}catch(err){toast(String(err))}}
+;(window as any).images244={receive244:async(files:File[])=>{await openImages244();await importImages244(files)}}
+;(window as any).diagnostics244=()=>pendingReasonsV55().join(' · ')||'Sem pendências locais detectadas'
+;
 $('openGoogleImagesBtn').addEventListener('click',()=>{const q=$<HTMLInputElement>('webImageQuery').value.trim();if(!q){toast('Digite o tema da imagem.');return;}window.open(`https://www.google.com/search?tbm=isch&q=${encodeURIComponent(q)}`,'_blank','noopener,noreferrer');});
 
 // V7 — non-destructive image editing. The displayed raster is regenerated from the original.
@@ -2334,7 +2439,7 @@ const imageDeleted=()=>safeJson<string[]>(dataStorage.getItem(IMAGE_DELETED_KEY)
 function markImageDeleted(id:string){clearDeleteAck('image:'+id);dataStorage.setItem(IMAGE_DELETED_KEY,JSON.stringify([...new Set([...imageDeleted(),id])]));markImagePending(id,false);}
 let imagesFlight:Promise<boolean>|null=null;
 function flushImages(){if(imagesFlight)return imagesFlight;imagesFlight=flushImagesImpl().finally(()=>{imagesFlight=null;});return imagesFlight;}
-async function flushImagesImpl(){let ok=true;for(const item of getImageBank().filter(i=>imagePending().includes(i.id))){if(await saveRemoteImage(item)){const latest=getImageBank().find(x=>x.id===item.id);if(latest&&compactJson(latest)===compactJson(normalizeActivity(item)))markImagePending(item.id,false);}else ok=false;}for(const id of imageDeleted().filter(i=>!deletionAck().includes('image:'+i))){try{const r=await centralFetch204('/.netlify/functions/delete-image',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});if(!await cloudAckV57(r,'delete-image'))ok=false;else acknowledgeDelete('image:'+id);}catch{ok=false;}}return ok;}
+async function flushImagesImpl(){let ok=true;for(const item of getImageBank().filter(i=>imagePending().includes(i.id))){if(await saveRemoteImage(item)){const latest=getImageBank().find(x=>x.id===item.id);if(latest&&JSON.stringify(latest)===JSON.stringify(item))markImagePending(item.id,false);}else ok=false;}for(const id of imageDeleted().filter(i=>!deletionAck().includes('image:'+i))){try{const r=await centralFetch204('/.netlify/functions/delete-image',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});if(!await cloudAckV57(r,'delete-image'))ok=false;else acknowledgeDelete('image:'+id);}catch{ok=false;}}return ok;}
 const uniqueById=<T extends {id:string}>(items:T[])=>[...new Map(items.map(i=>[i.id,i])).values()];
 async function getCloud<T>(path:string):Promise<T[]>{if(path==='list-images'){const endpoint='/.netlify/functions/list-images',opts:RequestInit={cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(25000)};const manifest=await cloudJsonV57(await centralFetch204(endpoint+'?manifest218=1',opts),path);if(!manifest.ok||!Array.isArray(manifest.data))throw Error('Catálogo de imagens incompleto.');const local=new Map(getImageBank().map(i=>[i.id,i]));const rows:T[]=[];for(const row of manifest.data){if(row.deferred218!==true){rows.push(row);continue;}const old=local.get(row.id);if(old&&await digestV92(JSON.stringify(old))===row.digest){rows.push(old as unknown as T);continue;}const item=await cloudJsonV57(await centralFetch204(endpoint+'?item218='+encodeURIComponent(row.id),{...opts,signal:AbortSignal.timeout(25000)}),path);if(!item.data||item.data.id!==row.id||await digestV92(JSON.stringify(item.data))!==row.digest)throw Error('Imagem alterada durante a consulta.');rows.push(item.data);}return rows;}if(path==='list-activities'){const all:T[]=[];const deleted:string[]=[];const localCopies=new Map(getLibrary().map(x=>[x.id,x]));let cursor='';const seen=new Set<string>();do{const j=await cloudJsonV57(await centralFetch204('/.netlify/functions/list-activities?transport=218&cursor='+encodeURIComponent(cursor),{cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(25000)}),path);if(!Array.isArray(j.data)||!Array.isArray(j.deletedIds))throw Error('Página incompleta de atividades.');for(const row of j.data){if(row?.deferredV92!==true){all.push(row);continue;}const local=localCopies.get(row.id);if(local){const packed=packVersionsV72(local);if((typeof row.updatedAt==='string'&&row.updatedAt===local.updatedAt&&!pending().includes(local.id))||await digestV92(JSON.stringify(packed))===row.digest){all.push(packed as T);continue;}}all.push(await loadLargeActivityV92(row.id,row.digest));}deleted.push(...j.deletedIds);if(j.next==null)break;if(typeof j.next!=='string'||seen.has(j.next))throw Error('Cursor inválido de atividades.');seen.add(j.next);cursor=j.next;}while(true);rememberDeleted([...new Set(deleted)]);return all;}const r=await centralFetch204('/.netlify/functions/'+path,{cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(25000)});const j=await cloudJsonV57(r,path);if(!j.ok||!Array.isArray(j.data))throw new Error('Resposta incompleta de '+path+'.');if(path==='list-activities')rememberDeleted(j.deletedIds);return j.data as T[];}
 const prefKeys=['mcs-ruler-hidden','mcs-normalize-import',AUTOSAVE_KEY,FILTER_PREF,'mcs-editor-picker-view'];
@@ -2397,7 +2502,7 @@ async function startupSyncImpl(){
  await restoreLibraryBorders194();
  await restoreLibraryBorders194(true);
  }catch(e){errors.push('Atividades: '+String(e));status.textContent='Nuvem indisponível • edição local';}
- try{const remote=await getCloud<ImageBankItem>('list-images');const local=getImageBank();const ids=new Set(remote.map(i=>i.id));for(const i of local)if(!ids.has(i.id)&&!imageDeleted().includes(i.id))markImagePending(i.id,true);setImageBank(uniqueById([...remote,...local]).filter(i=>!imageDeleted().includes(i.id)));}catch(e){errors.push('Imagens: '+String(e));}
+ try{const remote=await getCloud<ImageBankItem>('list-images');const local=getImageBank();const ids=new Set(remote.map(i=>i.id));for(const i of local)if(!ids.has(i.id)&&!imageDeleted().includes(i.id))markImagePending(i.id,true);setImageBank(mergeImages244(remote,local));}catch(e){errors.push('Imagens: '+String(e));}
  try{const rows=await getCloud<AuxRecord>('aux-data');mergeCloudManualKeys(rows);const models=rows.filter(r=>r.kind==='model').map(r=>r.item as LayoutModel);const mids=new Set(models.map(i=>i.id));for(const i of getLayoutModels())if(!mids.has(i.id))queueAux('model',i);dataStorage.setItem(LAYOUT_MODELS_KEY,JSON.stringify(uniqueById([...models,...getLayoutModels()])));const prefs=rows.find(r=>r.kind==='prefs')?.item;if(prefs&&!auxPending().some(r=>r.kind==='prefs'))applyPreferences(prefs.values);}catch(e){errors.push('Preferências: '+String(e));}
  try{await recoverOriginalsV33();}catch{errors.push('Recuperação dos modelos pendente.');}if(errors.length)throw Error(errors.join(' • '));
 }
@@ -2596,7 +2701,7 @@ function setupProfessionalV45(){
  setNav(false);trigger.focus({preventScroll:true});e.preventDefault();}});
  collapse.addEventListener('click',()=>setNav(false));
  $('v45Editor').onclick=()=>{setNav(false);};
- $('aula225Menu').onclick=async()=>{try{if(!(window as any).mksAula225){await import(/* @vite-ignore */ new URL('/aula-v225.js?release=V241',location.origin).href);}if(!(window as any).mksAula225)throw Error('Modo Aula indisponível. Confira os arquivos da atualização.');await (window as any).mksAula225.open();}catch(e){alert(e instanceof Error?e.message:String(e));}};
+ $('aula225Menu').onclick=async()=>{try{if(!(window as any).mksAula225){await import(/* @vite-ignore */ new URL('/aula-v225.js?release=V244',location.origin).href);}if(!(window as any).mksAula225)throw Error('Modo Aula indisponível. Confira os arquivos da atualização.');await (window as any).mksAula225.open();}catch(e){alert(e instanceof Error?e.message:String(e));}};
  $('v45Mount').onclick=openMontageV45;
  const libraryBtn=document.getElementById('v45Library') as HTMLButtonElement|null;
  const modelsBtn=document.getElementById('v45Models') as HTMLButtonElement|null;
@@ -3437,7 +3542,11 @@ function nativeCopyName175(name:string,names:Set<string>){const base=name.replac
 async function saveDirectNative175(item:Activity,hash:string){item.id=newId();delete item.mobileOrigin158;item.nativeImportV132=hash;item.createdAt=item.updatedAt=nowIso();upsertLocalLibrary(item);markPending(item.id,true);if(!pending().includes(item.id)||!await flushStorage())throw Error('Gravação local ou fila não confirmada.');}
 nativeInput132.onchange=async()=>{const files=[...(nativeInput132.files||[])];nativeInput132.value='';if(!files.length||nativeBusy132)return;nativeBusy132=true;let saved=0,duplicates=0;const errors:string[]=[];const conflicts:{item:Activity;hash:string;file:string}[]=[];const names=new Set(getLibrary().map(i=>nativeName175(i.libraryName||i.title)));try{
  for(const file of files){try{if(!/\.(mcs|json)$/i.test(file.name)||file.size>100*1024*1024)throw Error('Use um arquivo .mcs ou .json de atividade compatível, de até 100 MB.');const raw=JSON.parse(await file.text());const item=readNative132(raw,true);const hash=await digestV92(JSON.stringify(raw.activity)+'|'+item.component);const name=item.libraryName||item.title;if(names.has(nativeName175(name))){conflicts.push({item,hash,file:file.name});continue;}await saveDirectNative175(item,hash);names.add(nativeName175(name));saved++;}catch(e){errors.push(file.name+': '+String(e));}}
- for(const {item,hash,file} of conflicts){try{const name=item.libraryName||item.title;for(const row of getLibrary())names.add(nativeName175(row.libraryName||row.title));const copy=nativeCopyName175(name,names);if(!confirm('A atividade “'+name+'” já existe. Importar como “'+copy+'”, sem substituir a original?')){duplicates++;continue;}item.libraryName=copy;await saveDirectNative175(item,hash);names.add(nativeName175(copy));saved++;}catch(e){errors.push(file+': '+String(e));}}
+ const decide242=(window as any).batch242();for(const {item,hash,file} of conflicts){try{const name=item.libraryName||item.title;for(const row of getLibrary())names.add(nativeName175(row.libraryName||row.title));const decision=await decide242(name,getLibrary().map(row=>({name:row.libraryName||row.title,row})));
+ if(!decision){duplicates++;continue;}
+ item.libraryName=decision.name;await saveDirectNative175(item,hash);
+ if(decision.old){const prior={...decision.old.row,libraryName:decision.copy,updatedAt:nowIso()};upsertLocalLibrary(prior);markPending(prior.id,true);if(!await flushStorage())throw Error('Confira o nome da cópia anterior.');}
+ saved++;}catch(e){errors.push(file+': '+String(e));}}
  libraryCache=getLibrary();if($<HTMLDialogElement>('libraryDialog').open)paintLibrary();paintSyncV55();if(saved&&navigator.onLine)void syncAllV55(!initialRead126);const report=saved+' atividade(s) salva(s) localmente; '+duplicates+' duplicada(s) ignorada(s).'+(saved?' Confira a sincronização da nuvem.':'');toast(report);if(errors.length)alert(report+'\n\n'+errors.join('\n'));
  }finally{nativeBusy132=false;}};
 
@@ -3497,7 +3606,7 @@ function setupSettings134(){
  const syncInfo=document.createElement('div');syncInfo.className='v134-status';syncInfo.setAttribute('role','status');panels.get('backup')!.querySelector('header')!.after(syncInfo);
  function refresh134(){const badge=$('v55SyncStatus');status134.dataset.state=badge.dataset.state||'pending';status134.textContent=(badge.querySelector('.v84-sync-label')?.textContent||'Sincronização')+' — '+(badge.getAttribute('aria-label')||'Consultando estado atual');syncInfo.dataset.state=status134.dataset.state;syncInfo.textContent=status134.textContent;for(const b of intervals.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.seconds===interval.value));}
  interval.addEventListener('change',refresh134);new MutationObserver(()=>{if(d.open)refresh134();}).observe($('v55SyncStatus'),{attributes:true,attributeFilter:['aria-label','data-state']});
- const transfer=panels.get('transfer')!,mobileBtn=add(transfer,'Importar backup do aplicativo',()=>mobileInput.click());mobileBtn.classList.add('v134-wide');const hint=document.createElement('small');hint.className='v134-wide';hint.textContent='Receba atividades e anotações criadas no app. Os registros existentes não são apagados; arquivos repetidos não geram cópias.';transfer.append(hint);
+ const transfer=panels.get('transfer')!;add(transfer,'QR Code e dispositivos autorizados',()=>setupScannerAdminV68());const mobileBtn=add(transfer,'Importar backup do aplicativo',()=>mobileInput.click());mobileBtn.classList.add('v134-wide');const hint=document.createElement('small');hint.className='v134-wide';hint.textContent='Receba atividades e anotações criadas no app. Os registros existentes não são apagados; arquivos repetidos não geram cópias.';transfer.append(hint);
  const mobileInput=document.createElement('input');mobileInput.type='file';mobileInput.accept='.mcsbackup,.json,application/json';mobileInput.hidden=true;transfer.append(mobileInput);mobileInput.onchange=()=>{const f=mobileInput.files?.[0];mobileInput.value='';if(f)void importMobile134(f,mobileBtn);};
  const prefs=panels.get('prefs')!;add(prefs,'Personalizar menus e disciplinas',()=>{const ped=(window as any).mksPed158;if(!ped?.openAdministrative){toast('Aguarde o carregamento das ferramentas pedagógicas.');return;}closeDialog('globalSettingsDialog');void ped.openAdministrative('settings');});const backup=panels.get('backup')!;backup.classList.add('v159-backup');add(backup,'Lixeira pedagógica',()=>{const ped=(window as any).mksPed158;if(!ped?.openAdministrative){toast('Aguarde o carregamento das ferramentas pedagógicas.');return;}closeDialog('globalSettingsDialog');void ped.openAdministrative('trash');});const advanced=document.createElement('details');advanced.className='v159-advanced';const summary=document.createElement('summary');summary.textContent='Recuperação avançada';const descAdvanced=document.createElement('small');descAdvanced.textContent='Recuperação seletiva de materiais.';advanced.append(summary,descAdvanced);for(const key of ['restoreQuestionBtn115','restoreVariantsBtn116','recovery']){const n=nodes.get(key);if(n)advanced.append(n);}backup.append(advanced);nodes.get('backupExportBtn')!.after(nodes.get('backupLocalV64')!);
  for(const [key,title,desc] of [['backupExportBtn','Exportar backup completo','Inclui os materiais locais e da nuvem.'],['backupLocalV64','Exportar backup local','Cópia rápida deste dispositivo, sem consultar a nuvem.'],['backupImportBtn','Importar backup','Recupere os materiais de um arquivo de backup.'],['activityTrashBtn','Lixeira','Restaure ou exclua definitivamente os materiais.']]){const n=nodes.get(key)!;n.dataset.backupAction=key;n.textContent=title;const hint=document.createElement('small');hint.textContent=desc;n.append(hint);}for(const n of [...oldInputs,...legacyInfo])backup.append(n);for(const n of legacyInfo)n.classList.add('v134-wide');
