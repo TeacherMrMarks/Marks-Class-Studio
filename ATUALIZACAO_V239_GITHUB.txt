@@ -1,0 +1,18 @@
+MARKS CLASS STUDIO — V239
+Base V238 — atualização cumulativa e restrita ao Controle Remoto, com a confirmação de áudio da V238 preservada.
+
+CONTROLE NO IPHONE
+• No cabeçalho: três botões fixos (tela cheia da Central, início da Central e fechar controle).
+• Touchpad recolhível: um dedo move o ponteiro virtual na página, dois dedos deslocam o conteúdo nas zonas roláveis; toque aciona botões seguros da Central. Não atua no cursor do sistema, em outras abas ou aplicativos. Por usar o canal remoto existente com confirmação, há latência variável; os deltas de movimento são agrupados e enviados em sequência.
+• Tela cheia: a saída da tela cheia iniciada pela API é comandada remotamente. O Chrome pode bloquear a entrada sem gesto local; o pedido aparece na Central para confirmação por clique ou F11 físico. O botão no iPhone permanece disponível em qualquer módulo.
+• Modo Aula: ícones vetoriais reutilizados da barra original, grupos coloridos e nomes legíveis.
+• Bingo: sortear, revelar resposta (quando disponível), repetir a voz, ajustar intervalo em segundos, iniciar/retomar/pausar timer, histórico, áudio e ampliar/sair da projeção.
+• Roleta: selecionar turma e modalidade, ajustar quantidade, girar/girar novamente, ouvir resultado, projetar equipes e acessar ajustes e presença.
+• Quadro branco existente: página anterior/seguinte, adicionar página, abrir ferramentas, desfazer/refazer, inserir texto ao final da página atual, salvar em Documentos, gerar/compartilhar PDF e voltar ao contexto anterior. A edição fina e os diálogos que exigem entrada local podem continuar a precisar da Central. O acesso pelo Modo Aula reutiliza o quadro existente.
+• O retorno ao início fecha janelas pelos seus controles existentes quando possível, sem contornar confirmações de edição ou rascunho. O toque virtual só aciona controles permitidos; não envia seletores arbitrários, não exclui registros e não altera contas.
+
+INSTALAÇÃO
+Faça um backup local antes. Extraia o ZIP na raiz do repositório GitHub, substituindo os arquivos correspondentes, sem excluir os demais. Teste pelo Permalink antes de publicar. Central e App devem usar a mesma V239. Controle remoto depende do canal online e pareamento com autorização; os recursos locais/offline existentes são preservados. Não limpe dados ou caches manualmente.
+
+VALIDAÇÃO
+Sintaxe JS, TypeScript/Vite, teste simulado de 10 comandos e autorização do dispositivo. Teste real do iPhone/Chromebook, resposta tátil, fullscreen e áudio/voz em rede ainda necessário. Nenhum deploy publicado pelo assistente.

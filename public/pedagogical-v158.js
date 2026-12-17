@@ -10,6 +10,10 @@ async function put(row,old){const j=await call('put',{row,expected:old?.updatedA
 async function restoreBackup(records){if(!Array.isArray(records))return;for(const row of records){if(row?.purged)continue;const j=await call('restore',{row});if(j.conflict)throw Error('Conflito na restauração pedagógica.');}await refresh();}
 window.mksPedOffline218={prepare:async()=>{if(dialog?.open)return;await refresh();await call('school');},stats:()=>({label:'Registros pedagógicos',count:ready?rows.filter(r=>!r.deleted).length:0,bytes:ready?new Blob([JSON.stringify(rows)]).size:0})};
 window.mksPed158={call,backup:refresh,restore:restoreBackup,...(!mobile?{openAdministrative:(name)=>['settings','trash'].includes(name)?open(name):Promise.reject(Error('Menu inválido.'))}:{})};
+let remoteGame239=null;
+window.mksPed158.remoteState239=()=>remoteGame239?.alive()?remoteGame239.state():null;
+window.mksPed158.remoteCommand239=c=>{if(!remoteGame239?.alive())throw Error('Abra o jogo na Central.');return remoteGame239.command(c);};
+const press239=b=>{if(!b||b.disabled||b.hidden)throw Error('Controle indisponível nesta etapa.');b.click();};
 const select=(opts,value)=>{const s=E('select');for(const [v,t] of opts)s.append(new Option(t,v));if(value!==undefined)s.value=value;return s;};const field=(label,el)=>{const l=E('label');l.append(E('span',label),el);return l;};const input=(v='',type='text')=>{const x=E('input');x.type=type;x.value=v;return x;};const area=(v='')=>{const x=E('textarea');x.value=v;x.rows=6;return x;};const subjectSelect=v=>select(Object.entries(labels).filter(([k])=>!settings.hidden.includes(k)||k===v).map(([k,t])=>[k,settings.names['subject-'+k]||t]),v||'english');const subjectLabel=k=>settings.names['subject-'+k]||labels[k]||k;const visible=r=>!settings.hidden.includes(r.subject);
 const panel=(title,sub)=>{const a=E('article',null,'p158-card');a.append(E('h3',title));if(sub)a.append(E('small',sub));body.append(a);return a;};const actions=(host,...buttons)=>{const d=E('div',null,'p158-actions');d.append(...buttons);host.append(d);return d;};
 async function remove(r){if(confirm('Excluir “'+r.title+'” e enviar à lixeira?')){await put({...r,deleted:true},r);render();}}
@@ -570,6 +574,15 @@ async function draw(){
  }
 
  c.remove();stageButtons.remove();
+ const selectOptions239=el=>Array.from(el.options,o=>({id:o.value,title:o.textContent}));
+ remoteGame239={alive:()=>dialog.open&&stage.isConnected,state:()=>({game:'draw',gameStatus:status.textContent,gameFields:[{id:'class',title:'Turma',value:cls.value,options:selectOptions239(cls)},{id:'mode',title:'Modalidade',value:mode.value,options:selectOptions239(mode)}],gameNumber:Number(n.value)||1,gameActions:[{id:'spin',title:'Girar roleta',enabled:!busy},{id:'repeat',title:'Ouvir novamente',enabled:!audioUI.again.hidden&&!busy},{id:'project',title:'Projetar equipes',enabled:!project.hidden&&!busy},{id:'full',title:'Ampliar roleta',enabled:!busy},{id:'exit',title:'Sair da projeção',enabled:stage.classList.contains('p159-full')},{id:'participants',title:'Turma e presença',enabled:!busy},{id:'settings',title:'Ajustes',enabled:!busy}]}),command:c=>{
+ if(busy)throw Error('Aguarde o sorteio.');
+ if(c.command==='gameField'){const el=c.item==='class'?cls:c.item==='mode'?mode:null;if(!el||!Array.from(el.options).some(o=>o.value===c.option))throw Error('Opção inválida.');if(el===cls&&free()){source.value='school';source.dispatchEvent(new Event('change',{bubbles:true}));}el.value=c.option;el.dispatchEvent(new Event('change',{bubbles:true}));return;}
+ if(c.command==='gameNumber'){n.value=String(Math.max(1,Math.min(500,c.value)));n.dispatchEvent(new Event('change',{bubbles:true}));return;}
+ const b={spin:go.hidden?again:go,repeat:audioUI.again,project,full,exit}[c.item];if(b)return press239(b);
+ if(c.item==='participants')return participants.showModal();if(c.item==='settings')return settingsWindow.showModal();throw Error('Controle inválido.');
+ }};
+
  function state170(){
   title.textContent=inspecting?className:label();
   info.hidden=inspecting;
@@ -735,7 +748,7 @@ function timer165(screen,audio,game,next,getBusy,getRemaining){
  document.addEventListener('visibilitychange',visibility);
  audio.onDispose(()=>{pause();document.removeEventListener('visibilitychange',visibility);});
  bar.append(field('Intervalo (s)',seconds),button,readout);screen.append(bar);
- return {pause,reset,drawn,bar,button,readout,running:()=>running};
+ return {pause,reset,drawn,bar,button,readout,seconds,running:()=>running};
 }
 
 function play(r){body.replaceChildren();const c=panel(r.title,'Sorteio sem repetição'),screen=E('div',null,'p158-stage p159-bingo-stage'),hist=E('p'),verify=input('','number');let drawn=[],current=-1;const clue=E('h2','Vamos começar?'),answer=E('p');screen.append(E('small','MARKS CLASS BINGO · '+r.title),clue,answer);
@@ -853,6 +866,12 @@ screen.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){
  nav.after(banner,counter);
  screen.append(mini,past);
  c.classList.add('playing170');
+ remoteGame239={alive:()=>dialog.open&&screen.isConnected,state:()=>({game:'bingo',gameStatus:hist.textContent,gameNumber:pace?Number(pace.seconds.value):0,gameTimer:pace?.readout.textContent||'',gameRunning:!!pace?.running(),gameActions:[{id:'next',title:'Sortear próxima',enabled:!next.disabled},{id:'reveal',title:'Revelar resposta',enabled:!reveal.hidden&&!reveal.disabled},{id:'repeat',title:'Ouvir novamente',enabled:drawn.length>0&&!busy},{id:'timer',title:pace?.running()?'Pausar timer':'Iniciar / retomar timer',enabled:!!pace&&!pace.button.disabled},{id:'full',title:'Ampliar bingo',enabled:true},{id:'exit',title:'Sair da projeção',enabled:screen.classList.contains('p159-full')},{id:'audio',title:'Opções de áudio',enabled:!busy},{id:'history',title:'Histórico',enabled:!busy}]}),command:c=>{
+ if(c.command==='gameNumber'){if(!pace)throw Error('Este bingo é manual.');pace.seconds.value=String(Math.max(1,Math.min(3600,c.value)));pace.seconds.dispatchEvent(new Event('input',{bubbles:true}));return;}
+ if(c.command!=='gameAction')throw Error('Controle inválido.');
+ const b={next,reveal,repeat:audioUI.again,timer:pace?.button,full:fullButton,exit:exitButton,audio:audioUI.button}[c.item];if(b)return press239(b);if(c.item==='history'&&!busy)return inspect(logDialog);throw Error('Controle indisponível.');
+ }};
+
  function update170(){
   hist.textContent=drawn.length+' de '+r.data.items.length;meter.value=drawn.length;
   if(mobile)screen.classList.toggle('p178-number',numbers&&current>=0&&!busy);

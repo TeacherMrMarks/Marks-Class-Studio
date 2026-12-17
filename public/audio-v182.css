@@ -156,3 +156,6 @@ html .mks189-audio:not(.mks185-mobile-audio) .mks189-gear{width:26px!important;h
 
 /* V198: movable mini player, independent of its transport buttons. */
 .mks182-mini .mks198-mini-grip{cursor:grab;touch-action:none;user-select:none;background:transparent;color:white;border:1px solid #719cc2;padding:5px 7px;font-size:18px;line-height:1}.mks182-mini .mks198-mini-grip:active{cursor:grabbing}.mks182-mini.mks198-mini-moved{right:auto!important;bottom:auto!important;width:min(var(--mini-width198,500px),calc(100vw - 8px));max-width:calc(100vw - 8px);box-sizing:border-box}.mks182-mini strong{flex:1 1 auto}.mks182-mini button{min-width:0}@media(max-width:540px){.mks182-mini{gap:4px;padding:5px}.mks182-mini button{padding:6px}.mks182-mini .mks198-mini-grip{padding:5px}}
+/* V238: persistent cloud confirmation, separate from offline storage status. */
+.mks188-toolbar .mks238-sync{color:#ecf6ff;font-size:11px;padding:4px 6px;white-space:normal;line-height:1.3}
+.mks188-toolbar .mks238-sync[data-pending="true"]{background:#ffe4ac;color:#643b05;border-radius:5px;font-weight:700}
