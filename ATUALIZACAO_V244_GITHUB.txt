@@ -1,0 +1,23 @@
+MARKS CLASS STUDIO • V244 | Versão para teste
+Use a raiz do ZIP no GitHub. Faça o backup completo da V243 e mantenha a produção atual até validar uma prévia isolada. Um permalink pode usar serviços de produção. Use materiais fictícios e uma conta de teste. Não restaure backups sobre a conta principal durante testes.
+
+Marks Connect
+1. Com os dois aparelhos na mesma rede, abra Controle Remoto na Central e no celular. Pareie por QR ou código e autorize na Central.
+2. Aguarde a indicação de conexão direta. Abra Marks Connect no controle da Central e no controle do celular. Toque em Conectar no celular. Mantenha as janelas abertas.
+3. Escolha a câmera. O vídeo ao vivo e o gravado são sem som. O microfone é solicitado na gravação separada de áudio. Use Congelar e Retomar na Central. Desligue a câmera ou feche ao terminar. Use material sem dados pessoais nos testes.
+4. Envie um ou mais arquivos de até 100 MB cada. Confira a confirmação na Central antes de fechar. Em caso de interrupção, verifique os recebidos antes de reenviar. Não há retomada parcial. Os originais enviados são preservados.
+5. As cópias ficam no navegador da Central, separadas por conta, fora da sincronização e do backup geral. Use Exportar ZIP (até 200 MB por lote) ou Baixar. Para incluir na biblioteca, selecione arquivos do mesmo tipo e use Copiar para biblioteca. Áudio e vídeo seguem as restrições de formatos e tamanhos e o destino da biblioteca existente. Imagens entram na raiz. Para outros formatos use Baixar. O botão Diagnóstico mostra espaço estimado, conexão e pendências locais, sem certificar a nuvem.
+6. A rede deve permitir WebRTC direto. Se houver isolamento de clientes, o controle por servidor pode funcionar sem câmera ou transferência. Não há retransmissor externo. Evite bloquear a tela ou alternar apps durante transmissões.
+
+Biblioteca de Imagens na Central
+Crie uma pasta dentro da pasta selecionada. Marque imagens, escolha a pasta de destino e use Mover para cá. A opção Todas as imagens corresponde à raiz para a movimentação. Pastas vazias são temporárias. Pastas com imagens são registradas nos itens. A apresentação automática avança a cada cinco segundos. Inserção e exclusão continuam disponíveis. A importação trata nomes repetidos por pasta e conserva cópia numerada ao substituir.
+
+Projeção Expressa
+No Modo Aula, dentro de Projeção Multimídia, selecione arquivos locais. Troque pelo seletor, associe um áudio e use a caneta temporária. Os traços não alteram o arquivo. A troca reabre o material e descarta os traços e o áudio associado. PPTX mostra texto aproximado em ordem numérica dos arquivos de slides. DOCX no app mostra texto. Para preservar a composição, exporte como PDF. DOC e PPT antigos precisam de conversão.
+
+Controle e acesso
+Laser, escurecimento reversível também por clique local, vibração opcional quando disponível, teclas adicionais e contador do convite. Tab circula pelos campos permitidos e Esc retira o foco. Campos sensíveis e formulários continuam restritos. O convite permanece temporário, sem garantia de uso único. Fluxos do Banco de Questões e dos Gabaritos foram mantidos para preservar vínculos.
+
+Validação
+Compilação TypeScript e Vite. Chromium com pareamento manual, lógica do servidor com armazenamento em memória, dois clientes WebRTC locais, câmera simulada, foto, congelamento, dois arquivos, reabertura dos recebidos. Testes isolados de teclado, imagens, pastas, apresentação, PDF, troca para PPTX com texto. A fila de imagens conserva pendência em falha e edição simultânea e a remove ao confirmar o item inalterado.
+Antes da produção, valide no iPhone e Android físicos com o Chromebook, rede da escola, leitura do QR, permissões, gravações, transferências, exportação ZIP, bibliotecas, modo offline e restauração isolada. Compare contagens de atividades, imagens, questões e gabaritos. Faça uma alteração de teste, aguarde a confirmação na nuvem e confira no segundo dispositivo. Repita após perder e recuperar a conexão. Não publique se houver falhas, divergência ou pendências persistentes.
