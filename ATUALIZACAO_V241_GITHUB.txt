@@ -1,0 +1,15 @@
+MARKS CLASS STUDIO — V241
+Atualização cumulativa sobre a V240. Extraia na raiz do repositório, substitua os arquivos correspondentes e mantenha os demais. Inclui código da Central, App e servidor. A V241 precisa estar nos dois dispositivos. Preserve os dados locais e os originais das mídias.
+
+TESTE DO CONTROLE
+1. Abra o Controle Remoto da Central, conecte o iPhone e autorize o pareamento. Feche a janela de pareamento no Chromebook mantendo o controle ativo.
+2. Confira o indicador do celular. “Direta” mostra a ida e volta de uma mensagem em milissegundos, sem medir o tempo de renderização. “Via servidor” indica o modo alternativo, mais lento. O canal WebRTC usa candidatos locais sem serviço externo de retransmissão. Redes com isolamento ou restrições podem impedir a conexão direta. O pareamento e a verificação da sessão dependem da internet.
+3. Abra o Touchpad. Um dedo move o ponteiro virtual e um toque clica nos botões permitidos. Esquerdo faz o mesmo. Direito abre um menu contextual da Central com opções que dependem da tela. Não controla o Chrome ou o sistema operacional.
+4. Posicione o ponteiro no documento ampliado. Toque em Segurar e deslize para arrastar o conteúdo. Toque em Soltar para voltar ao ponteiro. Outra opção é manter o dedo parado por cerca de 0,4 segundo e depois arrastar. Dois dedos rolam o conteúdo. A pinça ajusta o zoom na projeção do Modo Aula. O toque duplo amplia o material. O arraste é de página e barra de rolagem, sem mover arquivos ou objetos do editor.
+5. Observe se o painel mantém posição durante os gestos. A V241 evita reconstruir o resumo e desabilitar todos os botões por movimento. A mudança de recurso ainda atualiza o painel.
+
+VÍDEOS
+MP4, WebM e MOV até 500 MB por vídeo (524.288.000 bytes). Áudios até 30 MB. Envio em partes com novas tentativas para falhas transitórias. Mantenha a aba e a rede ativas até o final. Arquivos grandes exigem espaço e memória no dispositivo para ficar offline. Formato e codec precisam ser compatíveis com o navegador. O backup JSON de vídeos continua limitado a 100 MB por operação. Guarde os arquivos originais maiores separadamente.
+
+VALIDAÇÃO
+Compilação, sintaxe e simulações locais de autorização, transporte, gestos e validação das partes de vídeo. Não houve publicação, transferência real de 500 MB ou teste físico no iPhone e Chromebook.

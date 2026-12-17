@@ -46,8 +46,36 @@ function syncContext(){const d=top(),aula=window.mksAula225?.remoteState236(),fo
 let pointer239=null,px239=.5,py239=.5,fullPrompt239=null,fullWanted239=false;
 function pointerTarget239(){return top()||document.fullscreenElement||document.body;}
 function showPointer239(){const host=pointerTarget239();if(!pointer239){pointer239=document.createElement('div');pointer239.className='remote-pointer239';pointer239.setAttribute('aria-hidden','true');pointer239.innerHTML='<svg viewBox="0 0 32 32"><path d="M4 2v25l7-7 5 10 5-2-5-10 10-1Z" fill="#2563eb" stroke="white" stroke-width="2"/></svg>';}if(pointer239.parentElement!==host)host.append(pointer239);pointer239.style.left=(px239*innerWidth)+'px';pointer239.style.top=(py239*innerHeight)+'px';pointer239.hidden=false;clearTimeout(pointer239.timer);pointer239.timer=setTimeout(()=>pointer239.hidden=true,4500);}
-function scroll239(x,y){let el=document.elementFromPoint(px239*innerWidth,py239*innerHeight);const dx=-x*innerWidth,dy=-y*innerHeight;while(el){const st=getComputedStyle(el),canX=/(auto|scroll)/.test(st.overflowX)&&el.scrollWidth>el.clientWidth,canY=/(auto|scroll)/.test(st.overflowY)&&el.scrollHeight>el.clientHeight;if((canX&&dx)||(canY&&dy)){el.scrollBy({left:canX?dx:0,top:canY?dy:0,behavior:'auto'});return;}el=el.parentElement;}if(!top())window.scrollBy(dx,dy);else if(current==='aula'&&window.mksAula225?.remoteState236().active)window.mksAula225.remoteCommand236({command:'pan',x:-x,y:-y}).catch(()=>{});}
-function click239(d){const el=document.elementFromPoint(px239*innerWidth,py239*innerHeight),b=el?.closest('button');if(!b)return;const known=[...actions.values()].includes(b)||Object.values(modules).some(([id])=>id&&b.id===id)||b.id==='v45NavToggle'||(b.closest('.a229-rail')&&['prev','next','steps','minus','plus','width','page','hand','pen','highlight','erase','reveal','answer','keys','nextQuestion','question','board','curtain','timer','material','media','play','back10','next10','mediaWide','docWide','split','layout','adjust'].includes(b.dataset.tool))||(b.closest('.board197,#boardHeader197')&&['boardPrev197','boardNext197','boardTools197','boardAdd197','boardExit197'].includes(b.id));if(!known||!visible(b)||(d&&!d.contains(b)))throw Error('Use o comando específico para esta ação.');b.click();}
+let menu241=null;
+function dismiss241(){menu241?.remove();menu241=null;}
+function right241(d){
+ dismiss241();showPointer239();
+ const x=px239*innerWidth,y=py239*innerHeight,el=document.elementFromPoint(x,y);
+ if(el&& !el.dispatchEvent(new MouseEvent('contextmenu',{clientX:x,clientY:y,bubbles:true,cancelable:true,button:2,view:window})))return;
+ const menu=menu241=document.createElement('div');menu.className='context241';menu.setAttribute('role','menu');
+ function action(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{dismiss241();fn();};menu.append(b);}
+ const target=scrollHost241(el,0,1);
+ if(target){action('Início da página',()=>target.scrollTop=0);action('Fim da página',()=>target.scrollTop=target.scrollHeight);}
+ if(d?.classList.contains('a225-dialog')&&window.mksAula225?.remoteState236().active){
+  for(const [label,id] of [['Ajustar à largura','width'],['Página inteira','page'],['Mão','hand']])action(label,()=>d.querySelector('[data-tool="'+id+'"]')?.click());
+ }
+ action('Centralizar ponteiro',()=>{px239=py239=.5;showPointer239();});action('Fechar',()=>{});
+ pointerTarget239().append(menu);
+ menu.style.left=Math.max(0,Math.min(x,innerWidth-menu.offsetWidth-8))+'px';menu.style.top=Math.max(0,Math.min(y,innerHeight-menu.offsetHeight-8))+'px';
+}
+function scrollHost241(el,dx,dy){
+ while(el){const st=getComputedStyle(el);
+ if((dx&&/(auto|scroll)/.test(st.overflowX)&&el.scrollWidth>el.clientWidth)||(dy&&/(auto|scroll)/.test(st.overflowY)&&el.scrollHeight>el.clientHeight))return el;
+ el=el.parentElement;}
+ const d=top();return d?.querySelector('.a225-material')||(!d&&(document.getElementById('documentWrap')||document.scrollingElement))||null;
+}
+function scroll239(x,y,drag=false){
+ const el=scrollHost241(document.elementFromPoint(px239*innerWidth,py239*innerHeight),x,y);
+ if(!el)return;
+ const r=el.getBoundingClientRect(),barY=drag&&px239*innerWidth>=r.right-18,barX=drag&&py239*innerHeight>=r.bottom-18;
+ el.scrollBy({left:barX?x*el.scrollWidth:-x*innerWidth,top:barY?y*el.scrollHeight:-y*innerHeight,behavior:'instant'});
+}
+function click239(d){const el=document.elementFromPoint(px239*innerWidth,py239*innerHeight),b=el?.closest('button');if(menu241){if(b&&menu241.contains(b))b.click();else dismiss241();return;}if(!b)return;const known=(d?.matches('.mks182-audio,.mks206-library')&&(b.matches('.mks188-foldername,.play-small')||/^(Reproduzir |Pausar |📁 |Mostrar ou ocultar )/.test(labelOf(b))))||([...actions.values()].includes(b)&&safeLabel(labelOf(b)))||Object.values(modules).some(([id])=>id&&b.id===id)||b.id==='v45NavToggle'||(b.closest('.a229-rail')&&['prev','next','steps','minus','plus','width','page','hand','pen','highlight','erase','reveal','answer','keys','nextQuestion','question','board','curtain','timer','material','media','play','back10','next10','mediaWide','docWide','split','layout','adjust'].includes(b.dataset.tool))||(b.closest('.board197,#boardHeader197')&&['boardPrev197','boardNext197','boardTools197','boardAdd197','boardExit197'].includes(b.id));if(!known||!visible(b)||(d&&!d.contains(b)))throw Error('Use o comando específico para esta ação.');b.click();}
 async function full239(){if(document.fullscreenElement){await document.exitFullscreen();return;}if(fullWanted239&&fullPrompt239?.isConnected){fullPrompt239.remove();fullWanted239=false;return;}try{await document.documentElement.requestFullscreen();return;}catch{}fullWanted239=true;const b=document.createElement('button');fullPrompt239=b;b.className='remote-full-prompt239';b.textContent='Controle remoto: clique aqui para entrar em tela cheia';b.onclick=async()=>{try{await document.documentElement.requestFullscreen();}catch{b.textContent='Use F11 no Chromebook para ativar tela cheia.';}finally{fullWanted239=false;setTimeout(()=>b.remove(),1500);}};pointerTarget239().append(b);throw Error('O navegador exige um clique na Central para entrar em tela cheia. Solicitação exibida no Chromebook.');}
 async function home239(){for(let i=0;i<8;i++){const d=top();if(d&&!d.classList.contains('a225-dialog')){await safeClose(d);continue;}if(window.mksCentralRemote237?.board()){if(!await window.mksWhiteboard228.close())throw Error('Confirme o quadro na Central.');continue;}if(window.mksAula225&&window.mksAula225.remoteState236().view!=='closed'){await window.mksAula225.remoteClose237();continue;}if(!d)break;await safeClose(d);}if(top()||window.mksCentralRemote237?.board())throw Error('Finalize a janela atual na Central.');document.getElementById('v45Editor')?.click();current='';lastDialog=null;catalog=[];catalogKind='';generation++;}
 function state(){const d=syncContext(),aula=window.mksAula225?.remoteState236()||{},base={module:current,screen:rawTitle(d)||modules[current]?.[1]||'General Menu',view:current?'native':'menu',full:!!document.fullscreenElement,fullPending:fullWanted239&&!!fullPrompt239?.isConnected,menu:menu(),actions:safeActions(d),searchable:!!searchBox(d)};
@@ -81,10 +109,12 @@ async function activate(k){
 }
 async function command(c){
  const d=syncContext();
- if(c.command==='home')return home239();
+ if(menu241&&!c.command.startsWith('touch'))dismiss241();if(c.command==='home')return home239();
  if(c.command==='fullToggle')return full239();
  if(c.command==='touchMove'){px239=Math.max(.01,Math.min(.98,px239+c.x));py239=Math.max(.01,Math.min(.98,py239+c.y));showPointer239();return;}
- if(c.command==='touchScroll'){scroll239(c.x,c.y);return;}
+ if(c.command==='touchScroll'||c.command==='touchDrag'){scroll239(c.x,c.y,c.command==='touchDrag');return;}
+ if(c.command==='touchRight')return right241(d);
+ if(c.command==='touchDouble'){const el=document.elementFromPoint(px239*innerWidth,py239*innerHeight);if(el?.closest('.a225-material'))return window.mksAula225.remoteCommand236({command:'plus'});return;}
  if(c.command==='touchClick'){showPointer239();return click239(d);}
  if(['gameAction','gameField','gameNumber'].includes(c.command)){if(!['bingo','draw'].includes(current))throw Error('Abra o jogo primeiro.');return window.mksPed158.remoteCommand239(c);}
  if(['boardAction','boardText'].includes(c.command)){if(d||!window.mksCentralRemote237?.board())throw Error('Feche a janela atual e abra o quadro branco.');return window.mksWhiteboard228.remoteCommand239(c);}
@@ -106,5 +136,5 @@ async function command(c){
  throw Error('Comando não disponível neste recurso.');
 }
 document.addEventListener('click',e=>{const b=e.target.closest?.('button[id]');if(!b)return;const k=Object.keys(modules).find(k=>modules[k][0]===b.id||b.id.startsWith(modules[k][0]+'-')&&modules[k][0]);if(k){current=k;generation++;catalogKind='';catalog=[];catalogLoading='';}},true);
-window.mksRemoteContext237={state,command};
+window.mksRemoteContext237={state,command,clear241:()=>{dismiss241();pointer239?.remove();fullPrompt239?.remove();fullWanted239=false;}};
 })();

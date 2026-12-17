@@ -1,5 +1,5 @@
 // Ephemeral, opt-in remote control. Never stores credentials or document contents.
-const commands=new Set('open browse select prev next stepPrev stepNext minus plus width page zoom pan play back10 next10 speed reveal answer keys nextQuestion curtain board timerStart timerPause timerAdd timerOff mediaWide docWide split layout hand pen highlight erase clear back full previewAula module native nativeSearch resourceBrowse resourcePreview resourceProject libraryItem libraryFolder libraryPlaylist libraryRoot libraryQueue libraryStop libraryNext libraryPrev libraryVolume librarySeek libraryRepeat libraryShuffle home fullToggle touchMove touchScroll touchClick gameAction gameField gameNumber boardAction boardText'.split(' '));
+const commands=new Set('open browse select prev next stepPrev stepNext minus plus width page zoom pan play back10 next10 speed reveal answer keys nextQuestion curtain board timerStart timerPause timerAdd timerOff mediaWide docWide split layout hand pen highlight erase clear back full previewAula module native nativeSearch resourceBrowse resourcePreview resourceProject libraryItem libraryFolder libraryPlaylist libraryRoot libraryQueue libraryStop libraryNext libraryPrev libraryVolume librarySeek libraryRepeat libraryShuffle home fullToggle touchMove touchScroll touchClick touchRight touchDouble touchDrag gameAction gameField gameNumber boardAction boardText'.split(' '));
 const modules=new Set('aula audio video questions activities documents keys agenda performance draw bingo notes schedule classes birthdays maps plan skills images organize mount editor whiteboard weekly'.split(' '));
 const kinds=new Set(['route','favorite','recent','activities','questions','keys','weekly','audio','video']);
 const hex=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),v=>v.toString(16).padStart(2,'0')).join('');
@@ -21,7 +21,7 @@ function cleanCommand(b){
  if(c.command==='zoom')c.value=num(b.value,25,350);
  if(c.command==='speed')c.value=num(b.value,.5,2);
  if(c.command==='timerStart')c.value=num(b.value,0,720);
- if(['pan','touchMove','touchScroll'].includes(c.command)){if(typeof b.x!=='number'||typeof b.y!=='number'||!Number.isFinite(b.x)||!Number.isFinite(b.y))return null;c.x=num(b.x,-1,1);c.y=num(b.y,-1,1);}
+ if(['pan','touchMove','touchScroll','touchDrag'].includes(c.command)){if(typeof b.x!=='number'||typeof b.y!=='number'||!Number.isFinite(b.x)||!Number.isFinite(b.y))return null;c.x=num(b.x,-1,1);c.y=num(b.y,-1,1);}
  if(['gameAction','gameField','boardAction'].includes(c.command)){if(!idOk(b.item))return null;c.item=b.item;}
  if(c.command==='gameField'){if(!idOk(b.option))return null;c.option=b.option;}
  if(c.command==='gameNumber')c.value=Math.round(num(b.value,1,3600));
@@ -47,9 +47,21 @@ export async function remote236(b,store,device=null,clock=Date.now){
  const session=await get('session');
  if(!session||session.expires<=now)return fail('Sessão encerrada ou expirada.',410);
  if(!mobile&&b.secret!==session.secret)return fail('Sessão inválida.',403);
- if(!mobile&&op==='end'){await store.delete(base+'session');await Promise.all(['state','pair','approved','command'].map(k=>store.delete(base+k).catch(()=>{})));return result({ok:true});}
- const state=await get('state'),approved=await get('approved'),pair=await get('pair');
+ if(!mobile&&op==='end'){await store.delete(base+'session');await Promise.all(['state','pair','approved','command','offer241','answer241'].map(k=>store.delete(base+k).catch(()=>{})));return result({ok:true});}
+ const [state,approved,pair]=await Promise.all(['state','approved','pair'].map(get));
  const fresh=state&&now-state.at<18000;
+ if(op==='signal241'){
+  if(!approved||(mobile&&approved.device!==device.id))return fail('Pareamento necessário.',403);
+  if(!fresh||!idOk(b.ticket)||typeof b.sdp!=='string'||!b.sdp.startsWith('v=0')||b.sdp.length>24000)return fail('Negociação inválida.');
+  if(!mobile&&(await get('offer241'))?.ticket!==b.ticket)return fail('Conexão substituída.',409);
+  await set(mobile?'offer241':'answer241',{ticket:b.ticket,sdp:b.sdp,at:now});
+  return result({ok:true});
+ }
+ async function signal241(){
+  if(!approved||!b.negotiate241)return null;
+  const item=await get(mobile?'answer241':'offer241');
+  return item&&now-item.at<30000?item:null;
+ }
  if(mobile&&op==='pair'){
   if(!fresh)return fail('Central não está disponível. Abra o controle na Central.',409);
   if(approved&&approved.device!==device.id)return fail('Já existe outro dispositivo conectado.',409);
@@ -63,12 +75,12 @@ export async function remote236(b,store,device=null,clock=Date.now){
  if(!mobile&&op==='poll'){
   const next={at:now,...cleanState(b.state)};await set('state',next);
   const command=approved?await get('command'):null;
-  return result({ok:true,connected:!!approved,pending:!approved&&pair&&now-pair.at<120000?{device:pair.device,name:pair.name}:null,name:approved?.name||'',command:command&&command.device===approved.device&&now-command.at<12000&&command.id!==next.ack?command:null});
+  return result({ok:true,connected:!!approved,signal241:await signal241(),pending:!approved&&pair&&now-pair.at<120000?{device:pair.device,name:pair.name}:null,name:approved?.name||'',command:command&&command.device===approved.device&&now-command.at<12000&&command.id!==next.ack?command:null});
  }
  if(mobile){
-  if(op==='status'){if(approved&&approved.device!==device.id)return fail('Sessão pertence a outro dispositivo.',403);if(!approved&&pair?.device!==device.id)return fail('Solicite o pareamento novamente.',403);return result({ok:true,approved:approved?.device===device.id,online:!!fresh,state:approved?.device===device.id&&fresh?state:null});}
+  if(op==='status'){if(approved&&approved.device!==device.id)return fail('Sessão pertence a outro dispositivo.',403);if(!approved&&pair?.device!==device.id)return fail('Solicite o pareamento novamente.',403);return result({ok:true,approved:approved?.device===device.id,online:!!fresh,signal241:await signal241(),state:approved?.device===device.id&&fresh?state:null});}
   if(approved?.device!==device.id)return fail('Autorize o controle na Central.',403);
-  if(op==='disconnect'){await store.delete(base+'session');await Promise.all(['state','pair','approved','command'].map(k=>store.delete(base+k).catch(()=>{})));return result({ok:true});}
+  if(op==='disconnect'){await store.delete(base+'session');await Promise.all(['state','pair','approved','command','offer241','answer241'].map(k=>store.delete(base+k).catch(()=>{})));return result({ok:true});}
   if(op==='send'){
    if(!fresh)return fail('Central sem conexão. Comando não enviado.',409);
    const c=cleanCommand(b);if(!c)return fail('Comando inválido.');
