@@ -1,0 +1,16 @@
+Marks Class Studio • V245 incremental sobre a V244
+
+Extraia o ZIP e envie apenas o conteúdo extraído à raiz do repositório V244. Mantenha os demais arquivos. Confirme a compilação e teste no permalink com material fictício. Não limpe o armazenamento do navegador.
+
+Relógio da Central
+O relógio mostra a hora local em formato de 24 horas. A seta recolhe e expande, inclusive quando a régua está oculta. A preferência fica neste navegador. Em F11, teste também mostrar e ocultar a régua.
+
+Touchpad
+Teste Atividades, Fechar × e as opções de disciplina. A atualização inclui outros botões de navegação e fechamento. Operações sensíveis continuam restritas e o navegador pode exigir interação local para determinados comandos.
+
+Marks Connect
+Abra no celular e permita o acesso solicitado. Foto abre a câmera se necessário. Enquadre e toque novamente para capturar. Foto do celular e Vídeo do celular abrem a captura ou seleção nativa quando disponível. Gravar vídeo registra imagem sem som. Gravar áudio usa o microfone. Finalize com Parar gravação.
+Sem conexão, as capturas ficam temporariamente na memória do app. Use Salvar no celular antes de recarregar, encerrar o app ou trocar de conta. O navegador pode descartar a fila. Os originais escolhidos para envio não são removidos.
+Para transmitir ou transferir, pareie o Controle Remoto via QR ou código, autorize na Central e aguarde conexão direta. Abra Marks Connect na Central e no controle do celular. Toque em Conectar no celular. Use Transmitir para exibir uma câmera que já estava aberta e Enviar pendentes para os itens da fila. A câmera traseira e frontal podem iniciar a transmissão automaticamente quando conectadas. Novas capturas e arquivos são enviados ao conectar-se previamente. Limite de 100 MB por arquivo. Se o recebimento não for confirmado, confira a Central antes de reenviar.
+A conexão direta depende de WebRTC e das permissões da rede. Os recebidos ficam no navegador da Central, fora do backup geral. Use Exportar ZIP ou copie para a biblioteca desejada.
+Teste no iPhone e Android com o Chromebook. Verifique permissões, transmissão, gravações, envio, reabertura offline e sincronização em ambiente de teste antes de publicar.
