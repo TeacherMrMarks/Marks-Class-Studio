@@ -1,0 +1,27 @@
+MARKS CLASS STUDIO — V236 | MKS REMOTE CONTROL (primeira versão de teste)
+Base V235, preservando as funções anteriores. Controle remoto integrado à Central e ao App existente.
+Não é espelhamento integral do Chromebook nem acesso ao sistema operacional.
+
+INSTALAÇÃO
+1. Exporte um backup local da versão atual. Extraia o ZIP na raiz do repositório GitHub e substitua os arquivos correspondentes sem apagar os demais. O ZIP é cumulativo sobre a V235.
+2. Faça o deploy no Netlify. Teste a Central e o App usando o MESMO endereço de deploy (não misture permalink e produção).
+3. Mantenha a autorização do dispositivo e o endereço oficial do App. Não limpe o armazenamento nem reinstale o aplicativo.
+4. Na Central, General Menu > Controle Remoto > Ativar controle remoto. Anote o código de 12 caracteres.
+5. No App, Controle Remoto > digite o código > Conectar. Na Central, confirme Autorizar dispositivo, depois Fechar janela e manter controle.
+6. Abra uma projeção localmente OU escolha a categoria e Listar na Central pelo celular. Toque em um material para projetar.
+7. Use os comandos e observe a confirmação. Para encerrar, toque em Desconectar no App ou Encerrar controle na Central. A Central possui também o atalho na barra do Modo Aula.
+
+RECURSOS DESTA VERSÃO
+• Pareamento temporário de até duas horas com código aleatório e aprovação na Central, usando a autorização de dispositivo já existente.
+• Comandos permitidos explicitamente; confirmações de execução, expiração de comandos, nenhum comando arbitrário de sistema operacional.
+• Estado da projeção: material, etapa, página, zoom, cortina, quadro branco, mídia e cronômetro.
+• Roteiros, favoritos, recentes, atividades, questões, gabaritos, semana, áudio e vídeo: seleção a partir do acervo da Central (até 250 resultados por categoria nesta versão). Pode combinar mídia e material.
+• Navegação, zoom, rolagem por setas, ferramentas de anotação na Central, gabarito, cortina, mídia, disposição, cronômetro, quadro branco existente, retorno à tela anterior.
+• A ferramenta de caneta/borracha seleciona o instrumento na Central; desenho livre pelo iPhone e espelhamento/miniatura ainda não implementados.
+• Entrar em tela cheia, abrir segunda tela e desbloquear reprodução com som podem exigir interação diretamente no Chromebook, conforme permissões do navegador.
+• Não controla outros aplicativos ou áreas do sistema. Bingo, sorteador e comandos fora do Modo Aula não incluídos nesta etapa.
+• Comunicação usa o serviço autenticado Netlify via internet, inclusive com Chromebook conectado ao hotspot do iPhone. NÃO é controle offline ou rede local direta. Os materiais offline existentes permanecem independentes. As consultas periódicas usam funções/Blobs do Netlify durante a sessão; encerre ao terminar a aula para evitar consumo.
+• Conexão não confirmada não é sucesso. Não repita um comando antes de conferir a projeção.
+
+VALIDAÇÃO
+Compilação TypeScript/Vite realizada. Teste automatizado do protocolo com armazenamento simulado: pareamento, aprovação, isolamento de dispositivos, lista de comandos, validação de valores, confirmação, expiração e encerramento. Falta teste real da sessão Netlify, do iPhone 11 e do Chromebook. Não publicado pelo assistente.

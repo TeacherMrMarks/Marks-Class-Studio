@@ -2596,7 +2596,7 @@ function setupProfessionalV45(){
  setNav(false);trigger.focus({preventScroll:true});e.preventDefault();}});
  collapse.addEventListener('click',()=>setNav(false));
  $('v45Editor').onclick=()=>{setNav(false);};
- $('aula225Menu').onclick=async()=>{try{if(!(window as any).mksAula225){await import(/* @vite-ignore */ new URL('/aula-v225.js?release=V235',location.origin).href);}if(!(window as any).mksAula225)throw Error('Modo Aula indisponível. Confira os arquivos da atualização.');await (window as any).mksAula225.open();}catch(e){alert(e instanceof Error?e.message:String(e));}};
+ $('aula225Menu').onclick=async()=>{try{if(!(window as any).mksAula225){await import(/* @vite-ignore */ new URL('/aula-v225.js?release=V236',location.origin).href);}if(!(window as any).mksAula225)throw Error('Modo Aula indisponível. Confira os arquivos da atualização.');await (window as any).mksAula225.open();}catch(e){alert(e instanceof Error?e.message:String(e));}};
  $('v45Mount').onclick=openMontageV45;
  const libraryBtn=document.getElementById('v45Library') as HTMLButtonElement|null;
  const modelsBtn=document.getElementById('v45Models') as HTMLButtonElement|null;
@@ -3581,6 +3581,7 @@ const aulaWeek225=()=>{const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7
 let aulaKeys225:Key[]=[];
 (window as any).mksAulaAdapter225={
  scope:()=>accountEmail,
+ remote236:(body:Record<string,unknown>)=>appCallV96('remote236',body),
  call:(op:string,row?:unknown)=>appCallV96('aula225',{op,row}),
  audio226:(op:string,args:Record<string,unknown>)=>appCallV96('question-audio226',{op,...args}),
  list:async(kind:string)=>{
@@ -3599,6 +3600,7 @@ let aulaKeys225:Key[]=[];
  }
 };
 (window as any).mksAula225?.mount();
+(window as any).mksRemote236?.mount();
 
 
 // V158: diagnostic only; local counts and App-eligible counts are distinct.
