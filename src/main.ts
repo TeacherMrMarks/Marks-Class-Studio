@@ -2596,7 +2596,7 @@ function setupProfessionalV45(){
  setNav(false);trigger.focus({preventScroll:true});e.preventDefault();}});
  collapse.addEventListener('click',()=>setNav(false));
  $('v45Editor').onclick=()=>{setNav(false);};
- $('aula225Menu').onclick=async()=>{try{if(!(window as any).mksAula225){await import(/* @vite-ignore */ new URL('/aula-v225.js?release=V236',location.origin).href);}if(!(window as any).mksAula225)throw Error('Modo Aula indisponível. Confira os arquivos da atualização.');await (window as any).mksAula225.open();}catch(e){alert(e instanceof Error?e.message:String(e));}};
+ $('aula225Menu').onclick=async()=>{try{if(!(window as any).mksAula225){await import(/* @vite-ignore */ new URL('/aula-v225.js?release=V237',location.origin).href);}if(!(window as any).mksAula225)throw Error('Modo Aula indisponível. Confira os arquivos da atualização.');await (window as any).mksAula225.open();}catch(e){alert(e instanceof Error?e.message:String(e));}};
  $('v45Mount').onclick=openMontageV45;
  const libraryBtn=document.getElementById('v45Library') as HTMLButtonElement|null;
  const modelsBtn=document.getElementById('v45Models') as HTMLButtonElement|null;
@@ -3579,6 +3579,25 @@ setupSchool135();
 // V225 isolated adapter for classroom projection.
 const aulaWeek225=()=>{const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 let aulaKeys225:Key[]=[];
+// V237: explicit Central actions used by the paired controller. No editor mutations.
+(window as any).mksCentralRemote237={
+ open:async(kind:string)=>{
+  if(kind==='questions'){if(questionUI.hasUnsaved())throw Error('Finalize a edição da questão na Central.');questionUI.open();return true;}
+  if(kind==='activities'||kind==='documents'){await openLibrary(kind==='activities'?'activity':'documents');return true;}
+  if(kind==='keys'){openAppManagerV96({teacher:true});return true;}
+  return false;
+ },
+ catalog:async(kind:string)=>{
+  if(kind==='documents')return getLibrary().filter(a=>a.folderV66==='documents'&&a.collection!=='reference').map(a=>({id:a.id,title:activityName(a),grade:a.grade,component:a.subject||a.component,version:numberV72(a),versions:[...new Set([numberV72(a),...(a.versionArchiveV72||[]).map(v=>v.number)])]}));
+  return (window as any).mksAulaAdapter225.list(kind);
+ },
+ preview:async(kind:string,id:string,version:number)=>{
+  if(kind==='questions'){await questionUI.remotePreview237(id);return true;}
+  if(kind==='activities'||kind==='documents'){const a=getLibrary().find(a=>a.id===id);if(!a)throw Error('Material não encontrado.');await viewSavedActivity(version&&version!==numberV72(a)?activateV72(a,version):a,true);return true;}
+  return false;
+ },
+ board:()=>boardActive197,
+};
 (window as any).mksAulaAdapter225={
  scope:()=>accountEmail,
  remote236:(body:Record<string,unknown>)=>appCallV96('remote236',body),

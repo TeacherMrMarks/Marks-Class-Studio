@@ -1,0 +1,94 @@
+// V237 context bridge for existing Central modules. Only explicit menu IDs and reviewed non-destructive actions.
+(()=>{'use strict';if(window.mksRemoteContext237)return;
+const modules={
+ agenda:['ped158-agenda','Agenda do professor'],birthdays:['schoolBirthdays135','Aniversariantes'],notes:['v53Notes','Anotações'],activities:['myActivitiesBtn','Atividades'],questions:['bankTopBtn','Banco de questões'],audio:['','Biblioteca de Áudios'],video:['','Biblioteca de Vídeos'],bingo:['ped158-bingo','Bingos'],performance:['ped158-performance','Desempenho pedagógico'],documents:['myDocumentsV66','Documentos'],editor:['v45Editor','Editor principal'],keys:['answerKeyBtn','Gabaritos'],skills:['curriculumBtn','Habilidades e Competências'],schedule:['schoolSchedule135','Horários'],images:['imageBankBtn','Imagens'],maps:['schoolMaps181','Mapa de Salas'],aula:['aula225Menu','Modo Aula'],mount:['v45Mount','Montar atividade'],organize:['organizeQuestionsV39','Organizar questões'],plan:['lessonPlanBtn','Plano de aula'],whiteboard:['whiteboard197','Quadro branco'],draw:['ped158-draw','Sorteador de alunos'],classes:['schoolClasses135','Turmas']};
+const catalogs=new Set(['questions','activities','documents','keys','weekly']);
+let current='',catalogKind='',catalog=[],catalogLoading='',generation=0,lastDialog=null,serial=0;
+const opened=new WeakMap(),contexts=new WeakMap(),actionIds=new WeakMap();let actions=new Map();
+const norm=s=>String(s||'').trim().replace(/\s+/g,' ');
+const rawTitle=d=>norm(d?.querySelector(':scope > header strong,:scope > header h2,:scope > .modal-head strong,:scope > h2,:scope > h3')?.textContent||d?.getAttribute('aria-label')||'');
+function detect(d){
+ if(!d)return window.mksCentralRemote237?.board()?'whiteboard':'';
+ if(d.classList.contains('mks-remote236'))return '';
+ if(d.classList.contains('a225-dialog')||d.classList.contains('a225-picker')||d.classList.contains('a231-preview'))return 'aula';
+ if(d.classList.contains('mks182-audio'))return 'audio';if(d.classList.contains('mks206-library'))return 'video';
+ if(d.id==='questionsDialog')return 'questions';
+ if(d.id==='libraryDialog')return /documentos/i.test(rawTitle(d))?'documents':'activities';
+ if(d.id==='answerKeyDialog')return 'keys';
+ const t=rawTitle(d).toLowerCase();for(const [k,[,label]] of Object.entries(modules))if(t&&t.includes(label.toLowerCase()))return k;
+ return contexts.get(d)||'';
+}
+function snapshotDialogs(){for(const d of document.querySelectorAll('dialog[open]'))if(!opened.has(d)){opened.set(d,++serial);if(current)contexts.set(d,current);}}
+const obs=new MutationObserver(records=>{for(const r of records)if(r.type==='attributes'&&r.target.tagName==='DIALOG'){if(r.target.open){opened.set(r.target,++serial);if(current)contexts.set(r.target,current);}else opened.delete(r.target);}snapshotDialogs();});obs.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open']});
+function top(){snapshotDialogs();return [...document.querySelectorAll('dialog[open]')].filter(d=>!d.classList.contains('mks-remote236')).sort((a,b)=>(opened.get(b)||0)-(opened.get(a)||0))[0]||null;}
+function menu(){return Object.entries(modules).map(([id,[key,label]])=>({id,title:norm(document.getElementById(key)?.querySelector('strong,span:not(.sc140-home-count)')?.textContent)||label})).sort((a,b)=>a.title.localeCompare(b.title,'pt-BR'));}
+function visible(el){return !!el&&el.isConnected&&!el.disabled&&!el.hidden&&el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden'&&!el.closest('[hidden]');}
+function labelOf(b){return norm(b.getAttribute('aria-label')||b.title||b.textContent);}
+const safeLabel=t=>/^(?:visualizar(?:\s+.{1,70})?|ver(?:\s+.{1,70})?|projetar(?:\s+.{1,50})?|abrir(?:\s+.{1,50})?|jogar(?:\s+.{1,40})?|sortear(?:\s+(?:próxima|aluno|novamente|número|mais um))?|iniciar(?:\s+(?:bingo|sorteio|jogo|automático))?|pausar(?:\s+(?:sorteio|jogo|bingo))?|continuar(?:\s+(?:sorteio|jogo|bingo))?|próximo|próxima|anterior|página anterior|página seguinte|próxima página|voltar(?:\s+(?:ao banco|à aula|à lista|para a lista))?|fechar(?:\s+(?:visualização|janela|turma|prévia|biblioteca))?|parar automático|revelar|revelar número|todos|este mês|próximos 30 dias|‹|›|←|→|×|✕)$/i.test(t)&&!/(?:externo|link|whatsapp|configura|edição|editor|excluir|apagar|conta|novo|nova|download|baixar|salvar|compartilhar|imprimir|importar|exportar)/i.test(t);
+function safeActions(d){
+ actions=new Map();if(!d)return [];
+ const out=[];
+ for(const b of d.querySelectorAll('button')){const label=labelOf(b);if(!visible(b)||!(safeLabel(label)||(d.classList.contains('a231-preview')&&label==='Selecionar')))continue;
+  let id=actionIds.get(b);if(!id){id='a'+(++serial);actionIds.set(b,id);}actions.set(id,b);
+  const row=b.closest('article,.school-row135,.school-class-row138,.qb-row,.library-item,.v56-library-row,.p158-row,.p158-card,.p158-inner,li,tr');
+  const detail=norm(row?.querySelector('strong,h3,h4')?.textContent||'');out.push({id,title:label,detail});
+  if(out.length>=250)break;
+ }return out;
+}
+function searchBox(d){return d&&[...d.querySelectorAll('input[type=search],#qbSearch,#librarySearch')].find(visible);}
+async function loadCatalog(kind){if(!catalogs.has(kind))return;const stamp=++generation;catalogLoading=kind;try{const arr=await window.mksCentralRemote237.catalog(kind);if(stamp!==generation)return;catalogKind=kind;catalog=arr.filter(r=>r?.id).map(r=>({id:r.id,title:r.title||r.name||'Material',grade:r.grade||'',component:r.component||'',version:r.version||1,versions:r.versions||[]})).slice(0,1000);}finally{if(stamp===generation)catalogLoading='';}}
+function syncContext(){const d=top(),aula=window.mksAula225?.remoteState236(),found=detect(d);
+ if(d!==lastDialog){lastDialog=d;if(found){if(found!==current){current=found;generation++;catalogLoading='';catalogKind='';catalog=[];}contexts.set(d,found);}else if(!d&&!aula?.active){current=window.mksCentralRemote237?.board()?'whiteboard':'';catalogKind='';catalog=[];generation++;catalogLoading='';}}
+ if(!d&&window.mksCentralRemote237?.board())current=aula?.board?'aula':'whiteboard';
+ if(d&&catalogs.has(current)&&catalogKind!==current&&catalogLoading!==current)void loadCatalog(current).catch(()=>{catalogKind=current;catalog=[];});
+ return d;
+}
+function state(){const d=syncContext(),aula=window.mksAula225?.remoteState236()||{},base={module:current,screen:rawTitle(d)||modules[current]?.[1]||'General Menu',view:current?'native':'menu',menu:menu(),actions:safeActions(d),searchable:!!searchBox(d)};
+ if(current==='audio'){const m=window.mksAudio182?.remoteState237();if(m&&d?.classList.contains('mks182-audio'))return {...base,...m};}
+ if(current==='video'){const m=window.mksVideo206?.remoteState237();if(m&&d?.classList.contains('mks206-library'))return {...base,...m};}
+ if(current==='aula'||aula.board){const nested=d&&!d.classList.contains('a225-dialog');return {...base,...aula,module:'aula',screen:nested?rawTitle(d)||aula.screen:aula.screen,view:aula.board?'projection':nested?'native':aula.view};}
+ if(catalogs.has(current)&&d&&(d.id==='questionsDialog'||d.id==='libraryDialog'||current==='keys'||current==='weekly'))return {...base,view:'catalog',choicesKind:catalogKind,choices:catalog};
+ return base;
+}
+async function safeClose(d){if(!d||!d.open)return;if(d.id==='questionsDialog'&&document.querySelector('#questionsDialog .qb-identification')?.getClientRects().length&&document.querySelector('#qbSave')?.getClientRects().length)throw Error('Finalize a edição na Central antes de trocar.');
+ const close=[...d.querySelectorAll(':scope > header button,:scope > .modal-head button,:scope > button')].find(b=>visible(b)&&/^(?:×|✕|fechar|‹ voltar|voltar|←|fechar biblioteca|fechar janela)$/i.test(labelOf(b)));
+ if(close)close.click();else if(d.requestClose)d.requestClose();else{const e=new Event('cancel',{cancelable:true});if(d.dispatchEvent(e))d.close();}
+ await new Promise(r=>setTimeout(r,80));if(d.open)throw Error('Feche ou confirme a janela atual na Central.');
+}
+async function activate(k){
+ if(!modules[k]&&k!=='weekly')throw Error('Recurso indisponível.');
+ const old=syncContext();if(current===k&&old)return;
+ if(window.mksCentralRemote237?.board()){if(!await window.mksWhiteboard228?.close())throw Error('Confirme o quadro branco na Central.');}
+ if(current==='aula'&&window.mksAula225?.remoteState236().view!=='closed')await window.mksAula225.remoteClose237();
+ else if(old)await safeClose(old);
+ current=k;catalogKind='';catalog=[];generation++;catalogLoading='';
+ if(k==='aula')await window.mksAula225.open();
+ else if(k==='audio')await window.mksAudio182.open();
+ else if(k==='video')await window.mksVideo206.open();
+ else if(k==='whiteboard'){if(!await window.mksWhiteboard228.open(()=>{}))throw Error('Quadro branco indisponível.');}
+ else if(await window.mksCentralRemote237?.open(k)){}
+ else{const b=document.getElementById(modules[k]?.[0]);if(!b||b.disabled)throw Error('Menu não disponível nesta Central.');b.click();}
+ const d=top();if(d){contexts.set(d,k);lastDialog=d;}if(catalogs.has(k))await loadCatalog(k);
+}
+async function command(c){
+ const d=syncContext();
+ if(c.command==='module'){await activate(c.module);return;}
+ if(c.command==='native'){const b=actions.get(c.item);if(!b||!d?.contains(b)||!visible(b)||!(safeLabel(labelOf(b))||(d.classList.contains('a231-preview')&&labelOf(b)==='Selecionar')))throw Error('Tela mudou. Aguarde a atualização.');b.click();return;}
+ if(c.command==='nativeSearch'){const input=searchBox(d);if(!input)throw Error('Pesquisa indisponível.');input.value=c.query;input.dispatchEvent(new Event('input',{bubbles:true}));return;}
+ if(c.command==='resourceBrowse'){await loadCatalog(c.kind);return;}
+ if(c.command==='resourcePreview'||c.command==='resourceProject'){
+  const kind=catalogKind,r=catalog.find(r=>r.id===c.item);if(!r||kind!==current)throw Error('Selecione o material nesta lista.');const version=r.versions.includes(c.version)?c.version:r.version;
+  if(c.command==='resourcePreview'&&await window.mksCentralRemote237.preview(kind,r.id,version))return;
+  if(kind==='documents'){if(await window.mksCentralRemote237.preview(kind,r.id,version))return;}
+  await activate('aula');await window.mksAula225.remoteProject237(kind,r,version);return;
+ }
+ if(c.command==='back'&&current==='aula'&&d&&!d.classList.contains('a225-dialog')){await safeClose(d);return;}
+ if(c.command==='back'&&current!=='aula'){if(current==='whiteboard'&&window.mksCentralRemote237.board()){await window.mksWhiteboard228.close();current='';return;}if(d){await safeClose(d);return;}current='';return;}
+ if(current==='audio'&&d?.classList.contains('mks182-audio'))return window.mksAudio182.remoteCommand237(c);
+ if(current==='video'&&d?.classList.contains('mks206-library'))return window.mksVideo206.remoteCommand237(c);
+ if(current==='aula'||c.command==='open'){if(c.command==='open'&&current!=='aula')return activate('aula');return window.mksAula225.remoteCommand236(c);}
+ throw Error('Comando não disponível neste recurso.');
+}
+document.addEventListener('click',e=>{const b=e.target.closest?.('button[id]');if(!b)return;const k=Object.keys(modules).find(k=>modules[k][0]===b.id||b.id.startsWith(modules[k][0]+'-')&&modules[k][0]);if(k){current=k;generation++;catalogKind='';catalog=[];catalogLoading='';}},true);
+window.mksRemoteContext237={state,command};
+})();

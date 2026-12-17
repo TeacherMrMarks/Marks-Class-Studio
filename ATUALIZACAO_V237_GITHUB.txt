@@ -1,0 +1,23 @@
+MARKS CLASS STUDIO — V237 | CONTROLE CONTEXTUAL DA CENTRAL
+Base V236. Mantém pareamento, protocolo autenticado, app instalado, acervo, armazenamento e demais recursos anteriores.
+
+INSTALAÇÃO
+Backup local antes de subir. Extraia o ZIP na raiz do repositório GitHub e substitua os arquivos correspondentes sem apagar os demais. Pacote cumulativo da V236. Teste pelos dois dispositivos no MESMO endereço de Permalink antes de publicar; mantenha autorização e dados offline existentes.
+1. Central > General Menu > Controle Remoto > Ativar.
+2. App > Controle Remoto > código > Conectar. Autorize na Central e feche somente a janela do controle.
+3. O App passa a exibir menu de recursos com botões próprios. Menu retorna à navegação e Recurso atual mostra a tela identificada na Central.
+4. Escolha o módulo ou abra-o diretamente na Central. O controle acompanha as janelas reconhecidas, sem espelhar o sistema operacional.
+
+PRINCIPAIS RECURSOS
+• Menu contextual com ícones, cartões compactos e navegação; opções de menu, voltar, voltar ao recurso atual e desconectar.
+• Modo Aula: menu inicial, categorias (roteiros, atividades, questões, gabaritos, semana, favoritos, recentes, áudio e vídeo), busca, filtros de série/componente, versão, visualização prévia e seleção. Controles de projeção aparecem quando há uma projeção ativa. É possível combinar mídia e material.
+• Bibliotecas: abrem a biblioteca original na Central; navegação por pastas/subpastas e playlists existentes, seleção, reprodução, pausa, avanço, retorno, velocidade, volume e posição. Áudios têm aleatório/repetir; vídeos têm fila de reprodução. Restrições de autoplay e tela cheia continuam dependendo do navegador.
+• Banco de Questões: abre banco original, lista as questões da Central, pesquisa/filtros, visualização original e projeção pelo Modo Aula. Atividades e documentos: seleção e visualização do documento original. Gabaritos: acervo e projeção.
+• Agenda, aniversariantes, anotações, turmas, horários, plano de aula, habilidades, mapas, bingo, sorteador e demais atalhos compatíveis: abrem o módulo real. Painel contextual apresenta as ações de navegação/visualização reconhecidas na janela (por exemplo, visualizar, projetar, sortear, voltar). Não são controles completos de edição. Algumas janelas podem exigir operação local.
+• Quadro branco: abertura/retorno; não inclui desenho livre remoto. Os instrumentos de anotação no Modo Aula continuam disponíveis como na V236.
+• Sem ações arbitrárias, exclusões automáticas, cadastro duplicado ou controle do sistema operacional. Se houver edição aberta ou janela que não possa ser encerrada com segurança, o professor finaliza na Central.
+• Lista de até 1000 materiais por categoria no controle; pesquisa/filtragem na lista recebida. A comunicação usa internet/Netlify durante o pareamento, não substitui o offline dos conteúdos já armazenados.
+• Encerre a sessão ao final para reduzir chamadas ao Netlify. Sessão expira em duas horas.
+
+VALIDAÇÃO
+Compilação TypeScript/Vite, sintaxe dos módulos e protocolo contextual com armazenamento simulado (pareamento, autorização, isolamento, comandos, catálogos, versões, confirmação, expiração). Falta teste integrado real com Chromebook/iPhone/Netlify. Não publicado pelo assistente.

@@ -1,5 +1,6 @@
 // Ephemeral, opt-in remote control. Never stores credentials or document contents.
-const commands=new Set('open browse select prev next stepPrev stepNext minus plus width page zoom pan play back10 next10 speed reveal answer keys nextQuestion curtain board timerStart timerPause timerAdd timerOff mediaWide docWide split layout hand pen highlight erase clear back full'.split(' '));
+const commands=new Set('open browse select prev next stepPrev stepNext minus plus width page zoom pan play back10 next10 speed reveal answer keys nextQuestion curtain board timerStart timerPause timerAdd timerOff mediaWide docWide split layout hand pen highlight erase clear back full previewAula module native nativeSearch resourceBrowse resourcePreview resourceProject libraryItem libraryFolder libraryPlaylist libraryRoot libraryQueue libraryStop libraryNext libraryPrev libraryVolume librarySeek libraryRepeat libraryShuffle'.split(' '));
+const modules=new Set('aula audio video questions activities documents keys agenda performance draw bingo notes schedule classes birthdays maps plan skills images organize mount editor whiteboard weekly'.split(' '));
 const kinds=new Set(['route','favorite','recent','activities','questions','keys','weekly','audio','video']);
 const hex=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),v=>v.toString(16).padStart(2,'0')).join('');
 const codeOk=v=>typeof v==='string'&&/^[a-f0-9]{12}$/.test(v);
@@ -9,7 +10,14 @@ const num=(v,min,max)=>typeof v==='number'&&Number.isFinite(v)?Math.max(min,Math
 function cleanCommand(b){
  if(!commands.has(b.command)||!idOk(b.id))return null;
  const c={id:b.id,command:b.command};
- if(['browse','select'].includes(c.command)){if(!kinds.has(b.kind))return null;c.kind=b.kind;if(c.command==='select'){if(!idOk(b.item))return null;c.item=b.item;c.version=Math.round(num(b.version,1,10000));c.combine=b.combine===true;}}
+ if(c.command==='module'){if(!modules.has(b.module))return null;c.module=b.module;}
+ if(['native','resourcePreview','resourceProject','libraryItem','libraryFolder','libraryPlaylist'].includes(c.command)){if(!idOk(b.item))return null;c.item=b.item;}
+ if(c.command==='nativeSearch')c.query=str(b.query,150);
+ if(c.command==='resourceProject'||c.command==='resourcePreview')c.version=Math.round(num(b.version,1,10000));
+ if(c.command==='resourceBrowse'){if(!kinds.has(b.kind)&&b.kind!=='documents')return null;c.kind=b.kind;}
+ if(c.command==='libraryVolume'||c.command==='librarySeek')c.value=num(b.value,0,100);
+
+ if(['browse','select','previewAula'].includes(c.command)){if(!kinds.has(b.kind))return null;c.kind=b.kind;if(c.command!=='browse'){if(!idOk(b.item))return null;c.item=b.item;c.version=Math.round(num(b.version,1,10000));c.combine=b.combine===true;}}
  if(c.command==='zoom')c.value=num(b.value,25,350);
  if(c.command==='speed')c.value=num(b.value,.5,2);
  if(c.command==='timerStart')c.value=num(b.value,0,720);
@@ -18,7 +26,7 @@ function cleanCommand(b){
 }
 function cleanState(s){
  s=s&&typeof s==='object'?s:{};
- return {active:s.active===true,board:s.board===true,title:str(s.title),route:str(s.route),page:num(s.page,0,10000),pages:num(s.pages,0,10000),step:num(s.step,0,3000),steps:num(s.steps,0,3000),zoom:num(s.zoom,25,350),media:s.media===true,playing:s.playing===true,position:num(s.position,0,864000),duration:num(s.duration,0,864000),curtain:s.curtain===true,answer:s.answer===true,keys:s.keys===true,brush:str(s.brush,20),timer:num(s.timer,0,864000),timerRunning:s.timerRunning===true,full:s.full===true,choicesKind:kinds.has(s.choicesKind)?s.choicesKind:'',choices:Array.isArray(s.choices)?s.choices.slice(0,250).filter(r=>idOk(r?.id)).map(r=>({id:r.id,title:str(r.title),version:Math.round(num(r.version,1,10000)),folder:str(r.folder,120)})):[],ack:idOk(s.ack)?s.ack:'',result:str(s.result,300),success:s.success===true};
+ return {module:modules.has(s.module)?s.module:'',screen:str(s.screen,180),view:str(s.view,40),menu:Array.isArray(s.menu)?s.menu.slice(0,35).filter(r=>modules.has(r?.id)).map(r=>({id:r.id,title:str(r.title,80)})):[],actions:Array.isArray(s.actions)?s.actions.slice(0,250).filter(r=>idOk(r?.id)).map(r=>({id:r.id,title:str(r.title,200),detail:str(r.detail,180)})):[],searchable:s.searchable===true,libraryPath:str(s.libraryPath,180),volume:num(s.volume,0,100),shuffle:s.shuffle===true,repeat:str(s.repeat,20),active:s.active===true,board:s.board===true,title:str(s.title),route:str(s.route),page:num(s.page,0,10000),pages:num(s.pages,0,10000),step:num(s.step,0,3000),steps:num(s.steps,0,3000),zoom:num(s.zoom,25,350),media:s.media===true,playing:s.playing===true,position:num(s.position,0,864000),duration:num(s.duration,0,864000),curtain:s.curtain===true,answer:s.answer===true,keys:s.keys===true,brush:str(s.brush,20),timer:num(s.timer,0,864000),timerRunning:s.timerRunning===true,full:s.full===true,choicesKind:kinds.has(s.choicesKind)||s.choicesKind==='documents'?s.choicesKind:'',choices:Array.isArray(s.choices)?s.choices.slice(0,1000).filter(r=>idOk(r?.id)).map(r=>({id:r.id,title:str(r.title),version:Math.round(num(r.version,1,10000)),folder:str(r.folder,120),type:['folder','playlist','track'].includes(r.type)?r.type:'',grade:str(r.grade,100),component:str(r.component,100),versions:Array.isArray(r.versions)?r.versions.filter(v=>Number.isInteger(v)&&v>0&&v<=10000).slice(0,40):[]})):[],ack:idOk(s.ack)?s.ack:'',result:str(s.result,300),success:s.success===true};
 }
 const result=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store, private'}});
 const fail=(error,status=400)=>result({ok:false,error},status);
