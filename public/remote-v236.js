@@ -111,7 +111,7 @@ function summary241(h,p,extra){
 function direct241(command,args,gesture=false){
  if(!live241())return false;
  try{
-  if(gesture&&wire241.bufferedAmount>32768)return true;
+  if(gesture&&wire241.bufferedAmount>32768&&['touchMove','touchDrag','touchScroll','zoom'].includes(command))return false;
   wire241.send(JSON.stringify({command,...args,id:gesture?crypto.randomUUID():waitId,gesture}));return true;
  }catch{reset241();return false;}
 }
@@ -209,7 +209,7 @@ function open(){if(dialog?.open)return;dialog=E('dialog',null,'mks-remote236');c
  dialog.addEventListener('close',()=>{typing244=null;delta239=[];clearTimeout(flush239);flush239=0;dialog.remove();dialog=null;content=null;status=null;summary=null;controls=null;choices=null;if(isMobile()){stopLoop();reset241();retryAt241=0;waitId='';busy=false;}});
  render();dialog.showModal();if(session)schedule(10);
 }
-function render(){if(!dialog)return;content.replaceChildren();summary=E('div',null,'remote-summary236');status=E('p','','remote-status236');status.setAttribute('role','status');controls=E('div');choices=E('div');choiceStamp='';content.append(summary,status);if(window.connect244)content.append(B('Marks Connect',()=>{if(!isMobile())dialog.close();else document.querySelector('.connect244[open]')?.close();window.connect244.open()}));if(isMobile()&&session){
+function render(){if(!dialog)return;content.replaceChildren();summary=E('div',null,'remote-summary236');status=E('p','','remote-status236');status.setAttribute('role','status');controls=E('div');choices=E('div');choiceStamp='';content.append(summary,status);if(window.connect244)content.append(B('Marks Connect',()=>{if(!isMobile())dialog.close();window.connect244.open()}));if(isMobile()&&session){
  const bar=E('div');bar.style.cssText='display:flex;gap:6px;flex-wrap:wrap'
  for(const [name,command] of [['Laser','laser244'],['Escurecer / voltar','shade244']])bar.append(B(name,()=>send(command)))
  if(navigator.vibrate)bar.append(B('Vibração',()=>{vibrate244=!vibrate244;message(vibrate244?'Vibração ativa':'Vibração desativada');if(vibrate244)navigator.vibrate(25)}))
