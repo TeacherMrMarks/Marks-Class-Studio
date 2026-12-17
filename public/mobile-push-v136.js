@@ -33,7 +33,7 @@
  async function ensureWorker(){const r=await navigator.serviceWorker.register('/weekly-sw-v127.js?release='+encodeURIComponent(release),{scope,updateViaCache:'none'});if(r.active?.scriptURL.includes('release='+release))return r;try{await r.update();}catch{}for(let i=0;i<60;i++){if(r.active?.scriptURL.includes('release='+release))return r;await new Promise(resolve=>setTimeout(resolve,250));}throw Error('O aplicativo ainda está atualizando. Feche e abra novamente pelo ícone.');}
  async function open(){if(!dialog.open)dialog.showModal();await prepare();}
  async function prepare(){if(busy)return;pending=readPrefs()||pending;const remembered=pending||readPrefs(lastKey);if(remembered)applyPrefs(remembered);busy=true;active=false;cfg=null;reg=null;paint();try{
-  if(preview)throw Error('Prévia do aplicativo. Abra o aplicativo no iPhone autorizado para ativar.');
+  if(preview)throw Error('Prévia do aplicativo. Abra o aplicativo no celular autorizado para ativar.');
   if(!valid)throw Error('Entre na Central para autorizar este dispositivo.');
   const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
   if(ios&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches)throw Error('No iPhone, adicione o app à Tela de Início pelo Safari e abra pelo ícone instalado (iOS 16.4 ou superior).');
@@ -52,7 +52,7 @@
   if(!options().schedule&&!options().birthdays)throw Error('Selecione pelo menos um tipo de lembrete.');
   if(sub&&!sameKey(sub,cfg.publicKey))throw Error('Desative a assinatura antiga antes de ativar.');
   // Must happen directly in the tap handler, with no preceding network await.
-  if(Notification.permission==='denied')throw Error('Habilite as notificações nos Ajustes do iPhone.');
+  if(Notification.permission==='denied')throw Error('Habilite as notificações nas configurações do celular e do navegador.');
   if(Notification.permission==='default'){const permission=await Notification.requestPermission();if(permission!=='granted')throw Error('Permissão não concedida.');}
   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decode(cfg.publicKey)});
   if(Notification.permission!=='granted')throw Error('Permissão não concedida.');
@@ -60,7 +60,7 @@
  }catch(e){say(e.message||String(e),true);}finally{busy=false;paint();}}
  async function deactivate(){if(busy)return;busy=true;paint();try{if(deviceId)await api('disable',{id:deviceId});registered=false;active=false;if(sub){await sub.unsubscribe();sub=null;}await localRecord('delete');deviceId='';say('Notificações desativadas neste dispositivo.');}catch(e){say('Não foi possível confirmar a desativação: '+(e.message||String(e)),true);}finally{busy=false;paint();}}
  async function savePrefs(){if(!active||busy)return;const stored=rememberPrefs(options());busy=true;paint();try{if(await registerCurrent())say('Preferências salvas e confirmadas na nuvem.');}catch(e){say((stored?'Preferências guardadas neste aparelho; nuvem não confirmada: ':'Preferências não confirmadas; armazenamento local indisponível: ')+(e.message||String(e)),true);}finally{busy=false;paint();}}
- async function testPush(){if(!active||busy)return;busy=true;paint();try{await api('test',{id:deviceId});say('Teste aceito pelo serviço Push. Confira se chegou ao iPhone; a aceitação não confirma a entrega.');}catch(e){if(e.status===410){active=false;registered=false;}say(e.message||String(e),true);}finally{busy=false;paint();}}
+ async function testPush(){if(!active||busy)return;busy=true;paint();try{await api('test',{id:deviceId});say('Teste aceito pelo serviço Push. Confira se chegou ao celular; a aceitação não confirma a entrega.');}catch(e){if(e.status===410){active=false;registered=false;}say(e.message||String(e),true);}finally{busy=false;paint();}}
  const settings=el('dialog');settings.id='settings138';settings.className='sc137-detail';settings.setAttribute('aria-label','Configurações');
  const heading=el('h2','Configurações'),backup=home.querySelector('[data-area126="backup"]');
  if(backup){backup.onclick=(()=>{const original=backup.onclick;return e=>{settings.close();original?.call(backup,e);};})();settings.append(heading,backup);}else settings.append(heading);

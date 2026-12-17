@@ -1,4 +1,6 @@
 import {copyFileSync,mkdirSync,readdirSync} from 'node:fs';
+copyFileSync('node_modules/jszip/dist/jszip.min.js','dist/zip-v244.js');
+for(const part of ['pdf','pdf.worker'])copyFileSync('node_modules/pdfjs-dist/legacy/build/'+part+'.min.mjs','dist/'+part+'-v244.mjs');
 mkdirSync('dist/scanner-ocr-core',{recursive:true});mkdirSync('dist/scanner-ocr-lang',{recursive:true});
 copyFileSync('node_modules/jsqr/dist/jsQR.js','dist/scanner-qr-v69.js');
 for(const f of ['tesseract.min.js','worker.min.js'])copyFileSync('node_modules/tesseract.js/dist/'+f,'dist/scanner-ocr-'+f);
@@ -14,7 +16,7 @@ writeFileSync('dist/pdf-offline-manifest-v206.json',JSON.stringify(offlineAssets
 // V218: generated shell manifest contains only build assets and static public files.
 const centralHtml218=readFileSync('dist/index.html','utf8');
 const centralRefs218=[...centralHtml218.matchAll(/(?:src|href)="(\/[^"]+)"/g)].map(m=>m[1]).filter(x=>!x.startsWith('//')&&!x.startsWith('/.netlify/'));
-writeFileSync('dist/central-offline-manifest-v218.json',JSON.stringify([...new Set(['/index.html','/pedagogical-pdf-v158.html','/mobile-pdf-v126.html','/pedagogical-v159.css',...centralRefs218,...offlineAssets206('dist/assets')])]));
+writeFileSync('dist/central-offline-manifest-v218.json',JSON.stringify([...new Set(['/zip-v244.js?release=V244','/index.html','/pedagogical-pdf-v158.html','/mobile-pdf-v126.html','/pedagogical-v159.css',...centralRefs218,...offlineAssets206('dist/assets')])]));
 
 // V232 permanent, credential-free static application shell, same authenticated API and device storage.
 import {mobileHtml} from '../netlify/shared/scanner-mobile-v68.mjs';

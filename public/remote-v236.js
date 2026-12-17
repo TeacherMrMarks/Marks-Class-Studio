@@ -6,7 +6,7 @@ let dialog,content,summary,status,controls,choices,session=null,loop=0,flight=fa
 const message=t=>same241(status,t);
 const stopLoop=()=>{clearTimeout(loop);loop=0;};
 const schedule=ms=>{stopLoop();if(session)loop=setTimeout(poll,ms);};
-const validate241=(()=>{const commands=new Set('open browse select prev next stepPrev stepNext minus plus width page zoom pan play back10 next10 speed reveal answer keys nextQuestion curtain board timerStart timerPause timerAdd timerOff mediaWide docWide split layout hand pen highlight erase clear back full previewAula module native nativeSearch resourceBrowse resourcePreview resourceProject libraryItem libraryFolder libraryPlaylist libraryRoot libraryQueue libraryStop libraryNext libraryPrev libraryVolume librarySeek libraryRepeat libraryShuffle home fullToggle touchMove touchScroll touchClick touchRight touchDouble touchDrag gameAction gameField gameNumber boardAction boardText'.split(' '));
+const validate241=(()=>{const commands=new Set('open browse select prev next stepPrev stepNext minus plus width page zoom pan play back10 next10 speed reveal answer keys nextQuestion curtain board timerStart timerPause timerAdd timerOff mediaWide docWide split layout hand pen highlight erase clear back full previewAula module native laser244 shade244 type242 nativeSearch resourceBrowse resourcePreview resourceProject libraryItem libraryFolder libraryPlaylist libraryRoot libraryQueue libraryStop libraryNext libraryPrev libraryVolume librarySeek libraryRepeat libraryShuffle home fullToggle touchMove touchScroll touchClick touchRight touchDouble touchDrag gameAction gameField gameNumber boardAction boardText'.split(' '));
 const modules=new Set('aula audio video questions activities documents keys agenda performance draw bingo notes schedule classes birthdays maps plan skills images organize mount editor whiteboard weekly'.split(' '));
 const kinds=new Set(['route','favorite','recent','activities','questions','keys','weekly','audio','video']);
 const hex=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),v=>v.toString(16).padStart(2,'0')).join('');
@@ -19,6 +19,7 @@ function cleanCommand(b){
  const c={id:b.id,command:b.command};
  if(c.command==='module'){if(!modules.has(b.module))return null;c.module=b.module;}
  if(['native','resourcePreview','resourceProject','libraryItem','libraryFolder','libraryPlaylist'].includes(c.command)){if(!idOk(b.item))return null;c.item=b.item;}
+ if(c.command==='type242'){if(typeof b.text!=='string'||!b.text.length||b.text.length>1000)return null;c.text=b.text;}
  if(c.command==='nativeSearch')c.query=str(b.query,150);
  if(c.command==='resourceProject'||c.command==='resourcePreview')c.version=Math.round(num(b.version,1,10000));
  if(c.command==='resourceBrowse'){if(!kinds.has(b.kind)&&b.kind!=='documents')return null;c.kind=b.kind;}
@@ -39,8 +40,8 @@ return cleanCommand;})();
 let peer241=null,wire241=null,ticket241='',auth241=0,retryAt241=0,seen241='',rtt241=null,lastPing241=0,pong241=0,quick241=false,rtcBusy241=false;
 const live241=()=>!!session&&connected&&online&&Date.now()-auth241<16000&&wire241?.readyState==='open';
 function reset241(){
- const old=peer241;peer241=null;wire241=null;ticket241='';rtt241=null;lastPing241=pong241=0;retryAt241=Date.now()+15000;
- if(old)old.close();
+ const old=peer241;peer241=null;wire241=null;ticket241='';rtt241=null;lastPing241=pong241=0;if(old)retryAt241=Date.now()+15000;
+ if(old){old.close();window.connect244?.reset()}
 }
 function linkLabel241(){
  if(!live241())return 'Via servidor';
@@ -55,10 +56,11 @@ function wireUp241(pc,ch){
  ch.onmessage=async e=>{
   if(pc!==peer241||!live241()||typeof e.data!=='string'||e.data.length>12000)return;
   let m;try{m=JSON.parse(e.data);}catch{return;}if(!m||typeof m!=='object')return;
+  if(m.type==='connect244'){try{await window.connect244?.receive(m)}catch{window.connect244?.reset()}return}
   if(isMobile()){
    if(m.type==='notice'){message(String(m.error||'').slice(0,250));return;}
    if(m.type==='pong'&&m.time===lastPing241){pong241=Date.now();rtt241=Math.max(0,pong241-lastPing241);paintMobile();}
-   if(m.type==='result'&&waitId&&m.id===waitId){waitId='';busy=false;message(m.ok?'':String(m.error||'Comando indisponível.'));paintMobile();schedule(180);}
+   if(m.type==='result'&&waitId&&m.id===waitId){if(vibrate244&&m.ok)navigator.vibrate?.(18);receipt244(m.ok);waitId='';busy=false;message(m.ok?'':String(m.error||'Comando indisponível.'));paintMobile();schedule(180);}
    return;
   }
   if(m.type==='ping'){ch.send(JSON.stringify({type:'pong',time:m.time}));return;}
@@ -126,8 +128,8 @@ async function poll(){
    if(!dialog?.open)return;
    const j=await api({...s,op:'status',negotiate241:!live241()});if(session!==s)return;
    connected=j.approved;online=j.online;if(!connected)snapshot=null;if(j.state)snapshot=j.state;if(connected&&online){auth241=Date.now();void negotiate241(s,j.signal241).catch(()=>reset241());ping241();}else reset241();
-   if(waitId&&snapshot?.ack===waitId){if(!gesture239||!snapshot.success)message(snapshot.success?'Comando confirmado pela Central.':snapshot.result||'Comando não executado.');gesture239=false;waitId='';busy=false;}
-   if(waitId&&Date.now()>waitUntil){delta239=[];waitId='';busy=false;message('Confirmação não recebida. Confira a tela antes de repetir.');}
+   if(waitId&&snapshot?.ack===waitId){receipt244(snapshot.success);if(!gesture239||!snapshot.success)message(snapshot.success?'Comando confirmado pela Central.':snapshot.result||'Comando não executado.');gesture239=false;waitId='';busy=false;}
+   if(waitId&&Date.now()>waitUntil){receipt244(false);delta239=[];waitId='';busy=false;message('Confirmação não recebida. Confira a tela antes de repetir.');}
    paintMobile();
   }else{
    const state={...(window.mksRemoteContext237?.state()||window.mksAula225?.remoteState236()),ack,result:outcome,success};
@@ -138,16 +140,86 @@ async function poll(){
  }catch(e){if(session!==s)return;online=false;reset241();message(e.message||String(e));if(e.status===410||/Sessão encerrada ou expirada/.test(e.message)){window.mksRemoteContext237?.clear241();session=null;connected=false;busy=false;waitId='';if(dialog?.open)render();return;}if(isMobile())paintMobile();else paintCentral();}
  finally{flight=false;if(session===s&&(!isMobile()||dialog?.open)){schedule(quick241?35:connected?(live241()?1250:waitId?340:800):1800);quick241=false;}else if(session&&session!==s)schedule(300);}
 }
-function open(){if(dialog?.open)return;dialog=E('dialog',null,'mks-remote236');const header=E('header');header.append(E('strong','Controle Remoto'));const headActions=E('div',null,'remote-head-actions239');if(isMobile()){headerFull239=headerButton239('fullscreen','Tela cheia da Central',()=>send('fullToggle'));headerHome239=headerButton239('home','Voltar à tela inicial da Central',()=>{home237=false;return send('home');});headActions.append(headerFull239,headerHome239);}headActions.append(headerButton239('close','Fechar controle remoto',()=>dialog.close()));header.append(headActions);content=E('main');dialog.append(header,content);document.body.append(dialog);
- dialog.addEventListener('close',()=>{delta239=[];clearTimeout(flush239);flush239=0;dialog.remove();dialog=null;content=null;status=null;summary=null;controls=null;choices=null;if(isMobile()){stopLoop();reset241();retryAt241=0;waitId='';busy=false;}});
+async function scan242(input,connect){
+ const d=E('dialog'),v=E('video'),canvas=E('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true})
+ let stream
+ d.style.cssText='padding:12px;border:0;border-radius:16px;max-width:92vw'
+ v.playsInline=true;v.muted=true;v.style.width='min(76vw,390px)'
+ d.append(E('p','Aponte para o QR do controle remoto'),v,B('Cancelar',()=>d.close()))
+ document.body.append(d);d.showModal()
+ const stop=()=>stream?.getTracks().forEach(t=>t.stop())
+ const parent=dialog
+ parent.addEventListener('close',()=>d.close(),{once:true})
+ d.onclose=()=>{stop();d.remove()}
+ try{
+ if(typeof window.jsQR!=='function')throw Error()
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}})}
+ catch(err){if(!d.open||!['OverconstrainedError','NotFoundError','TypeError'].includes(err.name))throw err
+ stream=await navigator.mediaDevices.getUserMedia({video:true})}
+ if(!d.open)return stop()
+ v.srcObject=stream;await v.play()
+ while(d.open){
+ if(v.videoWidth){
+ canvas.width=Math.min(720,v.videoWidth);canvas.height=canvas.width*v.videoHeight/v.videoWidth
+ ctx.drawImage(v,0,0,canvas.width,canvas.height)
+ const code=window.jsQR(ctx.getImageData(0,0,canvas.width,canvas.height).data,canvas.width,canvas.height)?.data
+ if(/^MKS242:[a-f0-9]{12}$/i.test(code)){input.value=code.slice(7);stop();d.close();connect.click();return}
+ }
+ await new Promise(r=>setTimeout(r,150))
+ }
+ }catch{stop();d.close();message('Câmera indisponível. Informe o código manualmente.')}
+}
+let typing244=null,vibrate244=false
+function receipt244(ok){
+ if(!typing244||typing244.id!==waitId)return
+ const pending=typing244;typing244=null;pending.done(ok)
+}
+function keyboard242(){
+ const old=dialog.querySelector('.keys242')
+ if(old){old.remove();return}
+ if(!connected||!online)return message('Conecte à Central primeiro.')
+ const panel=E('section',null,'keys242'),field=E('textarea'),owner=dialog,link=session
+ panel.style.cssText='position:fixed;z-index:100;top:64px;left:3vw;width:94vw;max-width:480px;box-sizing:border-box;background:#173a60;padding:10px;border-radius:14px;box-shadow:0 8px 32px #0004;display:flex;gap:6px;flex-wrap:wrap'
+ field.style.cssText='width:100%;font-size:17px;padding:8px;box-sizing:border-box';field.rows=2;field.placeholder='Selecione o campo na Central e digite'
+ let queue='',timer,composing=false
+ function flush(){
+ if(!queue||!owner.open||session!==link)return
+ if(!connected||!online){field.value=queue+field.value;queue='';message('Sem conexão. Confira o campo antes de reenviar.');return}
+ if(busy){timer=setTimeout(flush,100);return}
+ const text=Array.from(queue).slice(0,480).join('');queue=queue.slice(text.length)
+ send('type242',{text})
+ if(waitId)typing244={id:waitId,done:ok=>{if(ok){if(queue)timer=setTimeout(flush,120);return}
+ clearTimeout(timer);field.value=text+queue+field.value;queue='';if(!panel.isConnected&&owner.open)owner.append(panel);field.title='Texto sem confirmação. Confira a Central antes de reenviar.'}}
+ else field.value=text+field.value
+ }
+ function push(t){queue+=t;clearTimeout(timer);timer=setTimeout(flush,90)}
+ field.oncompositionstart=()=>composing=true
+ field.oncompositionend=()=>{composing=false;setTimeout(()=>{if(!composing&&field.value){push(field.value);field.value=''}},0)}
+ field.onkeydown=e=>{if(!composing&&!e.isComposing&&e.key==='Backspace'){e.preventDefault();push('\b')}}
+ field.onbeforeinput=e=>{if(!composing&&e.inputType==='deleteContentBackward'){e.preventDefault();push('\b')}}
+ field.oninput=e=>{if(!e.isComposing&&!composing&&field.value){push(field.value);field.value=''}}
+ panel.append(field)
+ for(const [label,t] of [['Espaço',' '],['Enter','\n'],['⌫','\b']])panel.append(B(label,()=>{push(t);field.focus()}))
+ panel.style.maxHeight='55dvh';panel.style.overflow='auto'
+ for(const [label,t] of [['Del','\x7f'],['Tab','\t'],['←','\x11'],['↑','\x12'],['→','\x13'],['↓','\x14']])panel.append(B(label,()=>{push(t);field.focus()}))
+ panel.append(B('Esc',()=>{push('\x1b');panel.remove()}),B('Recolher',()=>panel.remove()));owner.append(panel);field.focus()
+}
+
+function open(){if(dialog?.open)return;dialog=E('dialog',null,'mks-remote236');const header=E('header');header.append(E('strong','Controle Remoto'));const headActions=E('div',null,'remote-head-actions239');if(isMobile()){headerFull239=headerButton239('fullscreen','Tela cheia da Central',()=>send('fullToggle'));headerHome239=headerButton239('home','Voltar à tela inicial da Central',()=>{home237=false;return send('home');});const key=E('button','⌨','remote-head239');key.type='button';key.title='Teclado remoto';key.setAttribute('aria-label',key.title);key.style.fontSize='21px';key.onclick=keyboard242;headActions.append(key,headerFull239,headerHome239);}headActions.append(headerButton239('close','Fechar controle remoto',()=>dialog.close()));header.append(headActions);content=E('main');dialog.append(header,content);document.body.append(dialog);
+ dialog.addEventListener('close',()=>{typing244=null;delta239=[];clearTimeout(flush239);flush239=0;dialog.remove();dialog=null;content=null;status=null;summary=null;controls=null;choices=null;if(isMobile()){stopLoop();reset241();retryAt241=0;waitId='';busy=false;}});
  render();dialog.showModal();if(session)schedule(10);
 }
-function render(){if(!dialog)return;content.replaceChildren();summary=E('div',null,'remote-summary236');status=E('p','','remote-status236');status.setAttribute('role','status');controls=E('div');choices=E('div');choiceStamp='';content.append(summary,status);if(isMobile()&&session)content.append(trackpad239());content.append(controls,choices);if(isMobile())renderMobile();else renderCentral();}
+function render(){if(!dialog)return;content.replaceChildren();summary=E('div',null,'remote-summary236');status=E('p','','remote-status236');status.setAttribute('role','status');controls=E('div');choices=E('div');choiceStamp='';content.append(summary,status);if(window.connect244)content.append(B('Marks Connect',()=>{if(!isMobile())dialog.close();else document.querySelector('.connect244[open]')?.close();window.connect244.open()}));if(isMobile()&&session){
+ const bar=E('div');bar.style.cssText='display:flex;gap:6px;flex-wrap:wrap'
+ for(const [name,command] of [['Laser','laser244'],['Escurecer / voltar','shade244']])bar.append(B(name,()=>send(command)))
+ if(navigator.vibrate)bar.append(B('Vibração',()=>{vibrate244=!vibrate244;message(vibrate244?'Vibração ativa':'Vibração desativada');if(vibrate244)navigator.vibrate(25)}))
+ content.append(bar,trackpad239())}content.append(controls,choices);if(isMobile())renderMobile();else renderCentral();}
 function renderCentral(){
- if(!session){summary.append(E('h3','Controlar esta Central pelo celular'),E('p','Ative uma sessão temporária e autorize o iPhone com o código abaixo. A sessão dura até duas horas.'));controls.append(B('Ativar controle remoto',async()=>{if(busy)return;busy=true;try{const j=await api({op:'create',state:(window.mksRemoteContext237?.state()||window.mksAula225?.remoteState236())});session={code:j.code,secret:j.secret};ack='';outcome='';success=false;online=true;render();schedule(0);}finally{busy=false;}},'remote-primary236'));return;}
+ if(!session){summary.append(E('h3','Controlar esta Central pelo celular'),E('p','Ative uma sessão temporária e autorize o celular com o código abaixo. A sessão dura até duas horas.'));controls.append(B('Ativar controle remoto',async()=>{if(busy)return;busy=true;try{const j=await api({op:'create',state:(window.mksRemoteContext237?.state()||window.mksAula225?.remoteState236())});session={code:j.code,secret:j.secret};ack='';outcome='';success=false;online=true;render();schedule(0);}finally{busy=false;}},'remote-primary236'));return;}
  paintCentral();controls.append(B('Fechar janela e manter controle',()=>dialog.close()),B('Encerrar controle',end,'remote-danger236'));
 }
-function paintCentral(){if(!dialog?.open||!summary||!session)return;const key=JSON.stringify([connected,online,pending?.device,deviceName,session.code,outcome]);if(summary.dataset.key===key)return;summary.dataset.key=key;summary.replaceChildren(E('h3',connected?'Dispositivo conectado':'Código de pareamento'),E('strong',session.code.toUpperCase().match(/.{1,4}/g).join(' - '),'remote-code236'),E('p',connected?deviceName:'No iPhone, abra Controle Remoto e informe este código.'),E('small',online?'Central disponível':'Conexão interrompida — não execute comandos até reconectar.'));
+function paintCentral(){if(!dialog?.open||!summary||!session)return;const key=JSON.stringify([connected,online,pending?.device,deviceName,session.code,outcome]);if(summary.dataset.key===key)return;summary.dataset.key=key;summary.replaceChildren(E('h3',connected?'Dispositivo conectado':'Código de pareamento'),E('strong',session.code.toUpperCase().match(/.{1,4}/g).join(' - '),'remote-code236'),E('p',connected?deviceName:'No Android ou iPhone, abra Controle Remoto e toque em Ler QR Code ou digite o código.'),E('small',online?'Central disponível':'Conexão interrompida — não execute comandos até reconectar.'));
+ if(!connected&&window.qr242){const img=E('img');img.alt='QR de pareamento';img.style.cssText='display:block;width:164px;margin:auto';summary.append(img);window.qr242('MKS242:'+session.code).then(url=>img.src=url).catch(()=>img.remove())}
  if(pending&&!connected){const p=pending;summary.append(E('p','Solicitação de: '+p.name),B('Autorizar dispositivo',async()=>{await api({...session,op:'approve',device:p.device});pending=null;connected=true;deviceName=p.name;paintCentral();schedule(0);},'remote-primary236'));}
  if(outcome)message((success?'✓ ':'')+outcome);
 }
@@ -258,7 +330,7 @@ function trackpad239(){
 function headerButton239(name,label,fn){const b=B('',fn,'remote-head239');b.title=label;b.setAttribute('aria-label',label);b.append(toolIcon239(name));return b;}
 function renderMobile(){
  panelKey237='';home237=false;choiceStamp='';filterStamp237='';search237='';grade237='';subject237='';
- if(!session){if(headerFull239)headerFull239.disabled=true;if(headerHome239)headerHome239.disabled=true;summary.append(E('h3','Conectar ao Chromebook'),E('p','Ative Controle Remoto na Central e informe o código.'));const input=E('input');input.placeholder='XXXX-XXXX-XXXX';input.autocapitalize='characters';input.maxLength=18;input.setAttribute('aria-label','Código de pareamento');controls.append(input,B('Conectar',async()=>{if(busy)return;const code=input.value.toLowerCase().replace(/[^a-f0-9]/g,'');if(code.length!==12)throw Error('Digite os 12 caracteres do código.');busy=true;try{const j=await api({op:'pair',code});session={code};connected=j.approved;online=true;render();schedule(0);}finally{busy=false;}},'remote-primary236'));return;}
+ if(!session){if(headerFull239)headerFull239.disabled=true;if(headerHome239)headerHome239.disabled=true;summary.append(E('h3','Conectar ao Chromebook'),E('p','Ative Controle Remoto na Central e informe o código.'));const input=E('input');input.placeholder='XXXX-XXXX-XXXX';input.autocapitalize='characters';input.maxLength=18;input.setAttribute('aria-label','Código de pareamento');controls.append(input,B('Conectar',async()=>{if(busy)return;const code=input.value.toLowerCase().replace(/[^a-f0-9]/g,'');if(code.length!==12)throw Error('Digite os 12 caracteres do código.');busy=true;try{const j=await api({op:'pair',code});session={code};connected=j.approved;online=true;render();schedule(0);}finally{busy=false;}},'remote-primary236'));const connect=controls.lastElementChild;controls.prepend(B('📷 Ler QR Code',()=>scan242(input,connect)));return;}
  paintMobile();
 }
 const formatTime237=n=>Math.floor((n||0)/60)+':'+String(Math.floor((n||0)%60)).padStart(2,'0');
@@ -312,11 +384,15 @@ async function send(command,args={}){
  if(live241()){waitId=crypto.randomUUID();waitUntil=Date.now()+12000;busy=true;if(direct241(command,args))return;busy=false;waitId='';}
  gesture239=command.startsWith('touch')||command==='zoom';busy=true;waitId=crypto.randomUUID();waitUntil=Date.now()+16000;if(!gesture239){paintMobile();message('Enviando comando…');}const id=waitId;
  try{await api({...session,op:'send',id,command,...args});if(!gesture239)message('Aguardando confirmação da Central…');}
- catch(e){delta239=[];waitId='';busy=false;message('Comando não confirmado: '+e.message+' Confira a tela antes de repetir.');paintMobile();}
+ catch(e){receipt244(false);delta239=[];waitId='';busy=false;message('Comando não confirmado: '+e.message+' Confira a tela antes de repetir.');paintMobile();}
  schedule(250);
 }
-function mount(){if(new URLSearchParams(location.search).has('quadroAula'))return true;const nav=document.querySelector(isMobile()?'#home126 .home-grid126':'#v45Nav');if(!nav)return false;if(document.getElementById('remote236Menu'))return true;const b=B('',open,isMobile()?'sc137-home-tile':'');b.id='remote236Menu';const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('fill','none');icon.setAttribute('stroke','currentColor');icon.setAttribute('stroke-width','1.65');icon.setAttribute('stroke-linecap','round');icon.setAttribute('stroke-linejoin','round');icon.setAttribute('aria-hidden','true');const path=document.createElementNS(icon.namespaceURI,'path');path.setAttribute('d','M4 3h9a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm4.5 4v6m-3-3h6M7 17h3m8-11a6 6 0 0 1 4 6m-4-3a3 3 0 0 1 1.5 3');icon.append(path);if(isMobile()){const holder=E('span',null,'sc137-icon remote-menu-icon238');holder.append(icon);b.append(holder);}else{icon.setAttribute('class','ui-icon v471-nav-icon remote-menu-icon238');b.append(icon);}b.append(E('span','Controle Remoto'));const before=[...nav.children].find(x=>x.tagName==='BUTTON'&&x.textContent.trim().localeCompare('Controle Remoto','pt-BR')>0);nav.insertBefore(b,before||null);return true;}
-window.mksRemote236={open,mount};
+function mount(){if(new URLSearchParams(location.search).has('quadroAula'))return true;const nav=document.querySelector(isMobile()?'#home126 .home-grid126':'#v45Nav');if(!nav)return false;if(document.getElementById('remote236Menu'))return true;const b=B('',open,isMobile()?'sc137-home-tile':'');b.id='remote236Menu';const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('fill','none');icon.setAttribute('stroke','currentColor');icon.setAttribute('stroke-width','1.65');icon.setAttribute('stroke-linecap','round');icon.setAttribute('stroke-linejoin','round');icon.setAttribute('aria-hidden','true');const path=document.createElementNS(icon.namespaceURI,'path');path.setAttribute('d','M4 3h9a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm4.5 4v6m-3-3h6M7 17h3m8-11a6 6 0 0 1 4 6m-4-3a3 3 0 0 1 1.5 3');icon.append(path);if(isMobile()){const holder=E('span',null,'sc137-icon remote-menu-icon238');holder.append(icon);b.append(holder);}else{icon.setAttribute('class','ui-icon v471-nav-icon remote-menu-icon238');b.append(icon);}b.append(E('span','Controle Remoto'));const before=[...nav.children].find(x=>x.tagName==='BUTTON'&&x.textContent.trim().localeCompare('Controle Remoto','pt-BR')>0);nav.insertBefore(b,before||null);
+ if(window.connect244&&!document.getElementById('connect244Menu')){
+ const tile=b.cloneNode(true);tile.id='connect244Menu';tile.lastElementChild.textContent='Marks Connect';tile.querySelector('path').setAttribute('d','M3 5h12v14H3z M15 10l6-4v12l-6-4z');tile.onclick=()=>window.connect244.open()
+ nav.insertBefore(tile,[...nav.children].find(x=>x.tagName==='BUTTON'&&x.textContent.trim().localeCompare('Marks Connect','pt-BR')>0)||null)}
+ return true;}
+window.mksRemote236={open,mount,direct244:live241,signal244:data=>{if(live241())wire241.send(JSON.stringify({...data,type:'connect244'}))}};
 if(!mount()){const ob=new MutationObserver(()=>{if(mount())ob.disconnect();});ob.observe(document.body,{childList:true,subtree:true});}
 window.addEventListener('online',()=>{if(session&&(!isMobile()||dialog?.open))schedule(0);});
 window.addEventListener('pagehide',()=>{stopLoop();reset241();});window.addEventListener('pageshow',()=>{if(session)schedule(0);});
