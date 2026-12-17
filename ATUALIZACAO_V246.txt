@@ -1,0 +1,13 @@
+Marks Class Studio • V246 incremental sobre a V245
+
+Antes de atualizar, salve no celular os arquivos pendentes da V245. A fila antiga é temporária e pode se perder ao recarregar. Faça backup da Central e exporte também os originais do Marks Connect em ZIP.
+
+Extraia o pacote na raiz da V245, mantendo as demais pastas e arquivos. Teste no permalink com material fictício antes de publicar. Atualize a Central e o aplicativo juntos. Preserve os dados do navegador.
+
+Abra o Marks Connect na Central. No celular, pareie o controle, conecte e use Transmitir para projetar. Verifique o indicador de transmissão antes de apontar a câmera. Use o modo privado para manter novas capturas no aparelho. Autorize o microfone para gravar com som. A voz ao vivo é opcional.
+
+O envio direto requer comunicação entre os dispositivos. Teste o Chromebook conectado ao ponto de acesso do celular. Redes com isolamento podem impedir a conexão. Em caso de atraso, teste 480p e consulte o diagnóstico.
+
+Mantenha os dois lados abertos até confirmar o recebimento. O limite de transferência é de 100 MB por arquivo. As bibliotecas têm limites próprios. Se o armazenamento local estiver indisponível, salve as capturas no aparelho antes de sair.
+
+Na Central, selecione os arquivos, escolha Copiar para biblioteca e indique o destino. As bibliotecas de mídia permitem escolher pastas. Documentos usa a lista existente. Confira a sincronização e abra a cópia antes de excluir manualmente o original. A galeria local do Connect fica fora do backup geral.
