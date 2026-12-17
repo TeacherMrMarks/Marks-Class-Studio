@@ -3,7 +3,8 @@
 const el=(tag,text)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;return e}
 const mobile=()=>!!document.querySelector('#home126'),remote=()=>window.mksRemote236
 let panel,status,screen,library,pc,channel,sender,camera,recorder,view,watch,transfer,waiting,sending=false,light,previewURL
-const note=t=>{if(status)status.textContent=t}
+let noticeTimer
+const note=t=>{if(status){status.textContent=t;if(mobile()){clearTimeout(noticeTimer);status.hidden=false;noticeTimer=setTimeout(()=>{if(status)status.hidden=true},4000)}}}
 function button(t,fn){const b=el('button',t);b.type='button';b.onclick=async()=>{try{await fn(b)}catch(e){note(explain(e))}};return b}
 const scope=()=>window.mksScope206?.()
 async function storage(mode,fn){
@@ -12,41 +13,135 @@ async function storage(mode,fn){
  const db=await new Promise((ok,no)=>{const q=indexedDB.open('marks-connect-244',2);q.onupgradeneeded=()=>{const files=q.result.objectStoreNames.contains('files')?q.transaction.objectStore('files'):q.result.createObjectStore('files',{keyPath:'id'});if(!files.indexNames.contains('owner'))files.createIndex('owner','owner')};q.onerror=()=>no(q.error);q.onsuccess=()=>ok(q.result)})
  try{return await new Promise((ok,no)=>{const tx=db.transaction('files',mode),q=fn(tx.objectStore('files'),user);tx.oncomplete=()=>ok(q.result);tx.onabort=()=>no(tx.error||Error('Espaço insuficiente.'))})}finally{db.close()}
 }
+const urls246=new Set()
+function freeUrls(){for(const url of urls246)URL.revokeObjectURL(url);urls246.clear()}
+function previewFile(f){
+ if(!mobile()&&window.express242&&/\.(pdf|docx|pptx|txt)$/i.test(f.name))return window.express242(f)
+ const kind=f.type.split('/')[0]
+ if(!['audio','image','video'].includes(kind))return download(f)
+ const d=el('dialog'),v=el(kind==='image'?'img':kind),url=URL.createObjectURL(f)
+ d.className='connect244';v.src=url;v.controls=true;v.playsInline=true;v.style.cssText='width:100%;max-height:70dvh;object-fit:contain'
+ v.onerror=()=>note('Formato não reproduzido. Use Baixar.')
+ d.append(el('strong',f.name),v,button('Baixar',()=>download(f)),button('Fechar',()=>d.close()))
+ d.onclose=()=>{v.pause?.();URL.revokeObjectURL(url);d.remove()};document.body.append(d);d.showModal()
+}
+function decorate(row,r,label){
+ const kind=r.blob.type.split('/')[0]
+ row.className='receipt'
+ if(['image','audio','video'].includes(kind)){
+ const v=el(kind==='image'?'img':kind),url=URL.createObjectURL(r.blob);urls246.add(url)
+ if(kind==='audio')row.prepend(el('strong','♫'))
+ else{v.style.cssText='width:64px;height:48px;object-fit:cover;margin:0;border-radius:7px';v.onclick=()=>previewFile(fileOf(r));row.prepend(v)}
+ if(kind!=='image'){v.preload='metadata';v.muted=true;v.playsInline=true;v.onloadedmetadata=()=>{if(Number.isFinite(v.duration))label.append(' · '+Math.floor(v.duration/60)+':'+String(Math.floor(v.duration%60)).padStart(2,'0'))}}
+ v.src=url
+ }
+ const log=el('small',r.status||'Recebido no navegador');log.style.flexBasis='100%'
+ row.append(button('Visualizar',()=>previewFile(fileOf(r))),button('Renomear',async()=>{
+ const ext=r.name.match(/\.[^.]+$/)?.[0]||'',name=prompt('Nome sem extensão',r.name.slice(0,r.name.length-ext.length))?.trim()
+ if(!name||scope()!==r.owner)return
+ if(name.length>180||/[\\/]/.test(name))throw Error('Escolha outro nome.')
+ await patchRecord(r,{name:name+ext});await refresh()
+ }),log)
+}
+async function patchRecord(r,patch){
+ if(r.owner!==scope())throw Error('A conta mudou.')
+ await storage('readwrite',s=>{const get=s.get(r.id);get.onsuccess=()=>{if(get.result?.owner===r.owner)s.put({...get.result,...patch})};return get})
+ Object.assign(r,patch)
+}
+const compatible=r=>/\.(pdf|docx|mcs)$/i.test(r.name)?'doc':r.blob.type.split('/')[0]
+function bridge(kind){return ({audio:window.mksAudio182,video:window.mksVideo206,image:window.images244,doc:window.documents246})[kind]}
+let copying=false
+async function chooseLibrary(rows){
+ if(copying)throw Error('Aguarde a cópia atual.')
+ if(!rows.length)throw Error('Marque os arquivos que deseja copiar.')
+ const d=el('dialog'),box=el('section'),message=el('p'),cancel=button('Cancelar',()=>d.close()),menu=el('div')
+ d.className='connect244';d.style.width='min(510px,95vw)'
+ d.append(el('h2','Copiar para biblioteca'),el('p',rows.length+' selecionado(s) · Os originais permanecem nos recebidos.'),menu,box,message,cancel)
+ d.onclose=()=>d.remove();d.oncancel=e=>{if(copying)e.preventDefault()}
+ const names={image:'Biblioteca de Imagens',video:'Biblioteca de Vídeos',audio:'Biblioteca de Áudios',doc:'Documentos'}
+ let stamp=0
+ for(const [kind,title] of Object.entries(names)){
+ const group=rows.filter(r=>compatible(r)===kind),target=bridge(kind)
+ const b=button(title+' ('+group.length+')',async()=>{
+ const current=++stamp;message.textContent='Carregando pastas…';box.replaceChildren()
+ try{
+ const dirs=await target.paths246()
+ if(current!==stamp||!d.open)return
+ const list=el('select');list.style.cssText='width:100%;padding:12px;border:1px solid #b4c8db;border-radius:8px';list.setAttribute('aria-label','Destino')
+ const add=p=>list.add(new Option(p.join(' › ')||'Raiz',JSON.stringify(p)))
+ for(const p of dirs)add(p)
+ if(kind!=='doc'&&kind!=='image')list.add(new Option('Escolha a pasta','',true,true),0)
+ const create=button('Criar pasta ou subpasta',()=>{
+ const name=prompt('Nome da nova pasta no destino selecionado')?.trim()
+ if(!name)return
+ const path=JSON.parse(list.value||'[]').concat(name)
+ if(name.includes('/')||name.length>80||kind!=='image'&&path.length>8){message.textContent='Nome ou profundidade inválida.';return}
+ if(!Array.from(list.options).some(o=>o.value===JSON.stringify(path)))add(path)
+ list.value=JSON.stringify(path)
+ })
+ const go=button('Confirmar cópia',async()=>{
+ if(!list.value){message.textContent='Selecione ou crie uma pasta.';return}
+ if(copying)return
+ copying=true;for(const x of d.querySelectorAll('button,select'))x.disabled=true
+ const dest=JSON.parse(list.value),choose=window.batch242()
+ let done=0
+ try{for(const r of group){
+ const label=title+' / '+(dest.join(' / ')||'Raiz')
+ try{
+ if(r.owner!==scope())throw Error('A conta mudou.')
+ message.textContent='Sincronizando · '+r.name
+ await patchRecord(r,{status:'Sincronizando · '+label});await refresh()
+ const response=await target.copy246(fileOf(r),dest,choose)
+ if(!response){await patchRecord(r,{status:'Cópia cancelada'});continue}
+ const state=response.ok?'Sincronizado':response.failed?'Falha na sincronização':'Aguardando sincronização'
+ await patchRecord(r,{status:state+' · '+label,copyId:response.id,copyKind:kind,confirmed:response.ok})
+ if(response.ok)done++
+ }catch(e){await patchRecord(r,{status:'Falha · '+explain(e)}).catch(()=>{})}
+ }
+ }finally{copying=false;await refresh();d.close();note(done+' de '+group.length+' cópia(s) confirmadas na nuvem. Confira os indicadores.')}
+ })
+ box.append(el('strong',title),list);if(kind!=='doc')box.append(create);box.append(go)
+ message.textContent=kind==='doc'?'PDF, DOCX ou MCS compatível. A importação para o editor pode alterar o layout.':'Serão copiados apenas os '+group.length+' arquivos compatíveis.'
+ }catch(e){message.textContent=explain(e)}
+ })
+ b.disabled=!group.length||!target?.paths246;b.style.opacity=b.disabled?'.4':'1';menu.append(b)
+ }
+ document.body.append(d);d.showModal()
+}
+
 const fileOf=r=>new File([r.blob],r.name,{type:r.blob.type})
 async function refresh(){
  if(mobile()||!library)return
  const user=scope(),items=(await storage('readonly',s=>s.index('owner').getAll(user))).filter(r=>r.owner===user).sort((a,b)=>b.time-a.time)
  if(user!==scope())return
  library.replaceChildren(el('strong','Arquivos recebidos e capturas · '+items.length),el('small','Somente neste navegador, fora do backup geral. Exporte o ZIP das cópias marcadas ou de todas se não marcar nenhuma.'))
- const selected=new Set(),tools=el('div');library.append(tools)
+ freeUrls();const selected=picked,tools=el('div');library.append(tools)
  const files=()=>items.filter(r=>selected.has(r.id)).map(fileOf)
  tools.append(button('Exportar ZIP',async()=>{
  if(!items.length||user!==scope())return
- if(!window.JSZip)await new Promise((ok,no)=>{const js=el('script');js.src='/zip-v244.js?release=V245';js.onload=ok;js.onerror=()=>no(Error('Leitor ZIP indisponível.'));document.head.append(js)})
+ if(!window.JSZip)await new Promise((ok,no)=>{const js=el('script');js.src='/zip-v244.js?release=V246';js.onload=ok;js.onerror=()=>no(Error('Leitor ZIP indisponível.'));document.head.append(js)})
  const zip=new window.JSZip(),list=selected.size?files():items.map(fileOf)
  if(list.reduce((size,file)=>size+file.size,0)>200*1024*1024)throw Error('Selecione até 200 MB por lote ou baixe individualmente.')
  list.forEach((file,i)=>zip.file(String(i+1)+'-'+file.name.replace(/[^a-z0-9áéíóúãõâêôç_. -]/gi,'_'),file))
  const data=await zip.generateAsync({type:'blob'},info=>note('Exportando '+Math.round(info.percent)+'%'))
  if(user===scope())download(new File([data],'Marks-Connect-'+Date.now()+'.zip',{type:'application/zip'}))
  }),button('Copiar para biblioteca',async()=>{
- const list=files();if(!list.length)throw Error('Marque arquivos do mesmo tipo.')
- const kind=list[0].type.split('/')[0]
- if(!list.every(f=>f.type.startsWith(kind+'/')))throw Error('Selecione um tipo por vez.')
- const target={audio:window.mksAudio182,video:window.mksVideo206,image:window.images244}[kind]
- if(!target?.receive244)throw Error('Use Baixar para este formato.')
- await target.receive244(list)
+ await chooseLibrary(items.filter(r=>selected.has(r.id)))
  }))
  for(const r of items){
- const row=el('div'),box=el('input'),label=el('label');box.type='checkbox';box.onchange=()=>box.checked?selected.add(r.id):selected.delete(r.id)
+ const row=el('div'),box=el('input'),label=el('label');box.type='checkbox';box.checked=selected.has(r.id);box.onchange=()=>box.checked?selected.add(r.id):selected.delete(r.id)
  label.append(box,' '+r.name+' · '+(r.blob.size/1048576).toFixed(2)+' MB');row.append(label)
- if(/^(audio|video|image)\/|^application\/pdf$/.test(r.blob.type))row.append(button('Projetar',()=>window.express242(fileOf(r))))
- row.append(button('Baixar',()=>download(fileOf(r))),button('Excluir',async()=>{if(scope()===r.owner&&confirm('Excluir a cópia local de '+r.name+'?')){await storage('readwrite',s=>s.delete(r.id));await refresh()}}));library.append(row)
+ if(!r.confirmed&&r.copyId&&bridge(r.copyKind)?.confirmed246&&await Promise.resolve(bridge(r.copyKind).confirmed246(r.copyId)).catch(()=>false))await patchRecord(r,{confirmed:true,status:'Sincronizado · '+r.name})
+ decorate(row,r,label)
+ row.append(button('Baixar',()=>download(fileOf(r))),button('Excluir',async()=>{if(scope()===r.owner&&confirm('Excluir a cópia local de '+r.name+'?')){await storage('readwrite',s=>s.delete(r.id));selected.delete(r.id);await refresh()}}));library.append(row)
  }
 }
 function download(f){const a=el('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
 async function store(f,id=crypto.randomUUID()){
  const owner=scope()
- await storage('readwrite',s=>s.add({owner,id,name:f.name,time:Date.now(),blob:f}))
+ const prior=await storage('readonly',s=>s.get(id))
+ if(prior){if(prior.owner!==owner||prior.blob.size!==f.size)throw Error('Conflito de identificador.')}
+ else await storage('readwrite',s=>s.add({owner,id,name:f.name,time:Date.now(),blob:f}))
  await refresh().catch(e=>note(e.message))
 }
 const signal=data=>remote().signal244(data)
@@ -60,6 +155,9 @@ function stopCamera(){
 }
 function reset(closing=false){
  const old=pc;pc=null;channel=null;sender=null;transfer=null
+ retryTime=Date.now()+4000;live=false;screenVideo=false;paused=false;voiceSender=null;voiceStream?.getTracks().forEach(t=>t.stop());voiceStream=null;sendAudio=false
+ if(closing){autoRetry=false;privateMode=false}
+ if(closing&&nowPlaying())recorder.stop()
  waiting?.reject(Error('Transferência interrompida. Confira a Central antes de reenviar.'))
  if(closing||!mobile())stopCamera();old?.close()
  if(screen&&(closing||!mobile()))screen.srcObject=null
@@ -79,19 +177,25 @@ async function connect(){
  if(!remote().direct244()){note('Pareie o controle nos dois aparelhos. Aguarde a conexão direta e volte a Marks Connect. Use a mesma rede Wi-Fi.');return}
  if(channel?.readyState==='open')return note('Conectado.')
  reset();note('Abra Marks Connect também na Central. Conectando…')
- const peer=setup();sender=peer.addTransceiver('video',{direction:'sendonly'}).sender
+ const peer=setup();sender=peer.addTransceiver('video',{direction:'sendonly'}).sender;voiceSender=peer.addTransceiver('audio',{direction:'sendonly'}).sender
  bind(peer.createDataChannel('files244'));await describe(peer);setTimeout(()=>{if(pc===peer&&channel?.readyState!=='open'){reset();note('Não foi possível abrir o canal. Confira a rede e tente Conectar novamente.')}},18000)
 }
 async function receive(m){
  if(!panel?.open){if(!mobile()&&m.description)signal({missing:true});return}
- if(m.missing&&mobile()){reset();note('Abra Marks Connect na Central e toque em Conectar.');return}
- if(m.playing&&!mobile()&&pc){const t=pc.getReceivers().find(r=>r.track?.kind==='video')?.track;if(t){screen.srcObject=new MediaStream([t]);screen.play().catch(()=>note('Toque em Retomar.'));note('Câmera do celular conectada.')}return}
- if(m.stop&&!mobile()){screen.srcObject=null;note('Câmera desligada.');return}
- if(m.end){reset();return}
+ if(m.missing&&mobile()){autoRetry=false;reset();note('Abra Marks Connect na Central e toque em Conectar.');return}
+ if(m.playing&&!mobile()&&pc){screenVideo=true;playRemote();liveState();return}
+ if(m.sound!==undefined&&!mobile()){if(m.sound){playRemote();note('Áudio disponível. Toque em Ouvir.')}else screen.muted=true;return}
+ if(m.stop&&!mobile()){screenVideo=false;paused=false;screen.srcObject=null;screen.muted=true;liveState();return}
+ if(m.end){autoRetry=false;reset();return}
  const desc=m.description;if(!desc)return
  if(!mobile()&&desc.type==='offer'){
  reset();const peer=setup()
- peer.ontrack=({track})=>{if(peer!==pc)return;track.onunmute=()=>{if(peer===pc){screen.srcObject=new MediaStream([track]);screen.play().catch(()=>note('Toque em Retomar.'))}}}
+ peer.ontrack=({track,receiver})=>{
+ if(peer!==pc)return
+ try{if('jitterBufferTarget' in receiver)receiver.jitterBufferTarget=25}catch{}
+ track.onunmute=()=>{if(peer===pc)playRemote()}
+ playRemote()
+ }
  peer.ondatachannel=e=>{if(peer===pc&&e.channel.label==='files244')bind(e.channel)}
  await peer.setRemoteDescription(desc);await describe(peer)
  }else if(mobile()&&pc&&desc.type==='answer')await pc.setRemoteDescription(desc)
@@ -99,17 +203,25 @@ async function receive(m){
 const cap=100*1024*1024
 function bind(ch){
  channel=ch;ch.binaryType='arraybuffer'
- ch.onopen=()=>note(mobile()?'Conexão direta ativa. Toque em Transmitir ou Enviar pendentes.':'Conexão direta ativa. Aguardando o celular.')
+ ch.onopen=()=>{if(channel!==ch)return
+ note('Conexão direta ativa.');paintPhone();liveState()
+ if(mobile()){for(const j of jobs.values())if(!j.sent){j.tries=0;j.next=0}
+ if(camera&&autoLive&&!privateMode)transmit().catch(e=>note(explain(e)))
+ pump()}
+ }
  ch.onclose=()=>{if(channel===ch)reset()}
  ch.onmessage=async e=>{
  if(channel!==ch||!remote().direct244())return reset()
  try{
  if(typeof e.data!=='string'){
  if(mobile()||!transfer||e.data.byteLength>16384||(transfer.total+=e.data.byteLength)>transfer.size)throw Error('Bloco inválido.')
- transfer.parts.push(e.data);return
+ transfer.parts.push(e.data)
+ const pct=Math.floor(100*transfer.total/transfer.size)
+ if(pct!==transfer.pct){transfer.pct=pct;note('Recebendo '+transfer.name+' · '+pct+'%')}return
  }
  const m=JSON.parse(e.data)
  if(mobile()){if(waiting&&waiting.id===m.id) m.ok?waiting.resolve():waiting.reject(Error(m.error||'Sem confirmação.'));return}
+ if(m.cancel){if(m.cancel===transfer?.id)transfer=null;return}
  if(m.begin){
  if(transfer||!Number.isInteger(m.size)||m.size<1||m.size>cap||typeof m.name!=='string'||typeof m.type!=='string'||!/^[a-f0-9-]{36}$/.test(m.id))throw Error('Arquivo inválido.')
  transfer={id:m.id,name:m.name.slice(0,220),size:m.size,type:m.type.slice(0,100),total:0,parts:[]};note('Recebendo '+transfer.name);return
@@ -122,52 +234,133 @@ function bind(ch){
  }catch(err){note(err.message);if(!mobile()&&ch.readyState==='open'){let id=transfer?.id;try{id=id||JSON.parse(e.data).id}catch{}ch.send(JSON.stringify({id,error:err.message}))}transfer=null}
  }
 }
-async function send(files){
- if(sending)throw Error('Aguarde a transferência atual.')
- sending=true
- try{for(const f of files){
- const ch=channel,id=crypto.randomUUID()
- if(ch?.readyState!=='open')throw Error('Conecte primeiro.')
- if(!f.size||f.size>cap)throw Error('Escolha arquivos de até 100 MB, com conteúdo.')
- ch.send(JSON.stringify({begin:true,id,name:f.name,type:f.type,size:f.size}))
- for(let n=0;n<f.size;n+=16384){
- while(ch.readyState==='open'&&ch.bufferedAmount>524288)await new Promise(r=>setTimeout(r,30))
- if(ch!==channel||!remote().direct244())throw Error('Conexão interrompida.')
- ch.send(await f.slice(n,n+16384).arrayBuffer())
- note(f.name+' · '+Math.round(100*Math.min(n+16384,f.size)/f.size)+'%')
- }
- await new Promise((resolve,reject)=>{const t=setTimeout(()=>reject(Error('Confira o recebimento na Central.')),45000);waiting={id,resolve:()=>{clearTimeout(t);resolve()},reject:e=>{clearTimeout(t);reject(e)}};ch.send(JSON.stringify({id}))}).finally(()=>waiting=null)
- note('Central confirmou · '+f.name)
- }}finally{sending=false}
+const jobs=new Map(),picked=new Set()
+let vault,ownerKey,restored=false,working=false,activeId='',speed=0,retryAfter=0
+const sleep=n=>new Promise(ok=>setTimeout(ok,n))
+async function initVault(){
+ if(vault)return vault
+ const token=window.MKSDevice142?.token
+ if(!token)throw Error('Dispositivo não identificado. Salve as capturas antes de sair.')
+ ownerKey=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token)))).join('-')
+ vault=new Promise((ok,no)=>{const r=indexedDB.open('mks-connect-mobile-246',1);r.onupgradeneeded=()=>r.result.createObjectStore('queue',{keyPath:'id'}).createIndex('owner','owner');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})
+ return vault
 }
-const pending245=new Set()
-let cameraRequest=0,recordBusy=false
-const ready=()=>channel?.readyState==='open'&&remote()?.direct244()
+async function vaultOp(action){
+ const db=await initVault()
+ return new Promise((ok,no)=>{const tx=db.transaction('queue','readwrite'),r=action(tx.objectStore('queue'));tx.oncomplete=()=>ok(r.result);tx.onabort=()=>no(tx.error)})
+}
+async function keep(j){
+ try{await vaultOp(s=>s.put({owner:ownerKey,id:j.id,blob:j.file,name:j.file.name,at:j.at,sent:j.sent,held:j.held}));j.temp=false}
+ catch{j.temp=true;note('Sem espaço local. Salve a captura no celular antes de sair.')}
+}
+async function restore(){
+ if(restored)return
+ try{const rows=await vaultOp(s=>s.index('owner').getAll(ownerKey))
+ for(const r of rows.sort((a,b)=>a.at-b.at))if(!jobs.has(r.id))jobs.set(r.id,{...r,file:fileOf(r),pct:r.sent?100:0,state:r.sent?'Recebido':r.held?'Privado':'Aguardando',tries:0})
+ restored=true;paintJobs();pump()
+ }catch{note('Fila temporária. Salve as capturas antes de sair.')}
+}
+async function deliver(files,manual=false){
+ for(let f of files){
+ if(!f.type||f.type==='application/octet-stream'){
+ const mime=({mp4:'video/mp4',mov:'video/quicktime',m4a:'audio/mp4',mp3:'audio/mpeg',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',pdf:'application/pdf'})[f.name.split('.').pop().toLowerCase()]
+ if(typeof mime==='string')f=new File([f],f.name,{type:mime,lastModified:f.lastModified})
+ }
+ if(!f.size){note('Arquivo vazio. Grave novamente.');continue}
+ const held=!manual&&privateMode
+ const j={id:crypto.randomUUID(),at:Date.now(),file:f,held,sent:false,pct:0,state:held?'Privado':'Aguardando',tries:0,preparing:true}
+ jobs.set(j.id,j);paintJobs();await keep(j);j.preparing=false;paintJobs()
+ }
+ if(!ready())note('Captura na galeria. Conecte para enviar.')
+ else if(!manual&&privateMode)note('Captura privada. Use Envios para compartilhar.')
+ pump()
+}
+function updateProgress(j,pct,state){
+ j.pct=pct;j.state=state
+ const row=root?.getElementById('job-'+j.id)
+ if(row){row.querySelector('progress').value=pct;row.querySelector('small').textContent=jobLabel(j)}
+}
+async function pump(){
+ if(!mobile()||working||!ready()||!panel?.open)return
+ working=true
+ try{
+ while(ready()&&panel?.open){
+ const j=[...jobs.values()].find(x=>!x.sent&&!x.held&&!x.preparing&&x.tries<3&&(!x.next||Date.now()>=x.next))
+ if(!j)break
+ activeId=j.id
+ try{
+ await sendOne(j)
+ j.sent=true;updateProgress(j,100,'Central confirmou');await keep(j);note('Recebido · '+j.file.name)
+ }catch(e){
+ j.tries++;j.next=Date.now()+j.tries*3000
+ if(j.file.size>cap)j.tries=3
+ updateProgress(j,0,j.tries>=3?'Falha · toque para reenviar':'Nova tentativa em breve')
+ note(explain(e))
+ }finally{activeId='';paintJobs()}
+ }
+ }finally{working=false}
+}
+async function sendOne(j){
+ const f=j.file,ch=channel,id=j.id
+ if(!f.size||f.size>cap)throw Error('Limite de 100 MB por arquivo. Salve ou envie uma versão menor.')
+ sending=true
+ let begun=false,finished=false
+ try{
+ updateProgress(j,0,'Enviando')
+ ch.send(JSON.stringify({begin:true,id,name:f.name,type:f.type,size:f.size}));begun=true
+ const start=performance.now()
+ for(let n=0;n<f.size;n+=16384){
+ const deadline=Date.now()+18000
+ while(ch.readyState==='open'&&ch.bufferedAmount>(live?98304:393216)){
+ if(Date.now()>deadline)throw Error('Canal congestionado.')
+ await sleep(22)
+ }
+ if(ch!==channel||!ready())throw Error('Conexão interrompida.')
+ const bytes=await f.slice(n,n+16384).arrayBuffer()
+ ch.send(bytes)
+ const count=n+bytes.byteLength,pct=Math.min(99,Math.floor(100*count/f.size))
+ if(pct!==j.pct){speed=count/Math.max(1,performance.now()-start);updateProgress(j,pct,'Enviando '+pct+'%')}
+ }
+ updateProgress(j,99,'Confirmando na Central')
+ await new Promise((resolve,reject)=>{
+ const timer=setTimeout(()=>reject(Error('Confirmação pendente.')),45000)
+ waiting={id,resolve:()=>{clearTimeout(timer);resolve()},reject:e=>{clearTimeout(timer);reject(e)}}
+ ch.send(JSON.stringify({id}));finished=true
+ })
+ }finally{
+ if(begun&&!finished&&ch===channel&&ch.readyState==='open')try{ch.send(JSON.stringify({cancel:id}))}catch{}
+ waiting=null;sending=false
+ }
+}
+function jobLabel(j){return (j.file.size/1048576).toFixed(2)+' MB · '+j.state+(j.temp?' · só na memória':'')}
+function paintJobs(){
+ if(!root)return
+ const openJobs=[...jobs.values()].filter(x=>!x.sent)
+ root.getElementById('count').textContent=openJobs.length
+ if(!library?.isConnected)return
+ library.replaceChildren()
+ if(!jobs.size)library.append(el('small','Suas fotos, vídeos e áudios aparecerão aqui.'))
+ for(const j of [...jobs.values()].reverse()){
+ const row=el('article'),text=el('div'),bar=el('progress');row.id='job-'+j.id
+ bar.max=100;bar.value=j.pct
+ text.append(el('b',j.file.name),el('small',jobLabel(j)),bar)
+ const ops=el('div');ops.className='ops'
+ ops.append(iconButton('play','Visualizar',()=>previewFile(j.file)),iconButton('download','Salvar',()=>download(j.file)))
+ if(!j.sent&&j.id!==activeId)ops.append(iconButton('send','Enviar',async()=>{j.held=false;j.next=0;j.tries=0;j.state='Aguardando';await keep(j);paintJobs();if(!ready())note('Conecte à Central.');pump()}))
+ if(j.id!==activeId&&!j.preparing)ops.append(iconButton('trash-2','Excluir do celular',async()=>{
+ if(j.id===activeId||!confirm('Excluir do celular? A cópia recebida na Central será preservada.'))return
+ if(!j.temp)await vaultOp(s=>s.delete(j.id));jobs.delete(j.id);paintJobs()
+ }))
+ row.append(text,ops);library.append(row)
+ }
+}
+
+
 function explain(e){
  const reasons={NotAllowedError:'Permissão negada. Libere câmera ou microfone nas permissões deste site e tente de novo.',NotFoundError:'Câmera ou microfone não encontrado.',NotReadableError:'Câmera ou microfone ocupado. Feche outros aplicativos que estejam usando o dispositivo.',SecurityError:'Abra a página publicada em HTTPS e permita o acesso à câmera.'}
  return reasons[e?.name]||e?.message||String(e)
 }
-function pendingList(){
- if(!mobile()||!library)return
- library.replaceChildren()
- if(!pending245.size)return
- library.append(el('strong','Aguardando envio · '+pending245.size),el('small','Temporário neste app. Salve no celular antes de recarregar ou sair.'))
- library.append(button('Enviar pendentes',()=>deliver([...pending245])))
- for(const file of pending245){
- const row=el('div');row.append(el('span',file.name),button('Salvar no celular',()=>download(file)),button('Retirar',()=>{if(!sending&&confirm('Retirar da fila? Uma captura sem outra cópia será perdida.')){pending245.delete(file);pendingList()}}));library.append(row)
- }
-}
-async function deliver(files){
- for(const file of files)pending245.add(file)
- pendingList()
- if(!ready()){note('Arquivos na fila. Pareie o controle e toque em Conectar. Depois use Enviar pendentes.');return}
- if(sending){note('Envio em andamento. Confira os pendentes ao terminar.');return}
- for(const file of files){
- if(!pending245.has(file))continue
- try{await send([file]);pending245.delete(file);pendingList()}
- catch(err){note(explain(err)+' Confira os pendentes.');return}
- }
-}
+
 function nativeCapture(type){
  const input=el('input');input.type='file';input.accept=type+'/*';input.setAttribute('capture','environment')
  input.onchange=()=>{if(input.files.length)deliver([...input.files])}
@@ -176,27 +369,129 @@ function nativeCapture(type){
 function checkMedia(){
  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia)throw Error('Abra o site em HTTPS no Safari ou Chrome. Também é possível usar a captura do celular.')
 }
-async function transmit(){
- if(!ready())throw Error('Conecte à Central para transmitir. A câmera local continua disponível.')
- if(!camera)await useCamera(false,false)
- if(!camera||!ready())return
- await sender.replaceTrack(camera.getVideoTracks()[0])
- signal({playing:true});note('Transmitindo vídeo ao vivo, sem som. Use Desligar câmera para parar.')
+let root,mode=0,live=false,privateMode=false,autoLive=true,autoRetry=false,front=false,quality=720,automatic=true,sendAudio=false,videoAudio=true,voiceSender,voiceStream,recSource,recTime=0,micTrack,retryTime=0,rtt=null,screenVideo,paused=false,sessionKey='',lastAdjust=0
+const nowPlaying=()=>recorder?.state==='recording'
+const ready=()=>channel?.readyState==='open'&&remote()?.direct244()
+let cameraRequest=0,recordBusy=false
+function options246(h=quality){
+ return {width:{ideal:Math.round(h*16/9)},height:{ideal:h},frameRate:{ideal:24,max:30},facingMode:{ideal:front?'user':'environment'}}
 }
-async function useCamera(front,live=true){
- if(recorder?.state==='recording')throw Error('Pare a gravação antes de trocar a câmera.')
- checkMedia();stopCamera()
+async function tune(h){
+ if(!camera)return
+ const track=camera.getVideoTracks()[0]
+ try{track.contentHint='motion';await track.applyConstraints(options246(h))}catch{}
+ if(sender?.track){
+ try{const p=sender.getParameters();if(p.encodings?.length){p.encodings[0].maxBitrate=h===480?650000:h===720?1600000:3000000;p.degradationPreference='maintain-framerate';await sender.setParameters(p)}}catch{}
+ }
+}
+async function metrics(){
+ if(!pc||!ready())return
+ const report=await pc.getStats()
+ report.forEach(s=>{
+ if(s.type==='candidate-pair'&&s.state==='succeeded'&&s.nominated){
+ if(Number.isFinite(s.currentRoundTripTime))rtt=Math.round(s.currentRoundTripTime*1000)
+ if(mobile()&&live&&automatic&&Date.now()-lastAdjust>10000){
+ const desired=rtt>180||s.availableOutgoingBitrate<1100000?480:720
+ if(desired!==quality){quality=desired;lastAdjust=Date.now();tune(quality)}
+ }
+ }
+ })
+}
+async function voice(on){
+ if(!on){
+ voiceStream?.getTracks().forEach(t=>t.stop());voiceStream=null;sendAudio=false
+ await voiceSender?.replaceTrack(null).catch(()=>{})
+ if(ready())signal({sound:false});return
+ }
+ if(!live||!ready())throw Error('Inicie a transmissão para ativar o som ao vivo.')
+ const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})
+ if(!live||!ready()){stream.getTracks().forEach(t=>t.stop());return}
+ try{await voiceSender.replaceTrack(stream.getAudioTracks()[0]);voiceStream=stream;sendAudio=true;signal({sound:true});note('Som enviado. Ative Ouvir na Central.')}catch(e){stream.getTracks().forEach(t=>t.stop());throw e}
+}
+async function stopLive(){
+ live=false;voice(false);if(ready())signal({stop:true})
+ await sender?.replaceTrack(null).catch(()=>{})
+ paintPhone()
+}
+function stopCamera(){
+ cameraRequest++
+ if(nowPlaying()&&recSource?.getVideoTracks().length)recorder.stop()
+ stopLive();camera?.getTracks().forEach(t=>t.stop());camera=null
+ if(mobile()&&screen)screen.srcObject=null
+ paintPhone()
+}
+async function transmit(){
+ if(!ready())throw Error('Toque em Conectar após parear o controle.')
+ if(!camera)await useCamera(front,false)
+ if(!camera||!ready())return
+ privateMode=false
+ const track=camera.getVideoTracks()[0]
+ await sender.replaceTrack(track)
+ live=true;signal({playing:true});paintPhone();note('Transmissão iniciada.');await tune(quality)
+}
+async function useCamera(selfie,allow=true){
+ if(nowPlaying()&&recSource?.getVideoTracks().length)throw Error('Finalize o vídeo antes de trocar a câmera.')
+ checkMedia();const resume=live;stopCamera();front=selfie
  const ticket=++cameraRequest,owner=panel
- note('Abrindo câmera… Autorize o acesso se solicitado.')
+ note('Abrindo câmera…')
  let stream
- try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:front?'user':'environment'},width:{ideal:1280}},audio:false})}
- catch(e){if(!['OverconstrainedError','TypeError'].includes(e.name))throw e;stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false})}
+ try{stream=await navigator.mediaDevices.getUserMedia({video:options246(),audio:false})}
+ catch(e){if(!['OverconstrainedError','TypeError'].includes(e.name))throw e;stream=await navigator.mediaDevices.getUserMedia({video:true})}
  if(!owner.open||ticket!==cameraRequest){stream.getTracks().forEach(t=>t.stop());return}
  camera=stream;screen.srcObject=stream;await screen.play()
  if(camera!==stream)return
- if(live&&ready())await transmit()
- else note('Câmera local ativa. Para exibir na Central, conecte e toque em Transmitir.')
+ if(allow&&ready()&&!privateMode&&(autoLive||resume))await transmit()
+ else note('Câmera local ativa.')
+ paintPhone()
 }
+async function record(audio){
+ if(recordBusy||nowPlaying())return
+ if(!window.MediaRecorder||!navigator.mediaDevices?.getUserMedia)return nativeCapture(audio?'audio':'video')
+ const owner=panel;recordBusy=true
+ let sound
+ try{
+ if(!audio&&!camera)await useCamera(front)
+ if(!owner.open)return
+ if(audio||videoAudio){
+ try{sound=await navigator.mediaDevices.getUserMedia({audio:true})}
+ catch(e){if(audio||!confirm('Microfone indisponível. Gravar vídeo sem som?'))throw e}
+ }
+ if(!owner.open){sound?.getTracks().forEach(t=>t.stop());return}
+ const tracks=audio?[]:[camera.getVideoTracks()[0].clone()]
+ micTrack=sound?.getAudioTracks()[0];if(micTrack)tracks.push(micTrack)
+ const stream=recSource=new MediaStream(tracks),chunks=[]
+ let size=0
+ const formats=audio?['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg']:['video/mp4','video/webm;codecs=vp8,opus','video/webm']
+ const type=formats.find(t=>MediaRecorder.isTypeSupported?.(t))
+ const r=recorder=new MediaRecorder(stream,type?{mimeType:type}:undefined)
+ r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);size+=e.data.size;if(size>90*1024*1024&&r.state==='recording'){note('Limite próximo. Finalizando…');r.stop()}}
+ r.onerror=e=>{stream.getTracks().forEach(t=>t.stop());note(explain(e.error));paintPhone()}
+ r.onstop=async()=>{
+ stream.getTracks().forEach(t=>t.stop());if(recorder===r){micTrack=null;recSource=null;paintPhone()}
+ const mime=(r.mimeType||chunks[0]?.type||type||'').split(';')[0],ext=mime.includes('mp4')?(audio?'m4a':'mp4'):mime.includes('ogg')?'ogg':'webm'
+ try{
+ const blob=new Blob(chunks,{type:mime})
+ if(!blob.size)throw Error('Gravação vazia. Use a captura nativa em Mais.')
+ const file=new File([blob],(audio?'Áudio-':'Vídeo-')+Date.now()+'.'+ext,{type:mime})
+ await capture(file)
+ }catch(e){note(explain(e))}
+ }
+ r.start(1000);recTime=Date.now();paintPhone();note(audio?'Gravando áudio':micTrack?'Gravando vídeo com áudio':'Gravando vídeo sem som')
+ }catch(e){sound?.getTracks().forEach(t=>t.stop());recSource?.getTracks().forEach(t=>t.stop());throw e}finally{recordBusy=false}
+}
+function playRemote(){
+ if(mobile()||!pc||!screen||!screenVideo||paused)return
+ const tracks=pc.getReceivers().map(r=>r.track).filter(t=>t&&t.readyState==='live')
+ if(!tracks.some(t=>t.kind==='video'))return
+ if(!screen.srcObject||!tracks.every(t=>screen.srcObject.getTracks().includes(t)))screen.srcObject=new MediaStream(tracks)
+ screen.play().catch(()=>note('Toque em Retomar para iniciar a reprodução.'))
+}
+function liveState(){
+ if(mobile())return
+ const badge=panel?.querySelector('.feed246')
+ if(badge)badge.textContent=paused?'🔵 Imagem congelada':screenVideo&&screen.videoWidth&&!screen.paused?'🟢 Ao vivo':screenVideo?'🟡 Conectando câmera':ready()?'Câmera desligada':'Aguardando conexão'
+}
+
 async function capture(f){
  if(!f.size)throw Error('Captura vazia. Tente novamente.')
  if(!mobile())return store(f)
@@ -205,7 +500,7 @@ async function capture(f){
 async function photo(){
  if(mobile()&&!camera){
  if(!navigator.mediaDevices?.getUserMedia)return nativeCapture('image')
- await useCamera(false,false)
+ await useCamera(front)
  note('Enquadre a imagem e toque em Foto novamente.');return
  }
  if(!screen.videoWidth)throw Error('Aguarde a imagem da câmera e toque em Foto.')
@@ -214,52 +509,130 @@ async function photo(){
  if(!blob)throw Error('Não foi possível capturar. Use Foto do celular.')
  await capture(new File([blob],'Foto-'+Date.now()+'.jpg',{type:blob.type}))
 }
-async function record(audio){
- if(recordBusy||recorder?.state==='recording')throw Error('Finalize a gravação atual.')
- if(!window.MediaRecorder||!navigator.mediaDevices?.getUserMedia)return nativeCapture(audio?'audio':'video')
- const owner=panel;recordBusy=true
- let source
- try{
- if(!audio&&!camera)await useCamera(false,false)
- if(!owner.open)return
- note(audio?'Abrindo microfone…':'Iniciando vídeo…')
- source=audio?await navigator.mediaDevices.getUserMedia({audio:true}):camera
- if(!source)return
- if(!owner.open){source.getTracks().forEach(t=>t.stop());return}
- const chunks=[];let size=0
- const formats=audio?['audio/mp4','audio/webm;codecs=opus','audio/webm']:['video/mp4','video/webm']
- const mimeType=formats.find(t=>MediaRecorder.isTypeSupported?.(t))
- const r=recorder=new MediaRecorder(source,mimeType?{mimeType}:undefined)
- r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);size+=e.data.size;if(size>90*1024*1024&&r.state==='recording')r.stop()}
- r.onerror=e=>{if(audio)source.getTracks().forEach(t=>t.stop());note(explain(e.error))}
- r.onstop=()=>{
- if(audio)source.getTracks().forEach(t=>t.stop())
- const type=(r.mimeType||chunks[0]?.type||mimeType||'').split(';')[0],ext=type.includes('mp4')?(audio?'m4a':'mp4'):type.includes('ogg')?'ogg':'webm'
- capture(new File(chunks,(audio?'Áudio-':'Vídeo-')+Date.now()+'.'+ext,{type})).catch(e=>note(explain(e)))
- }
- r.start(1000);note((audio?'🔴 Gravando áudio.':'🔴 Gravando vídeo sem som.')+' Toque em Parar gravação para finalizar.')
- }catch(e){if(audio)source?.getTracks().forEach(t=>t.stop());throw e}finally{recordBusy=false}
+
+const icons={"scan-line": "<svg class=\"lucide lucide-scan-line\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M3 7V5a2 2 0 0 1 2-2h2\" /> <path d=\"M17 3h2a2 2 0 0 1 2 2v2\" /> <path d=\"M21 17v2a2 2 0 0 1-2 2h-2\" /> <path d=\"M7 21H5a2 2 0 0 1-2-2v-2\" /> <path d=\"M7 12h10\" /> </svg>", "monitor": "<svg class=\"lucide lucide-monitor\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\" /> <line x1=\"8\" x2=\"16\" y1=\"21\" y2=\"21\" /> <line x1=\"12\" x2=\"12\" y1=\"17\" y2=\"21\" /> </svg>", "radio": "<svg class=\"lucide lucide-radio\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M16.247 7.761a6 6 0 0 1 0 8.478\" /> <path d=\"M19.075 4.933a10 10 0 0 1 0 14.134\" /> <path d=\"M4.925 19.067a10 10 0 0 1 0-14.134\" /> <path d=\"M7.753 16.239a6 6 0 0 1 0-8.478\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" /> </svg>", "settings-2": "<svg class=\"lucide lucide-settings-2\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M14 17H5\" /> <path d=\"M19 7h-9\" /> <circle cx=\"17\" cy=\"17\" r=\"3\" /> <circle cx=\"7\" cy=\"7\" r=\"3\" /> </svg>", "x": "<svg class=\"lucide lucide-x\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" /> </svg>", "camera": "<svg class=\"lucide lucide-camera\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\" /> <circle cx=\"12\" cy=\"13\" r=\"3\" /> </svg>", "mic": "<svg class=\"lucide lucide-mic\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M12 19v3\" /> <path d=\"M19 10v2a7 7 0 0 1-14 0v-2\" /> <rect x=\"9\" y=\"2\" width=\"6\" height=\"13\" rx=\"3\" /> </svg>", "mic-off": "<svg class=\"lucide lucide-mic-off\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M12 19v3\" /> <path d=\"M15 9.34V5a3 3 0 0 0-5.68-1.33\" /> <path d=\"M16.95 16.95A7 7 0 0 1 5 12v-2\" /> <path d=\"M18.89 13.23A7 7 0 0 0 19 12v-2\" /> <path d=\"m2 2 20 20\" /> <path d=\"M9 9v3a3 3 0 0 0 5.12 2.12\" /> </svg>", "video": "<svg class=\"lucide lucide-video\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5\" /> <rect x=\"2\" y=\"6\" width=\"14\" height=\"12\" rx=\"2\" /> </svg>", "video-off": "<svg class=\"lucide lucide-video-off\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M10.66 6H14a2 2 0 0 1 2 2v2.5l5.248-3.062A.5.5 0 0 1 22 7.87v8.196\" /> <path d=\"M16 16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2\" /> <path d=\"m2 2 20 20\" /> </svg>", "maximize": "<svg class=\"lucide lucide-maximize\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M8 3H5a2 2 0 0 0-2 2v3\" /> <path d=\"M21 8V5a2 2 0 0 0-2-2h-3\" /> <path d=\"M3 16v3a2 2 0 0 0 2 2h3\" /> <path d=\"M16 21h3a2 2 0 0 0 2-2v-3\" /> </svg>", "switch-camera": "<svg class=\"lucide lucide-switch-camera\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5\" /> <path d=\"M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" /> <path d=\"m18 22-3-3 3-3\" /> <path d=\"m6 2 3 3-3 3\" /> </svg>", "folder-up": "<svg class=\"lucide lucide-folder-up\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z\" /> <path d=\"M12 10v6\" /> <path d=\"m9 13 3-3 3 3\" /> </svg>", "ellipsis": "<svg class=\"lucide lucide-ellipsis\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <circle cx=\"12\" cy=\"12\" r=\"1\" /> <circle cx=\"19\" cy=\"12\" r=\"1\" /> <circle cx=\"5\" cy=\"12\" r=\"1\" /> </svg>", "arrow-up-from-line": "<svg class=\"lucide lucide-arrow-up-from-line\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"m18 9-6-6-6 6\" /> <path d=\"M12 3v14\" /> <path d=\"M5 21h14\" /> </svg>", "play": "<svg class=\"lucide lucide-play\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\" /> </svg>", "download": "<svg class=\"lucide lucide-download\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M12 15V3\" /> <path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /> <path d=\"m7 10 5 5 5-5\" /> </svg>", "send": "<svg class=\"lucide lucide-send\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z\" /> <path d=\"M20.7 3.3 9.34 14.66\" /> </svg>", "trash-2": "<svg class=\"lucide lucide-trash-2\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M10 11v6\" /> <path d=\"M14 11v6\" /> <path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\" /> <path d=\"M3 6h18\" /> <path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\" /> </svg>"}
+function iconButton(id,label,fn,show=false){
+ const b=button('',fn);b.innerHTML=icons[id];b.title=label;b.setAttribute('aria-label',label)
+ if(show)b.append(el('span',label))
+ return b
 }
+const q=id=>root?.getElementById(id)
+function paintPhone(){
+ if(!mobile()||!root)return
+ const connected=ready(),rec=nowPlaying()
+ const set=(id,t)=>{const x=q(id);if(x&&x.textContent!==t)x.textContent=t}
+ set('pairLabel',remote()?.direct244()?'Pareado':'Parear')
+ set('connLabel',connected?'Conectado':pc?'Aguarde':'Conectar')
+ set('liveLabel',live?'Parar':'Transmitir')
+ q('broadcast').classList.toggle('active',live)
+ set('state',live?'● AO VIVO':privateMode?'PRIVADO':camera?'LOCAL':'CÂMERA OFF')
+ q('state').style.color=live?'#ff9f9f':'#fff'
+ set('quality',(automatic?'Auto · ':'')+quality+'p')
+ set('caption',rec?'● '+new Date(Date.now()-recTime).toISOString().slice(11,19):mode===2?'Só áudio':mode===1?(videoAudio?'Vídeo + som':'Sem som'):'Foto')
+ const snap=q('snap');snap.setAttribute('aria-label',rec?'Parar gravação':['Tirar foto','Gravar vídeo','Gravar áudio'][mode])
+ snap.className=rec?'stop':mode?'red':''
+ root.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('sel',i===mode))
+ const micOn=mode===1?(rec?micTrack?.enabled:videoAudio):sendAudio
+ const mic=q('mic');mic.innerHTML=icons[micOn?'mic':'mic-off'];mic.setAttribute('aria-label',mode===1?'Som da gravação':'Som ao vivo')
+ q('power').innerHTML=icons[camera?'video':'video-off']
+ q('empty').hidden=!!camera
+}
+function hideSheet(){if(q('sheet'))q('sheet').hidden=true}
+function sheet(title,...items){
+ const box=q('sheet'),line=el('div');line.className='row';line.append(el('h3',title),iconButton('x','Fechar painel',hideSheet))
+ box.replaceChildren(line,...items);box.hidden=false;box.scrollTop=0
+}
+function opt(text,fn){const b=button(text,fn);b.className='item';return b}
+function settings(){
+ const levels=[0,480,720,1080].map(h=>opt(((!h&&automatic)||(!automatic&&quality===h)?'✓ ':'')+(h?h+'p · '+({480:'Ultra rápido',720:'Equilibrado',1080:'Alta qualidade'})[h]:'Automático'),async()=>{automatic=!h;quality=h||720;await tune(quality);settings();paintPhone()}))
+ sheet('Transmissão',...levels,opt('Transmitir ao abrir a câmera · '+(autoLive?'Sim':'Não'),()=>{autoLive=!autoLive;settings()}),
+ opt('Som ao vivo · '+(sendAudio?'Ativo':'Desativado'),async()=>{await voice(!sendAudio);settings()}),
+ opt('Vídeo com áudio · '+(videoAudio?'Sim':'Não'),()=>{if(nowPlaying())return note('Use o microfone no visor.');videoAudio=!videoAudio;settings();paintPhone()}),
+ opt('Diagnóstico da conexão',diagnostics))
+}
+function diagnostics(){
+ sheet('Conexão',el('p',ready()?'Conexão WebRTC direta':remote()?.direct244()?'Controle pareado · conecte o Marks Connect':'Pareie o controle nos dois aparelhos.'),
+ el('p','Resposta da rede (ida e volta) · '+(rtt===null?'aguardando dados':rtt+' ms')),
+ el('p','Último envio · '+(speed?speed.toFixed(0)+' kB/s':'sem dados')),
+ el('small','O tempo de rede não mede o atraso da imagem. Use a mesma rede ou o acesso pessoal do celular. Redes isoladas podem impedir a conexão.'),
+ opt('Atualizar',async()=>{await metrics();diagnostics()}))
+}
+function more(){
+ sheet('Mais opções',opt('Foto do celular',()=>{hideSheet();nativeCapture('image')}),opt('Vídeo do celular',()=>{hideSheet();nativeCapture('video')}),
+ opt(light&&!light.released?'Liberar tela':'Manter tela ligada',async()=>{if(!navigator.wakeLock)throw Error('Indisponível neste aparelho.');if(light&&!light.released)await light.release();else light=await navigator.wakeLock.request('screen');more()}),
+ opt('Qualidade da transmissão',settings),opt('Diagnóstico da conexão',diagnostics),
+ opt(privateMode?'Sair do modo privado':'Modo privado · só no celular',async()=>{if(nowPlaying())throw Error('Pare a gravação primeiro.');privateMode=!privateMode;if(privateMode)await stopLive();hideSheet();paintPhone();note(privateMode?'Novas capturas ficam no celular.':'Envio automático ativado.')}),opt('Desconectar dispositivo',()=>{autoRetry=false;if(ready())signal({end:true});reset(true);hideSheet();remote().end246?.()}))
+}
+function showJobs(){
+ sheet('Envios e capturas',el('small','A galeria é local. Salve os arquivos importantes antes de limpar o navegador.'),library,
+ opt('Reenviar pendentes',()=>{for(const j of jobs.values())if(!j.sent&&!j.held){j.tries=0;j.next=0}pump();if(!ready())note('Conecte à Central primeiro.')}))
+ paintJobs()
+}
+function phone(d){
+ d.classList.add('phone246')
+ const host=el('div');d.append(host);root=host.attachShadow({mode:'open'})
+ root.innerHTML='<style>'+phoneCSS+'</style><main><header></header><section id="view"><div id="empty"></div><div class="row"><span class="badge" id="state"></span><span class="badge" id="quality"></span></div><div class="row bottom"></div></section><nav></nav><div class="capture"></div><footer></footer><section id="sheet" hidden></section></main>'
+ const get=sel=>root.querySelector(sel)
+ const pair=iconButton('scan-line','Parear',()=>{if(nowPlaying()||sending)throw Error('Finalize o envio ou a gravação antes de parear.');d.close();if(!document.querySelector('.mks-remote236[open]'))remote().open()},true)
+ const conn=iconButton('monitor','Conectar',async()=>{if(ready())return diagnostics();if(pc)return note('Conexão em andamento…');if(!remote()?.direct244())return note('Toque em Parear e aguarde a conexão direta.');autoRetry=true;await connect()},true)
+ const broadcast=iconButton('radio','Transmitir',async()=>{if(live){privateMode=true;await stopLive();note('Modo privado. As próximas capturas ficam no celular.')}else await transmit()},true)
+ pair.lastChild.id='pairLabel';conn.lastChild.id='connLabel';broadcast.lastChild.id='liveLabel';broadcast.id='broadcast'
+ get('header').append(pair,conn,broadcast,iconButton('settings-2','Configurações',settings),iconButton('x','Fechar',()=>{if(!(sending||nowPlaying())||confirm('Fechar e interromper a operação atual?'))d.close()}))
+ screen.setAttribute('playsinline','');q('view').prepend(screen)
+ q('empty').append(iconButton('camera','Ligar câmera',()=>useCamera(front),true))
+ const mic=iconButton('mic-off','Microfone',async()=>{
+ if(mode===1){
+ if(nowPlaying()){if(!micTrack)throw Error('Ative o áudio antes de iniciar a gravação.');micTrack.enabled=!micTrack.enabled;note(micTrack.enabled?'Gravação com som':'Gravação silenciada')}
+ else videoAudio=!videoAudio
+ }else await voice(!sendAudio)
+ paintPhone()
+ });mic.id='mic'
+ const power=iconButton('video','Ligar ou desligar câmera',()=>camera?stopCamera():useCamera(front));power.id='power'
+ const caption=el('b');caption.id='caption'
+ get('.bottom').append(mic,power,caption,iconButton('maximize','Ampliar visor',()=>q('view').classList.toggle('zoom')),iconButton('switch-camera','Trocar câmera',()=>useCamera(!front)))
+ for(const [i,name] of ['Foto','Vídeo','Áudio'].entries())get('nav').append(button(name,()=>{if(nowPlaying())return note('Finalize a gravação.');mode=i;paintPhone()}))
+ const snap=button('',async()=>{
+ if(nowPlaying()){recorder.stop();note('Finalizando gravação…');return}
+ if(mode===0)await photo();else await record(mode===2)
+ });snap.id='snap';snap.append(el('span'))
+ const picker=el('input');picker.type='file';picker.multiple=true;picker.hidden=true;picker.onchange=()=>{const fs=[...picker.files];picker.value='';if(fs.length)deliver(fs,true).catch(e=>note(explain(e)))}
+ const browse=()=>picker.click()
+ get('.capture').append(iconButton('folder-up','Enviar arquivos',browse),snap,iconButton('ellipsis','Mais opções',more))
+ const jobsBtn=iconButton('arrow-up-from-line','Envios',showJobs,true),count=el('em','0');count.id='count';jobsBtn.append(count)
+ get('footer').append(iconButton('folder-up','Arquivos',browse,true),jobsBtn,iconButton('ellipsis','Mais',more,true),picker)
+ get('main').append(status);status.id='toast';status.hidden=true
+ library=el('section');paintPhone();paintJobs();restore()
+}
+const phoneCSS="\n*{box-sizing:border-box}body{margin:0;color:#f5f9ff;background:#dae4ef;font:14px system-ui;display:grid;place-items:center;height:100dvh}main{width:min(100%,438px);height:min(100dvh,880px);background:#0a192b;display:flex;flex-direction:column;position:relative;overflow:hidden;padding:max(8px,env(safe-area-inset-top)) 0 max(10px,env(safe-area-inset-bottom))}button{background:none;border:0;color:inherit;cursor:pointer;font:inherit;display:inline-flex;justify-content:center;align-items:center;gap:6px;min-height:42px;min-width:42px;border-radius:14px}button:active{opacity:.65}svg{width:22px;height:22px;stroke-width:1.8;flex:none}header,footer,nav,.row,.capture{display:flex;align-items:center}header{padding:3px 12px 11px 18px;gap:7px}header strong{font-size:18px;letter-spacing:-.65px;margin-right:auto}strong span,.mint{color:#55e4cb}header>svg{color:#55e4cb;width:26px;height:26px}header button{background:#1b2d44;border-radius:50%}\n#view{position:relative;flex:1;min-height:0;overflow:hidden;border-radius:18px;margin:0 10px;background:repeating-linear-gradient(98deg,#ba8c62 0px,#c7996f 5px,#bf946d 7px,#cfaa83 46px);isolation:isolate}\n#view:after{content:\"\";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#07132275,transparent 24%,transparent 77%,#06162799);z-index:-1}\n.row{justify-content:space-between;padding:14px}.badge{display:flex;align-items:center;gap:7px;background:#09192be8;color:white;font-size:12px;border-radius:20px;padding:8px 12px;font-weight:600}.badge svg{width:16px;height:16px}.dot{width:8px;height:8px;border-radius:50%;background:#ff535b}.bottom{position:absolute;bottom:0;width:100%;color:white;font-size:12px}.bottom button{background:#0c192bc9;border-radius:50%}\n#focus{position:absolute;inset:35% 33%;border:2px solid #eeb92a;border-radius:14px;mask:linear-gradient(#000 0 0) center/100% 100%,linear-gradient(#000 0 0) center/63% 100%,linear-gradient(#000 0 0) center/100% 63%;mask-composite:subtract}\nnav,.capture,footer{justify-content:space-evenly}nav{margin:8px 12px 2px;color:#aec1d6;font-weight:600}nav button{padding:0 16px}nav .sel{color:#65ead5;background:#19394a}.capture{padding:9px 0 15px}.capture button{width:50px;height:50px;border-radius:50%;background:#1d324a}#snap{width:74px;height:74px;background:transparent;border:3px solid white}#snap span{width:60px;height:60px;background:white;border-radius:50%}footer{border-top:1px solid #283a50;margin:0 12px;padding-top:7px;justify-content:space-between}footer button{font-size:13px;padding:0 9px;font-weight:600}footer svg{width:18px}#live{background:#53e4c8;color:#082c31;padding:0 15px}em{font:600 11px system-ui;padding:2px 6px;background:#28435e;border-radius:9px}\n#sheet{position:absolute;inset:auto 0 0;max-height:87%;overflow:auto;background:#12263e;padding:12px 20px 26px;border-radius:24px 24px 0 0;box-shadow:0 0 0 120vh #020b1899;z-index:4}#sheet .row{padding:7px 0}#sheet .item{padding:15px 0;border-top:1px solid #ffffff16;display:flex;align-items:center;gap:12px}#sheet .item div{flex:1}small{color:#afc5da;display:block;margin-top:4px}#sheet h3{margin:0;font-size:18px}#sheet .item>svg{color:#63e6cc}.meter{background:#314962;height:4px;margin-top:8px;border-radius:4px;overflow:hidden}.meter div{background:#50dfc6;height:100%}#toast{position:absolute;bottom:34%;align-self:center;border-radius:18px;background:#08192bec;padding:10px 16px;z-index:6;max-width:86%;text-align:center}#start{display:none}main.closed>*{display:none!important}main.closed #start{display:flex!important;margin:auto}\n@media(min-width:500px) and (min-height:600px){main{border-radius:28px;box-shadow:0 16px 45px #12345833}}\n@media(orientation:landscape) and (max-height:599px){main{width:100%;max-width:none;display:grid;grid-template-columns:1fr 240px;grid-template-rows:auto 1fr auto auto}#view{grid-area:1/1/5/2}header{padding:4px}header strong{font-size:15px}header>svg{display:none}nav button{padding:0 8px}footer{flex-wrap:wrap}#sheet{left:auto;width:360px}#toast{left:12px}#paper{padding-top:26px}.capture{padding:4px 0}}\n\n\nheader{justify-content:space-evenly;gap:3px;padding:1px 8px 10px}header button{background:transparent;flex-direction:column;font-size:11px;gap:4px;border-radius:12px;font-weight:600;min-height:55px;flex:1}header button:nth-child(n+4){flex:0;background:#182c43;min-height:40px;min-width:40px;border-radius:50%}header #broadcast{background:#50e2c6;color:#082a34;flex:1.24}header #broadcast.active{background:#fa5662;color:white}header .ok{color:#58e7ca}header button svg{width:23px;height:23px}#caption{font-size:11px;max-width:84px;text-align:center}footer{justify-content:space-around}#view.off #paper,#view.off #pen,#view.off #focus{display:none}#view.off{background:#132941}#view.off:before{content:'C\u00e2mera desligada';position:absolute;top:45%;width:100%;text-align:center}#view.zoom{position:absolute;inset:0;z-index:2;margin:0}.bottom{gap:4px}#sheet .item{width:100%;justify-content:flex-start}#view .badge{font-size:11px}#sheet{padding-bottom:25px}#sheet .item svg{flex:none}#sheet small{font-size:12px}\n@media(max-width:365px){header button:nth-child(n+4){min-width:33px;min-height:33px}footer button{padding:0 3px}header button{font-size:10px}}\n@media(orientation:landscape) and (max-height:599px){main{grid-template-columns:1fr 308px}header{padding:1px}header button:nth-child(n+4){min-width:32px;min-height:32px}footer button{padding:0 3px}#view{min-width:0}.bottom{padding:8px}}\n\n:host{display:block;width:100%;height:100%;font:14px system-ui;color:white}main{height:100%;width:100%;max-height:none;border-radius:0}#view{background:#112841;isolation:isolate}#view video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:-2;background:#071321}#view:after{pointer-events:none}\n#empty{position:absolute;inset:36% 0 auto;text-align:center}#empty button{flex-direction:column;background:#20364f;padding:13px 22px}#snap.red span{background:#ff535b}#snap.stop span{width:29px;height:29px;border-radius:7px;background:#ff535b}\n#state{font-weight:700}#sheet .item{border-radius:0;text-align:left}article{display:flex;align-items:center;border-bottom:1px solid #38506a;padding:10px 0}article div:first-child{min-width:0;flex:1;overflow-wrap:anywhere}article .ops{display:grid;grid-template-columns:repeat(2,40px)}progress{height:6px;width:100%;accent-color:#55e4cb}#toast{bottom:31%;margin:0;pointer-events:none;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;font-size:13px}#sheet{padding-bottom:max(20px,env(safe-area-inset-bottom))}#view.zoom{z-index:2}button{touch-action:manipulation}nav{margin:4px 6px}.capture{padding:4px 0 8px}\n@media(max-width:380px){header button{font-size:10px;min-width:30px}#caption{max-width:58px}footer{margin:0 5px}}\n@media(orientation:landscape) and (max-height:599px){main{grid-template-rows:auto 1fr auto auto}#view.zoom{grid-area:1/1/-1/-1}#sheet{max-height:96%}#toast{left:50%}}\n"
+
 function open(){
  if(panel?.open)return
  clearInterval(watch);const d=panel=el('dialog'),header=el('header'),tools=el('div')
  d.className='connect244';status=el('p');screen=el('video');screen.playsInline=true;screen.autoplay=true;screen.muted=true;library=el('section')
  header.append(el('strong','Marks Connect'),button('Fechar',()=>{if(!(sending||recorder?.state==='recording')||confirm('Encerrar e interromper a transferência ou gravação?'))d.close()}))
  tools.append(button('Parear controle',()=>{if(mobile()&&document.querySelector('.mks-remote236[open]')){d.close();return}d.close();remote().open()}))
- if(mobile()){
- const picker=el('input');picker.type='file';picker.multiple=true;picker.onchange=()=>{const files=[...picker.files];picker.value='';if(files.length)deliver(files).catch(e=>note(explain(e)))}
- tools.append(button('Conectar',connect),button('Transmitir',transmit),button('Câmera traseira',()=>useCamera(false)),button('Frontal',()=>useCamera(true)),button('Desligar câmera',()=>{stopCamera();note('Câmera desligada.')}),button('Foto',photo),button('Gravar vídeo',()=>record(false)),button('Gravar áudio',()=>record(true)),button('Parar gravação',()=>{if(recorder?.state==='recording'){recorder.stop();note('Finalizando captura…')}else note('Não há gravação em andamento.')}),button('Enviar arquivos',()=>{note('Selecione os arquivos no celular.');picker.click()}),button('Foto do celular',()=>nativeCapture('image')),button('Vídeo do celular',()=>nativeCapture('video')),button('Manter tela ligada',async()=>{if(!navigator.wakeLock)throw Error('Indisponível neste aparelho.');light=await navigator.wakeLock.request('screen');note('Tela ativa enquanto o navegador permitir.')}))
- }else tools.append(button('Congelar',()=>screen.pause()),button('Retomar',()=>screen.play()),button('Foto',photo),button('Tela cheia',()=>document.fullscreenElement?document.exitFullscreen():screen.requestFullscreen()),button('Diagnóstico',diagnose))
+ if(mobile())phone(d)
+ else{
+ const badge=el('strong','Aguardando conexão');badge.className='feed246';header.prepend(badge)
+ tools.append(button('Atualizar recebidos',refresh),button('Congelar',()=>{paused=true;screen.pause();liveState()}),button('Retomar',()=>{paused=false;playRemote();liveState()}),button('Foto',photo),button('Ouvir / silenciar',async()=>{screen.muted=!screen.muted;await screen.play();note(screen.muted?'Som desligado':'Som habilitado na Central')}),button('Tela cheia',()=>document.fullscreenElement?document.exitFullscreen():screen.requestFullscreen()),button('Diagnóstico',diagnose))
+ }
  d.oncancel=e=>{if((sending||recorder?.state==='recording')&&!confirm('Encerrar e interromper a transferência ou gravação?'))e.preventDefault()}
- status.setAttribute('role','status');pendingList();d.append(header,status,tools,screen,library);document.body.append(d);d.showModal()
- note(mobile()?'Foto, vídeo e áudio funcionam localmente. Para enviar, pareie o controle e abra Marks Connect na Central.':'Aguardando o celular. Use o controle remoto pareado na mesma rede.')
+ status.setAttribute('role','status');if(!mobile())d.append(header,status,tools,screen,library);document.body.append(d);d.showModal()
+ if(!mobile())note('Aguardando o celular. Use o controle remoto pareado na mesma rede.')
  refresh().catch(e=>note(e.message))
- watch=setInterval(()=>{if(pc&&!remote().direct244())reset()},1500)
- d.onclose=()=>{if(panel!==d){d.remove();return}clearInterval(watch);light?.release();if(pc&&remote().direct244())signal({end:true});reset(true);d.remove()}
+ watch=setInterval(()=>{
+ if(pc&&!remote().direct244())reset()
+ if(mobile()){
+ if(autoRetry&&!pc&&remote()?.direct244()&&Date.now()>=retryTime)connect().catch(e=>{reset();note(explain(e))})
+ paintPhone();pump()
+ }else{liveState();if(screenVideo&&!paused&&screen.paused&&screen.muted)playRemote()}
+ metrics().catch(()=>{})
+ },1000)
+ d.onclose=()=>{if(panel!==d){d.remove();return}clearInterval(watch);light?.release();if(pc&&remote().direct244())signal({end:true});reset(true);root=null;freeUrls();picked.clear();d.remove()}
 }
 async function diagnose(){
  const stats=await navigator.storage?.estimate?.()
- note('V245 · '+(navigator.onLine?'Rede disponível':'Sem rede')+' · '+(remote().direct244()?'Controle direto':'Sem controle direto')+' · '+(stats?.quota?Math.round(stats.usage/1048576)+' MB de '+Math.round(stats.quota/1048576)+' MB usados no navegador':'Espaço desconhecido')+' · '+(window.diagnostics244?.()||'')+' · Consulte Conferência da nuvem para validar a sincronização.')
+ note('V246 · '+(navigator.onLine?'Rede disponível':'Sem rede')+' · '+(remote().direct244()?'Controle direto':'Sem controle direto')+' · '+(stats?.quota?Math.round(stats.usage/1048576)+' MB de '+Math.round(stats.quota/1048576)+' MB usados no navegador':'Espaço desconhecido')+' · '+(window.diagnostics244?.()||'')+' · Consulte Conferência da nuvem para validar a sincronização.')
 }
 window.connect244={open,receive,reset}
 window.addEventListener('pagehide',()=>{if(panel?.open)panel.close();reset(true)})
@@ -272,5 +645,51 @@ const style=el('style');style.textContent=`
 .connect244 video{width:100%;height:40dvh;object-fit:contain;background:#081c2b;border-radius:10px;margin:12px 0}
 .connect244 video:fullscreen{height:100%;border-radius:0}
 .connect244 section{display:grid;gap:8px}.connect244 label{flex:1;overflow-wrap:anywhere;min-width:140px}.connect244 p{overflow-wrap:anywhere;position:sticky;top:0;z-index:3;background:#e3f3ff;color:#113960;font:bold 14px/1.4 system-ui;padding:9px;border-radius:8px;margin:8px 0}.connect244 section button{margin:3px}
+.connect244.phone246{width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;border:0!important;padding:0!important;margin:0!important;border-radius:0!important;overflow:hidden!important}.connect244.phone246>div{display:block;width:100%;height:100%}.feed246{font-size:13px}.connect244 .receipt{padding:10px 0;border-bottom:1px solid #dce6ee}.connect244 .receipt img{width:60px;height:48px;object-fit:cover;border-radius:6px}
 `;document.head.append(style)
 })()
+
+/*ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/

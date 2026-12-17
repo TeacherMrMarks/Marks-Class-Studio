@@ -392,7 +392,7 @@ function mount(){if(new URLSearchParams(location.search).has('quadroAula'))retur
  const tile=b.cloneNode(true);tile.id='connect244Menu';tile.lastElementChild.textContent='Marks Connect';tile.querySelector('path').setAttribute('d','M3 5h12v14H3z M15 10l6-4v12l-6-4z');tile.onclick=()=>window.connect244.open()
  nav.insertBefore(tile,[...nav.children].find(x=>x.tagName==='BUTTON'&&x.textContent.trim().localeCompare('Marks Connect','pt-BR')>0)||null)}
  return true;}
-window.mksRemote236={open,mount,direct244:live241,signal244:data=>{if(live241())wire241.send(JSON.stringify({...data,type:'connect244'}))}};
+window.mksRemote236={open,mount,end246:end,direct244:live241,signal244:data=>{if(live241())wire241.send(JSON.stringify({...data,type:'connect244'}))}};
 if(!mount()){const ob=new MutationObserver(()=>{if(mount())ob.disconnect();});ob.observe(document.body,{childList:true,subtree:true});}
 window.addEventListener('online',()=>{if(session&&(!isMobile()||dialog?.open))schedule(0);});
 window.addEventListener('pagehide',()=>{stopLoop();reset241();});window.addEventListener('pageshow',()=>{if(session)schedule(0);});

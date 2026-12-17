@@ -222,7 +222,29 @@ async function remoteAudioCommand237(c){
  }paintPlayer();
 }
 
-window.mksAudio182={open,receive244:async files=>{await open();if(busy)throw Error("Aguarde o envio atual.");await importFiles(files)},count,remoteState237:remoteAudioState237,remoteCommand237:remoteAudioCommand237,folders227:async()=>{if(!initReady)await init();await reload(true,true);return folderTree();},projectionCatalog228:async()=>{if(!initReady)await init();await reload(true,true);return {tracks:tracks.map(t=>({...meta(t),cloud:t.cloud,shared227:!!t.shared227})),folders:folderTree(),playlists:lists.map(l=>({...l,ids:[...l.ids]}))};},projectionList225:async()=>{if(!initReady)await init();if(navigator.onLine)await reload(true,true);else if(mobile)await reload(true,true);return tracks.map(t=>({...meta(t),cloud:t.cloud,shared227:!!t.shared227}));},projectionBlob225:async id=>{const t=tracks.find(t=>t.id===id);if(!t)throw Error('Áudio indisponível.');if(t.shared227)return window.mksQuestionAudio226.libraryBlob(t.id);const local=await window.mksAudio182.localBlob218(t);if(local)return local;if(t.cloud&&window.mksVideo206?.projectionAudio225)return window.mksVideo206.projectionAudio225(t);return getBlob(t);},localBlob218:async t=>{if(mobile)return null;const local=await db('tracks','readonly',s=>s.get(t.id));return local?.blob||null;},backup:()=>run(backup),restore:()=>chooseFile('.json',false,f=>f[0]&&void run(()=>restore(f[0])))};
+window.mksAudio182={open,
+ paths246:async()=>{if(!initReady)await init();await reload(true,true);return folderTree()},
+ confirmed246:async id=>!!(await db('tracks','readonly',s=>s.get(id)))?.cloud,
+ copy246:async(f,dest,choose)=>{
+ if(mobile||busy||uploadFlight238)throw Error('Aguarde o envio de áudio atual.')
+ if(!validPath(dest))throw Error('Pasta inválida.')
+ const type=types[f.name.split('.').pop().toLowerCase()]
+ if(!type||f.size>max||!f.size)throw Error('Formato de áudio inválido ou acima de 30 MB.')
+ busy=true
+ try{
+ const pick=await choose(f.name.replace(/\.[^.]+$/,'').slice(0,200),tracks.filter(r=>same(r.folder,dest)),navigator.onLine)
+ if(!pick)return null
+ if(!folders.some(r=>same(r,dest))){folders=uniquePaths([...folders,dest]);await saveSettings()}
+ const blob=new Blob([f],{type}),id=crypto.randomUUID(),t={id,name:pick.name,folder:[...dest],type,size:f.size,duration:await duration(blob),blob,cloud:false,pendingUpload238:true,owner240:window.mksScope206?.()||''}
+ await put(t);await reload(false)
+ if(pick.old)await updateTrack(pick.old,{name:pick.copy})
+ if(!navigator.onLine)return {id,ok:false}
+ const result=await publishBatch238([t])
+ const saved=await db('tracks','readonly',s=>s.get(id))
+ return {id,ok:!!saved?.cloud,failed:!!result?.errors?.length}
+ }finally{busy=false}
+ },
+receive244:async files=>{await open();if(busy)throw Error("Aguarde o envio atual.");await importFiles(files)},count,remoteState237:remoteAudioState237,remoteCommand237:remoteAudioCommand237,folders227:async()=>{if(!initReady)await init();await reload(true,true);return folderTree();},projectionCatalog228:async()=>{if(!initReady)await init();await reload(true,true);return {tracks:tracks.map(t=>({...meta(t),cloud:t.cloud,shared227:!!t.shared227})),folders:folderTree(),playlists:lists.map(l=>({...l,ids:[...l.ids]}))};},projectionList225:async()=>{if(!initReady)await init();if(navigator.onLine)await reload(true,true);else if(mobile)await reload(true,true);return tracks.map(t=>({...meta(t),cloud:t.cloud,shared227:!!t.shared227}));},projectionBlob225:async id=>{const t=tracks.find(t=>t.id===id);if(!t)throw Error('Áudio indisponível.');if(t.shared227)return window.mksQuestionAudio226.libraryBlob(t.id);const local=await window.mksAudio182.localBlob218(t);if(local)return local;if(t.cloud&&window.mksVideo206?.projectionAudio225)return window.mksVideo206.projectionAudio225(t);return getBlob(t);},localBlob218:async t=>{if(mobile)return null;const local=await db('tracks','readonly',s=>s.get(t.id));return local?.blob||null;},backup:()=>run(backup),restore:()=>chooseFile('.json',false,f=>f[0]&&void run(()=>restore(f[0])))};
 if(mobile){const home=document.querySelector('#home126 .home-grid126');if(home){const tile=button('',open,'sc137-home-tile');const ico=$('span','♫','sc137-icon');tileBadge=$('span','—','sc140-home-count');tile.append(ico,$('span','Biblioteca de Áudios'),tileBadge);home.append(tile);}}else audioInitial217=init().catch(e=>console.warn('Biblioteca de áudios:',e));
 if(document.readyState==='complete')void warmAudio217();
 })();
