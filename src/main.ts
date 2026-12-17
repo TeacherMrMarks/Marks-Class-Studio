@@ -2347,23 +2347,44 @@ async function openImages244(){
  showDialog('imageBankDialog');selected244.clear();path244='';imageBankCache=await mergeRemoteImages();paintImageBank()
 }
 $('imageBankBtn').addEventListener('click',openImages244)
-async function importImages244(files:File[]){
- const choose=(window as any).batch242()
+async function importImages244(files:File[],dest?:string,choose=(window as any).batch242()){
+ let copied=''
  for(const f of files){
  if(!f.type.startsWith('image/'))continue
- const folder=path244,ext=f.name.match(/\.[^.]+$/)?.[0]||'',base=ext?f.name.slice(0,-ext.length):f.name
+ const folder=dest??path244,ext=f.name.match(/\.[^.]+$/)?.[0]||'',base=ext?f.name.slice(0,-ext.length):f.name
  const decision=await choose(base,getImageBank().filter(i=>(i.folder244||'')===folder).map(i=>({name:i.name.replace(/\.[^.]+$/,''),row:i})))
  if(!decision)continue
  const item={id:newId(),name:decision.name+ext,folder244:folder,dataUrl:await fileToDataUrl(f),createdAt:nowIso()}
  const data=getImageBank().map(i=>i.id===decision.old?.row.id?{...i,edited244:nowIso(),name:decision.copy+(i.name.match(/\.[^.]+$/)?.[0]||'')}:i)
- imageBankCache=[item,...data];setImageBank(imageBankCache);markImagePending(item.id,true)
+ copied=item.id;imageBankCache=[item,...data];setImageBank(imageBankCache);markImagePending(item.id,true)
  if(decision.old)markImagePending(decision.old.row.id,true)
- paintImageBank()
+ if(dest===undefined)paintImageBank()
  }
  if(navigator.onLine)await flushImages()
+ return copied
 }
 $<HTMLInputElement>('imageBankUpload').onchange=async e=>{const input=e.target as HTMLInputElement;const files=[...(input.files||[])];input.value='';try{await importImages244(files)}catch(err){toast(String(err))}}
-;(window as any).images244={receive244:async(files:File[])=>{await openImages244();await importImages244(files)}}
+;(window as any).documents246={
+ paths246:()=>[[]],
+ confirmed246:(id:string)=>getLibrary().some(a=>a.id===id)&&!pending().includes(id),
+ copy246:async(f:File,_path:string[],choose:any)=>{
+ const rows=getLibrary().filter(a=>a.folderV66==='documents').map(row=>({name:row.libraryName||row.title,row}))
+ const pick=await choose(stripExtension(f.name),rows,false);if(!pick)return null
+ const item=/\.mcs$/i.test(f.name)?readNative132(JSON.parse(await f.text()),true):importCandidateToActivity(/\.pdf$/i.test(f.name)?await extractPdfCandidate(f):await extractDocxCandidate(f),'adapt','activity')
+ item.folderV66='documents';item.libraryName=pick.name;item.title=pick.name
+ await saveDirectNative175(item,await digestV92(JSON.stringify(item)))
+ if(navigator.onLine)await flushActivities()
+ const ok=!pending().includes(item.id)
+ return {id:item.id,ok,failed:!ok&&navigator.onLine}
+ }}
+;(window as any).images244={
+ paths246:async()=>{imageBankCache=await mergeRemoteImages();return folders244().map(p=>p?p.split('/'):[])},
+ confirmed246:(id:string)=>getImageBank().some(a=>a.id===id)&&!imagePending().includes(id),
+ copy246:async(f:File,dest:string[],choose:any)=>{
+ const id=await importImages244([f],dest.join('/'),choose);if(!id)return null
+ const ok=!imagePending().includes(id)
+ return {id,ok,failed:!ok&&navigator.onLine}
+ },receive244:async(files:File[])=>{await openImages244();await importImages244(files)}}
 ;(window as any).diagnostics244=()=>pendingReasonsV55().join(' · ')||'Sem pendências locais detectadas'
 ;
 $('openGoogleImagesBtn').addEventListener('click',()=>{const q=$<HTMLInputElement>('webImageQuery').value.trim();if(!q){toast('Digite o tema da imagem.');return;}window.open(`https://www.google.com/search?tbm=isch&q=${encodeURIComponent(q)}`,'_blank','noopener,noreferrer');});
@@ -2701,7 +2722,7 @@ function setupProfessionalV45(){
  setNav(false);trigger.focus({preventScroll:true});e.preventDefault();}});
  collapse.addEventListener('click',()=>setNav(false));
  $('v45Editor').onclick=()=>{setNav(false);};
- $('aula225Menu').onclick=async()=>{try{if(!(window as any).mksAula225){await import(/* @vite-ignore */ new URL('/aula-v225.js?release=V245',location.origin).href);}if(!(window as any).mksAula225)throw Error('Modo Aula indisponível. Confira os arquivos da atualização.');await (window as any).mksAula225.open();}catch(e){alert(e instanceof Error?e.message:String(e));}};
+ $('aula225Menu').onclick=async()=>{try{if(!(window as any).mksAula225){await import(/* @vite-ignore */ new URL('/aula-v225.js?release=V246',location.origin).href);}if(!(window as any).mksAula225)throw Error('Modo Aula indisponível. Confira os arquivos da atualização.');await (window as any).mksAula225.open();}catch(e){alert(e instanceof Error?e.message:String(e));}};
  $('v45Mount').onclick=openMontageV45;
  const libraryBtn=document.getElementById('v45Library') as HTMLButtonElement|null;
  const modelsBtn=document.getElementById('v45Models') as HTMLButtonElement|null;
