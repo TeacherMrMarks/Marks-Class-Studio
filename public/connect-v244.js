@@ -282,7 +282,7 @@ async function refresh(){
   const files=()=>items.filter(r=>selected.has(r.id)).map(fileOf)
  tools.append(button249('archive','Exportar ZIP',async()=>{
  if(!items.length||user!==scope())return
- if(!window.JSZip)await new Promise((ok,no)=>{const js=el('script');js.src='/zip-v244.js?release=V258';js.onload=ok;js.onerror=()=>no(Error('Leitor ZIP indisponível.'));document.head.append(js)})
+ if(!window.JSZip)await new Promise((ok,no)=>{const js=el('script');js.src='/zip-v244.js?release=V259';js.onload=ok;js.onerror=()=>no(Error('Leitor ZIP indisponível.'));document.head.append(js)})
  const zip=new window.JSZip(),list=selected.size?files():items.map(fileOf)
  if(list.reduce((size,file)=>size+file.size,0)>200*1024*1024)throw Error('Selecione até 200 MB por lote ou baixe individualmente.')
  list.forEach((file,i)=>zip.file(String(i+1)+'-'+file.name.replace(/[^a-z0-9áéíóúãõâêôç_. -]/gi,'_'),file))

@@ -65,3 +65,13 @@ dialog.mks-dj254[open]{position:fixed;inset: auto 12px 12px auto;margin:0;z-inde
 dialog.mks-dj254[hidden],.dj258-mini[hidden]{display:none!important}
 .dj258-mini{position:fixed;right:12px;bottom:12px;z-index:10021;display:flex;align-items:center;gap:6px;max-width:calc(100vw - 24px);padding:8px;background:#101e2d;color:#eef6ff;border:1px solid #3b556d;border-radius:10px;box-shadow:0 5px 20px #0006;font:14px system-ui}
 .dj258-mini strong{min-width:0;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dj258-mini button{flex:none}
+
+/* V259: non-blocking top-layer host and draggable transports. */
+.dj259-layer{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;overflow:visible!important;pointer-events:none!important;z-index:2147483646!important;color:inherit!important}
+.dj259-layer::backdrop{background:transparent!important;pointer-events:none!important}
+.dj259-layer > .mks-dj254{pointer-events:auto!important}
+.dj259-grip{cursor:grab!important;touch-action:none;user-select:none}
+.dj259-grip:active{cursor:grabbing!important}
+.dj259-handle{padding:4px;flex:none;font-weight:bold}
+.dj258-mini .dj259-close{background:#793a43!important;border-color:#a66a73!important}
+dialog.mks-dj254.dj254-full[open]{inset:0!important;left:0!important;top:0!important;right:0!important;bottom:0!important}
