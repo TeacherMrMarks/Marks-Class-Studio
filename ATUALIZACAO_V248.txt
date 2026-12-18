@@ -1,0 +1,12 @@
+Marks Class Studio • V248 incremental sobre a V247
+
+Faça backup, extraia na raiz da V247 e mantenha os demais arquivos. Atualize também as funções Netlify incluídas. Teste no permalink, com Central e aplicativo na mesma versão. Uma versão anterior pode descartar os campos novos ao editar um roteiro.
+
+Modo Professor
+Em Aula → Roteiros de Aula, edite uma etapa em Notas do Professor. Preencha os campos desejados, aplique e salve o roteiro. A resposta manual substitui a consulta automática no celular. Se o gabarito não estiver disponível para aquela questão ou versão, preencha o comentário manual. Em atividades com várias questões, a consulta pode mostrar a chave da atividade inteira.
+Abra a projeção do roteiro e, no celular pareado, escolha Controle remoto → Modo Professor. Aguarde conexão direta. O resumo em texto não reproduz a diagramação de um PDF. A contagem usa a duração planejada do roteiro. Para memorizar a etapa, escolha a turma e salve o lembrete. Ao reabrir o roteiro, selecione a mesma turma e use Retomar etapa.
+As notas e lembretes integram o roteiro, inclusive a sincronização e o backup. São privados na projeção, mas quem acessa a edição ou o backup pode lê-los. Não espelhe a tela do celular nem edite as notas na Central com o projetor aberto. O comando anterior de revelar a resposta continua disponível separadamente.
+
+Painel
+Na Central, abra Configurações → Sincronização → Segurança e Sincronização. No app use a engrenagem. Toque nas cores e categorias para filtrar e pesquisar. A conferência é um retrato dos catálogos naquele momento. Use Conferir agora para atualizar. O histórico é da sessão. A confirmação de catálogo não substitui um backup ou uma auditoria do conteúdo de cada arquivo.
+Reenviar pendentes usa as filas existentes de atividades, imagens, registros auxiliares, questões e Aula na Central. No celular, reenvia a fila Aula. Mídias locais são publicadas pelas bibliotecas. Consulte imagens na Central. O armazenamento offline tem sua própria verificação.

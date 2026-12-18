@@ -119,7 +119,7 @@ async function refresh(){
  const files=()=>items.filter(r=>selected.has(r.id)).map(fileOf)
  tools.append(button('Exportar ZIP',async()=>{
  if(!items.length||user!==scope())return
- if(!window.JSZip)await new Promise((ok,no)=>{const js=el('script');js.src='/zip-v244.js?release=V246';js.onload=ok;js.onerror=()=>no(Error('Leitor ZIP indisponível.'));document.head.append(js)})
+ if(!window.JSZip)await new Promise((ok,no)=>{const js=el('script');js.src='/zip-v244.js?release=V248';js.onload=ok;js.onerror=()=>no(Error('Leitor ZIP indisponível.'));document.head.append(js)})
  const zip=new window.JSZip(),list=selected.size?files():items.map(fileOf)
  if(list.reduce((size,file)=>size+file.size,0)>200*1024*1024)throw Error('Selecione até 200 MB por lote ou baixe individualmente.')
  list.forEach((file,i)=>zip.file(String(i+1)+'-'+file.name.replace(/[^a-z0-9áéíóúãõâêôç_. -]/gi,'_'),file))
@@ -154,6 +154,7 @@ function stopCamera(){
  if(mobile()&&remote()?.direct244())signal({stop:true})
 }
 function reset(closing=false){
+ if(!mobile())silence247();if(closing)endTest247()
  const old=pc;pc=null;channel=null;sender=null;transfer=null
  retryTime=Date.now()+4000;live=false;screenVideo=false;paused=false;voiceSender=null;voiceStream?.getTracks().forEach(t=>t.stop());voiceStream=null;sendAudio=false
  if(closing){autoRetry=false;privateMode=false}
@@ -184,8 +185,8 @@ async function receive(m){
  if(!panel?.open){if(!mobile()&&m.description)signal({missing:true});return}
  if(m.missing&&mobile()){autoRetry=false;reset();note('Abra Marks Connect na Central e toque em Conectar.');return}
  if(m.playing&&!mobile()&&pc){screenVideo=true;playRemote();liveState();return}
- if(m.sound!==undefined&&!mobile()){if(m.sound){playRemote();note('Áudio disponível. Toque em Ouvir.')}else screen.muted=true;return}
- if(m.stop&&!mobile()){screenVideo=false;paused=false;screen.srcObject=null;screen.muted=true;liveState();return}
+ if(m.sound!==undefined&&!mobile()){if(m.sound){strong247=!!m.strong247;playRemote();note('Áudio disponível. Toque em Ouvir.')}else silence247();return}
+ if(m.stop&&!mobile()){screenVideo=false;paused=false;screen.srcObject=null;silence247();liveState();return}
  if(m.end){autoRetry=false;reset();return}
  const desc=m.description;if(!desc)return
  if(!mobile()&&desc.type==='offer'){
@@ -397,6 +398,126 @@ async function metrics(){
  }
  })
 }
+const profiles247=['Entrevista','Ambiente natural','Antimicrofonia']
+let profile247=0,input247='',gain247=1,hub247,pending247,test247,meter247
+const context247=()=>new (window.AudioContext||window.webkitAudioContext)()
+function endTest247(){test247?.getTracks().forEach(t=>t.stop());test247=null;clean247()}
+function clean247(){
+ const h=hub247
+ if(!h)return
+ for(const t of h.users)if(t.readyState==='ended')h.users.delete(t)
+ if(h.users.size)return
+ clearInterval(h.timer);hub247=null
+ h.raw.getTracks().forEach(t=>t.stop());h.out?.stream.getTracks().forEach(t=>t.stop());h.ctx?.close().catch(()=>{})
+ if(meter247)meter247.value=0
+}
+async function start247(){
+ const h={users:new Set()},speech=profile247!==1
+ try{h.ctx=context247();h.ctx.resume().catch(()=>{})}catch{}
+ try{
+ h.raw=await navigator.mediaDevices.getUserMedia({audio:{...(input247?{deviceId:{exact:input247}}:{}),echoCancellation:speech,noiseSuppression:speech,autoGainControl:false,channelCount:{ideal:speech?1:2}}})
+ }catch(e){h.ctx?.close().catch(()=>{});if(input247&&['OverconstrainedError','NotFoundError'].includes(e.name))throw Error('Microfone indisponível. Atualize as entradas ou escolha Automático.');throw e}
+ const c=h.ctx
+ try{
+ if(!c||c.state!=='running')throw Error()
+ const source=c.createMediaStreamSource(h.raw),g=h.g=c.createGain(),a=h.a=c.createAnalyser(),lim=c.createDynamicsCompressor()
+ g.gain.value=gain247;a.fftSize=512;h.buf=new Float32Array(512)
+ if(speech){
+ const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=profile247===2?130:85;source.connect(hp).connect(g)
+ }else source.connect(g)
+ lim.threshold.value=profile247===2?-14:-6;lim.ratio.value=15;lim.knee.value=3;lim.attack.value=.003;lim.release.value=.16
+ h.out=c.createMediaStreamDestination();g.connect(lim).connect(a).connect(h.out)
+ }catch{h.out=null;h.a=null;note('Áudio direto do aparelho. Medidor e ganho indisponíveis.')}
+ h.raw.getAudioTracks()[0].onended=()=>{for(const t of h.users)t.stop();if(sendAudio)voice(false);if(nowPlaying()&&micTrack)recorder.stop();clean247();note('Microfone desconectado. Confira a entrada de áudio.')}
+ h.timer=setInterval(()=>{
+ clean247()
+ if(h===hub247&&h.a&&meter247?.isConnected){
+ h.a.getFloatTimeDomainData(h.buf);let peak=0
+ for(const x of h.buf)peak=Math.max(peak,Math.abs(x))
+ meter247.value=Math.min(1,Math.sqrt(peak))
+ }
+ },80)
+ return hub247=h
+}
+async function audio247(){
+ const owner=panel
+ if(!hub247){pending247??=start247().finally(()=>pending247=null);await pending247}
+ const h=hub247
+ if(!owner?.open||owner!==panel||!h){clean247();throw Error('Painel fechado.')}
+ const t=(h.out?.stream||h.raw).getAudioTracks()[0].clone()
+ h.users.add(t);return new MediaStream([t])
+}
+function range247(label,value,max,update){
+ const row=el('label'),txt=el('span'),r=el('input')
+ r.type='range';r.min=0;r.max=max;r.value=value;r.style.cssText='width:115px;vertical-align:middle;touch-action:pan-y'
+ r.oninput=()=>{txt.textContent=label+' '+r.value+'% ';update(+r.value)}
+ txt.textContent=label+' '+value+'% ';row.append(txt,r);return row
+}
+function audioMenu247(){
+ const sel=el('select'),device=el('select'),info=el('small','Fale perto do microfone. O teste dura 8 segundos, sem reprodução.')
+ profiles247.forEach((s,i)=>sel.add(new Option(s,i)));sel.value=profile247
+ const field=(name,x)=>{const l=el('label',name);x.style.cssText='display:block;width:100%;font:inherit;padding:9px;border-radius:9px;background:white;color:#12324a';l.append(x);return l}
+ const busy=()=>{if(sendAudio||micTrack||pending247||recordBusy){note('Desligue o som ao vivo e finalize a gravação para trocar a entrada ou modo.');return true}endTest247();return false}
+ sel.onchange=()=>{if(busy())sel.value=profile247;else profile247=+sel.value}
+ device.onchange=()=>{if(busy())device.value=input247;else input247=device.value}
+ async function list(){
+ device.replaceChildren(new Option('Automático · sistema',''))
+ const items=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'&&d.deviceId)
+ items.forEach((d,i)=>device.add(new Option(d.label||'Entrada '+(i+1),d.deviceId)))
+ if(input247&&!items.some(d=>d.deviceId===input247))device.add(new Option('Entrada indisponível',input247))
+ device.value=input247
+ }
+ meter247=el('progress');meter247.max=1;meter247.value=0;meter247.style.cssText='width:100%;accent-color:#03ad91'
+ sheet('Microfone',field('Modo',sel),field('Entrada',device),opt('Atualizar entradas',list),
+ range247('Ganho',Math.round(100*gain247),150,v=>{gain247=v/100;if(hub247?.g)hub247.g.gain.setTargetAtTime(gain247,hub247.ctx.currentTime,.02)}),meter247,info,
+ opt('Testar microfone · 8 s',async()=>{
+ if(sendAudio||micTrack)return note('O medidor já mostra a captação ativa.')
+ endTest247();const s=await audio247()
+ if(!info.isConnected||q('sheet')?.hidden){s.getTracks().forEach(t=>t.stop());clean247();return}
+ test247=s;info.textContent=hub247.a?'Captando · '+hub247.raw.getAudioTracks()[0].label:'Captação direta sem medidor.'
+ setTimeout(()=>{if(test247===s){endTest247();info.textContent='Teste concluído.'}},8000);await list()
+ }),opt('Voltar',()=>{endTest247();settings()}))
+ list().catch(()=>{info.textContent='Use a entrada padrão do aparelho.'})
+}
+let guard247,volume247,listen247,strong247=false
+function silence247(){
+ if(screen)screen.muted=true
+ if(listen247)listen247.textContent='Ouvir'
+ if(guard247){clearInterval(guard247.timer);guard247.ctx.close().catch(()=>{});guard247=null}
+}
+function setVolume247(v){
+ screen.volume=v/100;volume247.querySelector('input').value=v;volume247.querySelector('span').textContent='Projeção '+v+'% '
+}
+async function listenNow247(){
+ if(!screen.muted||guard247)return silence247()
+ const track=screen.srcObject?.getAudioTracks()[0]
+ if(!track||!screenVideo)return note('Ative a transmissão e o som ao vivo no celular.')
+ try{
+ const ctx=context247(),g=guard247={ctx},a=ctx.createAnalyser()
+ a.fftSize=2048;a.smoothingTimeConstant=.25
+ g.src=ctx.createMediaStreamSource(new MediaStream([track]));g.src.connect(a)
+ await ctx.resume();if(guard247!==g)return
+ if(strong247&&screen.volume>.3)setVolume247(30)
+ screen.muted=false;listen247.textContent='Silenciar';await screen.play()
+ if(guard247!==g)return
+ const bins=new Float32Array(a.frequencyBinCount)
+ let last=-99,hits=0
+ g.timer=setInterval(()=>{
+ a.getFloatFrequencyData(bins)
+ let top=-Infinity,index=0,total=0
+ for(let i=Math.ceil(280*a.fftSize/ctx.sampleRate);i<Math.min(bins.length,9000*a.fftSize/ctx.sampleRate);i++){
+ const db=bins[i];total+=10**(db/10);if(db>top){top=db;index=i}
+ }
+ const tone=top>(strong247?-40:-30)&&10**(top/10)>total*(strong247?.22:.34)
+ hits=tone?(Math.abs(index-last)<=2?hits+1:1):0;last=index
+ if(hits>=(strong247?4:7)&&screen.volume>0){
+ hits=0;setVolume247(screen.volume<.11?0:Math.floor(screen.volume*45))
+ note('Possível microfonia. Volume reduzido. Afaste o celular das caixas.')
+ }
+ },60)
+ }catch{silence247();note('Não foi possível ativar a proteção. Som desligado.')}
+}
+
 async function voice(on){
  if(!on){
  voiceStream?.getTracks().forEach(t=>t.stop());voiceStream=null;sendAudio=false
@@ -404,9 +525,9 @@ async function voice(on){
  if(ready())signal({sound:false});return
  }
  if(!live||!ready())throw Error('Inicie a transmissão para ativar o som ao vivo.')
- const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})
+ const stream=await audio247()
  if(!live||!ready()){stream.getTracks().forEach(t=>t.stop());return}
- try{await voiceSender.replaceTrack(stream.getAudioTracks()[0]);voiceStream=stream;sendAudio=true;signal({sound:true});note('Som enviado. Ative Ouvir na Central.')}catch(e){stream.getTracks().forEach(t=>t.stop());throw e}
+ try{await voiceSender.replaceTrack(stream.getAudioTracks()[0]);voiceStream=stream;sendAudio=true;signal({sound:true,strong247:profile247===2});note('Som enviado. Ative Ouvir na Central.')}catch(e){stream.getTracks().forEach(t=>t.stop());throw e}
 }
 async function stopLive(){
  live=false;voice(false);if(ready())signal({stop:true})
@@ -453,7 +574,7 @@ async function record(audio){
  if(!audio&&!camera)await useCamera(front)
  if(!owner.open)return
  if(audio||videoAudio){
- try{sound=await navigator.mediaDevices.getUserMedia({audio:true})}
+ try{sound=await audio247()}
  catch(e){if(audio||!confirm('Microfone indisponível. Gravar vídeo sem som?'))throw e}
  }
  if(!owner.open){sound?.getTracks().forEach(t=>t.stop());return}
@@ -537,7 +658,7 @@ function paintPhone(){
  q('power').innerHTML=icons[camera?'video':'video-off']
  q('empty').hidden=!!camera
 }
-function hideSheet(){if(q('sheet'))q('sheet').hidden=true}
+function hideSheet(){endTest247();if(q('sheet'))q('sheet').hidden=true}
 function sheet(title,...items){
  const box=q('sheet'),line=el('div');line.className='row';line.append(el('h3',title),iconButton('x','Fechar painel',hideSheet))
  box.replaceChildren(line,...items);box.hidden=false;box.scrollTop=0
@@ -545,7 +666,7 @@ function sheet(title,...items){
 function opt(text,fn){const b=button(text,fn);b.className='item';return b}
 function settings(){
  const levels=[0,480,720,1080].map(h=>opt(((!h&&automatic)||(!automatic&&quality===h)?'✓ ':'')+(h?h+'p · '+({480:'Ultra rápido',720:'Equilibrado',1080:'Alta qualidade'})[h]:'Automático'),async()=>{automatic=!h;quality=h||720;await tune(quality);settings();paintPhone()}))
- sheet('Transmissão',...levels,opt('Transmitir ao abrir a câmera · '+(autoLive?'Sim':'Não'),()=>{autoLive=!autoLive;settings()}),
+ sheet('Transmissão',opt('Microfone · '+profiles247[profile247],audioMenu247),...levels,opt('Transmitir ao abrir a câmera · '+(autoLive?'Sim':'Não'),()=>{autoLive=!autoLive;settings()}),
  opt('Som ao vivo · '+(sendAudio?'Ativo':'Desativado'),async()=>{await voice(!sendAudio);settings()}),
  opt('Vídeo com áudio · '+(videoAudio?'Sim':'Não'),()=>{if(nowPlaying())return note('Use o microfone no visor.');videoAudio=!videoAudio;settings();paintPhone()}),
  opt('Diagnóstico da conexão',diagnostics))
@@ -614,7 +735,10 @@ function open(){
  if(mobile())phone(d)
  else{
  const badge=el('strong','Aguardando conexão');badge.className='feed246';header.prepend(badge)
- tools.append(button('Atualizar recebidos',refresh),button('Congelar',()=>{paused=true;screen.pause();liveState()}),button('Retomar',()=>{paused=false;playRemote();liveState()}),button('Foto',photo),button('Ouvir / silenciar',async()=>{screen.muted=!screen.muted;await screen.play();note(screen.muted?'Som desligado':'Som habilitado na Central')}),button('Tela cheia',()=>document.fullscreenElement?document.exitFullscreen():screen.requestFullscreen()),button('Diagnóstico',diagnose))
+ screen.volume=.35
+ const hotkey=e=>{if(document.fullscreenElement===screen&&e.key.toLowerCase()==='m'&&!e.repeat){e.preventDefault();silence247()}}
+ document.addEventListener('keydown',hotkey);d.addEventListener('close',()=>document.removeEventListener('keydown',hotkey),{once:true})
+ tools.append(button('Atualizar recebidos',refresh),button('Congelar',()=>{paused=true;screen.pause();liveState()}),button('Retomar',()=>{paused=false;playRemote();liveState()}),button('Foto',photo),listen247=button('Ouvir',listenNow247),volume247=range247('Projeção',35,100,setVolume247),button('Tela cheia',()=>document.fullscreenElement?document.exitFullscreen():screen.requestFullscreen()),button('Diagnóstico',diagnose))
  }
  d.oncancel=e=>{if((sending||recorder?.state==='recording')&&!confirm('Encerrar e interromper a transferência ou gravação?'))e.preventDefault()}
  status.setAttribute('role','status');if(!mobile())d.append(header,status,tools,screen,library);document.body.append(d);d.showModal()
@@ -632,7 +756,7 @@ function open(){
 }
 async function diagnose(){
  const stats=await navigator.storage?.estimate?.()
- note('V246 · '+(navigator.onLine?'Rede disponível':'Sem rede')+' · '+(remote().direct244()?'Controle direto':'Sem controle direto')+' · '+(stats?.quota?Math.round(stats.usage/1048576)+' MB de '+Math.round(stats.quota/1048576)+' MB usados no navegador':'Espaço desconhecido')+' · '+(window.diagnostics244?.()||'')+' · Consulte Conferência da nuvem para validar a sincronização.')
+ note('V248 · '+(navigator.onLine?'Rede disponível':'Sem rede')+' · '+(remote().direct244()?'Controle direto':'Sem controle direto')+' · '+(stats?.quota?Math.round(stats.usage/1048576)+' MB de '+Math.round(stats.quota/1048576)+' MB usados no navegador':'Espaço desconhecido')+' · '+(window.diagnostics244?.()||'')+' · Consulte Conferência da nuvem para validar a sincronização.')
 }
 window.connect244={open,receive,reset}
 window.addEventListener('pagehide',()=>{if(panel?.open)panel.close();reset(true)})

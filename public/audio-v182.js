@@ -224,7 +224,7 @@ async function remoteAudioCommand237(c){
 
 window.mksAudio182={open,
  paths246:async()=>{if(!initReady)await init();await reload(true,true);return folderTree()},
- confirmed246:async id=>!!(await db('tracks','readonly',s=>s.get(id)))?.cloud,
+ report248:async()=>{if(!initReady)await init();return {local:tracks.map(t=>({...meta(t),cloud:t.cloud})),busy,read:async()=>(await api("list",{},false,true)).tracks}},confirmed246:async id=>!!(await db('tracks','readonly',s=>s.get(id)))?.cloud,
  copy246:async(f,dest,choose)=>{
  if(mobile||busy||uploadFlight238)throw Error('Aguarde o envio de áudio atual.')
  if(!validPath(dest))throw Error('Pasta inválida.')

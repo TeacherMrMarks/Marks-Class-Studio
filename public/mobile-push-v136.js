@@ -64,7 +64,7 @@
  const settings=el('dialog');settings.id='settings138';settings.className='sc137-detail';settings.setAttribute('aria-label','Configurações');
  const heading=el('h2','Configurações'),backup=home.querySelector('[data-area126="backup"]');
  if(backup){backup.onclick=(()=>{const original=backup.onclick;return e=>{settings.close();original?.call(backup,e);};})();settings.append(heading,backup);}else settings.append(heading);
- tile.onclick=()=>{settings.close();void open();};settings.append(tile);
+ tile.onclick=()=>{settings.close();void open();};settings.append(tile);const security248=el('button','Segurança e Sincronização');security248.type='button';security248.onclick=()=>window.Marks248.sync();settings.append(security248);
  // V184: independent of the device's notification subscription.
  if(window.mksAlertPanel183){const panelPref=check('Mostrar Central de Alertas na tela inicial',window.mksAlertPanel183.get());panelPref.row.classList.add('mcs-alert-pref183');panelPref.input.addEventListener('change',()=>window.mksAlertPanel183.set(panelPref.input.checked));const hint=el('small','Ocultar os cartões não desativa os alarmes, os avisos no topo nem as notificações com a tela bloqueada.');hint.className='mcs-alert-pref-hint183';settings.append(panelPref.row,hint);settings.addEventListener('close',()=>{panelPref.input.checked=window.mksAlertPanel183.get();});}
  if(window.mksOpenAppAlarms183)settings.append(btn('Alarmes no aplicativo',()=>{settings.close();window.mksOpenAppAlarms183();}));

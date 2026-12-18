@@ -54,9 +54,16 @@ function wireUp241(pc,ch){
  ch.onclose=()=>{if(pc===peer241)reset241();};
  ch.onopen=()=>{if(pc!==peer241)return;pong241=Date.now();if(isMobile()){paintMobile();ping241();}};
  ch.onmessage=async e=>{
-  if(pc!==peer241||!live241()||typeof e.data!=='string'||e.data.length>12000)return;
+  if(pc!==peer241||!live241()||typeof e.data!=='string'||e.data.length>(isMobile()?48000:12000))return;
   let m;try{m=JSON.parse(e.data);}catch{return;}if(!m||typeof m!=='object')return;
-  if(m.type==='connect244'){try{await window.connect244?.receive(m)}catch{window.connect244?.reset()}return}
+  if(m.type==='teacher248'){
+ if(isMobile()){if(m.reply)window.Marks248?.receive(m);return}
+ if(!['read','save','jump'].includes(m.op)||!Number.isInteger(m.offset)||m.offset<0||m.offset>3000)return
+ let data;try{data=await window.mksAula225.teacher248(m)}catch(e){data={error:e.message}}
+ if(pc===peer241&&live241())ch.send(JSON.stringify({type:'teacher248',reply:true,id:m.id,data}))
+ return
+ }
+ if(m.type==='connect244'){try{await window.connect244?.receive(m)}catch{window.connect244?.reset()}return}
   if(isMobile()){
    if(m.type==='notice'){message(String(m.error||'').slice(0,250));return;}
    if(m.type==='pong'&&m.time===lastPing241){pong241=Date.now();rtt241=Math.max(0,pong241-lastPing241);paintMobile();}
@@ -209,7 +216,8 @@ function open(){if(dialog?.open)return;dialog=E('dialog',null,'mks-remote236');c
  dialog.addEventListener('close',()=>{typing244=null;delta239=[];clearTimeout(flush239);flush239=0;dialog.remove();dialog=null;content=null;status=null;summary=null;controls=null;choices=null;if(isMobile()){stopLoop();reset241();retryAt241=0;waitId='';busy=false;}});
  render();dialog.showModal();if(session)schedule(10);
 }
-function render(){if(!dialog)return;content.replaceChildren();summary=E('div',null,'remote-summary236');status=E('p','','remote-status236');status.setAttribute('role','status');controls=E('div');choices=E('div');choiceStamp='';content.append(summary,status);if(window.connect244)content.append(B('Marks Connect',()=>{if(!isMobile())dialog.close();window.connect244.open()}));if(isMobile()&&session){
+function render(){if(!dialog)return;content.replaceChildren();summary=E('div',null,'remote-summary236');status=E('p','','remote-status236');status.setAttribute('role','status');controls=E('div');choices=E('div');choiceStamp='';content.append(summary,status);if(isMobile()&&session)content.append(B('Modo Professor',()=>window.Marks248.open({send,live:live241,post:m=>{if(live241())wire241.send(JSON.stringify(m))}})));
+ if(window.connect244)content.append(B('Marks Connect',()=>{if(!isMobile())dialog.close();window.connect244.open()}));if(isMobile()&&session){
  const bar=E('div');bar.style.cssText='display:flex;gap:6px;flex-wrap:wrap'
  for(const [name,command] of [['Laser','laser244'],['Escurecer / voltar','shade244']])bar.append(B(name,()=>send(command)))
  if(navigator.vibrate)bar.append(B('Vibração',()=>{vibrate244=!vibrate244;message(vibrate244?'Vibração ativa':'Vibração desativada');if(vibrate244)navigator.vibrate(25)}))
@@ -397,3 +405,198 @@ if(!mount()){const ob=new MutationObserver(()=>{if(mount())ob.disconnect();});ob
 window.addEventListener('online',()=>{if(session&&(!isMobile()||dialog?.open))schedule(0);});
 window.addEventListener('pagehide',()=>{stopLoop();reset241();});window.addEventListener('pageshow',()=>{if(session)schedule(0);});
 })();
+
+;(()=>{
+'use strict'
+const css248="\n*{box-sizing:border-box}body{margin:0;background:#e8eff6;color:#18354f;font:14px Inter,Arial,sans-serif}button{border:0;background:none;color:inherit;font:inherit;font-weight:600;cursor:pointer;padding:0}button:hover{filter:brightness(.93);text-decoration:underline}svg{vertical-align:middle;width:19px;height:19px;stroke-width:1.8;flex:none}nav,.row,header,.tile,.action{display:flex;align-items:center;gap:10px}nav{justify-content:center;padding:15px;flex-wrap:wrap}nav button,.action{padding:12px 16px;border-radius:12px;background:white;font-size:13px}nav .on,.blue{background:#155d91;color:white}small,.label{font-size:11px;letter-spacing:1px;font-weight:700;text-transform:uppercase}.end{margin-left:auto}main{margin:0 auto 20px;max-width:990px;background:#f8fafc;border-radius:21px;overflow:hidden;box-shadow:0 12px 40px #10365718}header{background:#0c2742;color:white;padding:21px 25px}h1,h2,p{margin:0}h1{font-size:21px;letter-spacing:-.6px}h2{font-size:17px}header small{color:#87d7e3;display:block;margin-bottom:4px}.logo{padding:10px;border-radius:13px;background:#154363;color:#72e3d6}.logo svg{width:24px;height:24px}.led{display:inline-block;width:10px;height:10px;vertical-align:middle;background:radial-gradient(circle at 36% 25%,white -30%,var(--c) 59%,#0004 150%),var(--c);border-radius:50%;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 14%,transparent),0 0 8px color-mix(in srgb,var(--c) 45%,transparent);margin:0 9px 0 3px}.phone{max-width:400px;background:#0b2138;color:#f4faff;padding:0 18px 18px}.phone header{background:none;padding:19px 0}.phone .label{color:#75e2d2}.phone .muted{color:#adc5db}.hero{padding:18px;background:linear-gradient(125deg,#164d6b,#153654);border:1px solid #27607a;border-radius:18px}.hero h1{margin:11px 0 6px;font-size:23px}.hero p{font-size:13px}.bars{display:flex;gap:5px;margin:16px 0 9px}.bars i{height:5px;border-radius:4px;background:#ffffff30;flex:1}.bars i.done{background:#56dfc7}.hero .row{font-size:12px}.card{background:#15304b;border:1px solid #27445f;border-radius:16px;padding:15px;margin-top:13px}.paper{background:#f6faff;color:#173854;border-radius:11px;padding:16px;margin:13px 0;line-height:1.5;font-size:15px}.paper b{display:block;font-size:16px;margin-bottom:8px}.phone .action{flex:1;justify-content:center;background:#234564;padding:13px 6px}.phone .aqua{background:#60e4cf;color:#092f42}.phone button:disabled{opacity:.4}.space{margin:19px 0 12px}.secret{width:100%;padding:13px 0;text-align:left}.secret+.secret{border-top:1px solid #ffffff20}.secret svg:first-child{color:#69dfcf}.private{color:#b6ccde;font-size:12px;justify-content:center;margin-top:13px}.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:16px 0 23px}.stat,.list{border:1px solid #dce6ef;border-radius:14px;background:white}.stat{padding:15px;text-align:left;font-size:12px}.stat b{display:block;font-size:25px;margin-top:8px}.stat.active{border-color:#1473aa;background:#e8f6ff}.pad{padding:22px}.muted{color:#5a748d;font-size:13px}.line{display:grid;grid-template-columns:2fr 1fr 1.25fr 1.7fr 18px;align-items:center;padding:11px 16px;gap:8px;width:100%;text-align:left;font-size:13px;border-bottom:1px solid #e8eef4}.line:last-child{border:0}.line:first-child{background:#eaf1f7;color:#506982;font-size:12px;font-weight:600}.line svg{color:#3577a3}.list{overflow:hidden;margin-top:12px}.foot{margin-top:18px}.tag{background:#ffffff15;border-radius:20px;padding:7px 11px;font-size:11px}.wrap{flex-wrap:wrap}dialog{border:none;border-radius:18px;width:min(390px,94vw);padding:22px;color:#193852}dialog::backdrop{background:#041c32aa}dialog p{margin:16px 0;line-height:1.55}textarea{width:100%;height:110px;font:inherit;padding:12px} .hide{display:none}\n@media(max-width:660px){.stats{grid-template-columns:repeat(2,1fr)}.stat{padding:10px}.stat b{display:inline;font-size:16px;margin-left:8px}.pad,header{padding:14px}.line{grid-template-columns:1.35fr 1fr 14px;padding:13px 8px;font-size:12px}.line>*:nth-child(2),.line>*:nth-child(3){display:none}header h1{font-size:18px}.line .row{gap:5px}.desktop header .tag{display:none}nav button{padding:10px}.phone{border-radius:16px}}\n"
+const mobile=()=>!!document.querySelector('#home126')
+const esc=v=>String(v??'').replace(/[&<>"']/g,x=>'&#'+x.charCodeAt(0)+';')
+const btn=(id,t,c='action')=>'<button class="'+c+'" data-do="'+id+'">'+esc(t)+'</button>'
+function modal(title,theme='desktop',width=460){
+ const d=document.createElement('dialog'),host=document.createElement('div')
+ d.style.cssText='padding:0;margin:auto;border:none;background:transparent;width:min('+width+'px,96vw);max-width:96vw;max-height:93dvh;overflow:auto;border-radius:20px'
+ d.append(host);const r=host.attachShadow({mode:'open'})
+ r.innerHTML='<style>'+css248+`
+ main{margin:0;font:15px/1.45 system-ui;color:#17354c;overflow-wrap:anywhere}.phone{max-width:none;padding-bottom:22px}.phone h1{color:white}header{padding:16px;position:sticky;top:0;z-index:2}.phone header{background:#0b2138}.row{flex-wrap:wrap;margin:8px 0}.row>button{flex:auto;justify-content:center}header button{margin-left:auto;font-size:21px;padding:6px 10px}textarea,select,input{width:100%;font:16px system-ui;padding:10px;border:1px solid #bcd0df;border-radius:10px;margin:5px 0 12px}textarea{min-height:85px}.note{white-space:pre-wrap;margin:12px 0}.paper{white-space:pre-wrap;max-height:190px;overflow:auto}.stats{grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}.stat{padding:11px}.line{grid-template-columns:2fr 1fr 1fr 1.8fr 10px}.line span:last-child{display:block}.led{flex:none}.secret{font-size:15px}.private{display:block}.action:disabled{opacity:.45}.error{color:#b72e48}
+ @media(max-width:600px){.line{grid-template-columns:1fr 1.2fr 10px}.line span:nth-child(2),.line span:nth-child(3){display:none}.stats{grid-template-columns:1fr 1fr}}
+ </style><main class="${theme}"><header><div><small>Marks Class Studio</small><h1>${esc(title)}</h1></div><button aria-label="Fechar" data-do="close">×</button></header><section class="${theme==='phone'?'':'pad'}"></section></main>`
+ const p={d,r,body:r.querySelector('section'),actions:{}}
+ r.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(!b)return;const id=b.dataset.do;if(id==='close')return d.close();Promise.resolve().then(()=>p.click?.(id,b)).catch(e=>alert(e.message))})
+ document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();return p
+}
+function edit(s){
+ const p=modal('Notas do Professor'),fields={translation:'Tradução',guide:'Orientação pedagógica',answer:'Gabarito comentado · substitui a consulta automática nesta etapa',note:'Observação particular'}
+ p.body.innerHTML='<b>'+esc(s.title)+'</b><div class="note">Após aplicar as notas, salve o roteiro.</div>'+Object.entries(fields).map(([k,v])=>'<label>'+v+'<textarea maxlength="900" name="'+k+'">'+esc(s.teacher248?.[k])+'</textarea></label>').join('')+btn('save','Aplicar à etapa','action blue')
+ p.click=()=>{s.teacher248=Object.fromEntries([...p.r.querySelectorAll('textarea')].map(x=>[x.name,x.value.trim()]));p.d.close()}
+}
+let receive=()=>{}
+function open(remote){
+ const p=modal('Modo Professor','phone'),body=p.body
+ let group='',offset=0,s=null,pending=null,stamp=0,last='',child=null,feedback='',typing=false
+ const pop=title=>{child?.d.close();return child=modal(title,'phone')}
+ function ask(op='read',extra={}){
+ if(!remote.live()){pending=null;s=null;last='';child?.d.close();body.textContent='Aguardando conexão direta. Confira o pareamento e a rede.';return false}
+ if(pending&&Date.now()-stamp<4800){if(op!=='read')alert('Aguarde a confirmação e tente novamente.');return false}
+ if(pending?.op==='save')feedback='Salvamento sem confirmação. Confira a turma.'
+ pending={type:'teacher248',op,id:crypto.randomUUID(),group,offset,key:s?.key,...extra};stamp=Date.now();remote.post(pending);return true
+ }
+ const timer=setInterval(()=>ask(),1500)
+ p.d.onclose=()=>{clearInterval(timer);child?.d.close();receive=()=>{}}
+ function choose(value){group=value;pending=null;s=null;last='';feedback='';body.textContent='Consultando turma…';ask()}
+ function paint(){
+ const classes=window.mksSchoolOffline218?.classes248()?.local||[]
+ const pct=100*(s.step+1)/s.steps
+ body.innerHTML=`<div class="hero"><div class="row"><span class="label">● Pareado</span><b class="end">${s.remaining==null?'Tempo livre':s.remaining+' min restantes'}</b></div><h1>${esc(s.title)}</h1><div class="bars"><i style="background:linear-gradient(90deg,#56dfc7 ${pct}%,#ffffff30 ${pct}%)"></i></div><div class="row">Etapa ${s.step+1} de ${s.steps}<button class="end" data-do="list">Ver roteiro ›</button></div></div>
+ <div class="card"><div class="row"><span class="label">${s.curtain?'Cortina fechada':'Em projeção'}</span><button class="end" data-do="curtain">${s.curtain?'Mostrar':'Ocultar'}</button></div>
+ <div class="paper"><b>${esc(s.now)}</b>${esc(s.excerpt)}</div><div class="row">${btn('stepPrev','‹ Anterior')+btn('stepNext','Próxima ›','action aqua')}</div>
+ ${s.pages>1?'<div class="row">'+btn('prev','‹ Página')+s.page+' / '+s.pages+btn('next','Página ›')+'</div>':''}
+ ${s.media?'<div class="row">'+btn('back10','−10 s')+btn('play',s.playing?'Pausar':'Reproduzir')+btn('next10','+10 s')+'</div>':''}</div>
+ <div class="space label">Só no celular</div>${btn('key','Consultar gabarito   ›','secret')+btn('notes','Minhas anotações   ›','secret')}
+ <div class="card"><small class="muted">A seguir</small><div>${esc(s.next||'Fim do roteiro')}</div></div>
+ ${s.plan?'<div class="space label">Progresso por turma</div><select aria-label="Turma"><option value="">Escolher turma…</option>'+classes.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('')+(group&&!classes.some(c=>c.id===group)?'<option value="'+esc(group)+'">'+esc(group)+'</option>':'')+'</select><div class="row">'+btn('custom','Outra turma')+(group?btn('memo','Lembrete e progresso','action aqua'):'')+'</div><p class="note">'+esc(s.mark?.text)+'</p>'+(s.mark?.valid?btn('resume','Retomar etapa '+(s.mark.pos+1)):''):''}
+ <div class="note">${esc(feedback)}</div><div class="row">${btn('close','Voltar ao controle')+btn('connect','Marks Connect')}</div>`
+ const select=p.r.querySelector('select');if(select){select.value=group;select.onchange=()=>choose(select.value)}
+ p.r.querySelector('[data-do=stepPrev]').disabled=!s.step;p.r.querySelector('[data-do=stepNext]').disabled=s.step+1>=s.steps
+ }
+ function list(){
+ const q=pop('Etapas do roteiro'),key=s.key
+ q.body.innerHTML=s.titles.map((t,i)=>btn('i'+(s.offset+i),(s.offset+i===s.step?'✓ ':'')+(s.offset+i+1)+' · '+t,'secret')).join('')+'<div class="row">'+(s.offset?btn('less','Anteriores'):'')+(s.offset+12<s.steps?btn('more','Mais etapas'):'')+'</div>'
+ q.click=id=>{q.d.close();if(id.startsWith('i'))ask('jump',{pos:+id.slice(1),key});else{offset+=id==='more'?12:-12;pending=null;ask('read',{list:true})}}
+ }
+ p.click=id=>{
+ if(!s)return
+ if(id==='key')return pop('Gabarito privado').body.innerHTML='<div class="paper">'+esc(s.answer)+'</div>'
+ if(id==='notes')return pop('Notas do Professor').body.innerHTML=[['Tradução',s.translation],['Orientação',s.guide],['Observação',s.note]].filter(x=>x[1]).map(([k,v])=>'<div class="label">'+k+'</div><p class="note">'+esc(v)+'</p>').join('')||'Adicione notas ao editar o roteiro.'
+ if(id==='list'){offset=Math.floor(s.step/12)*12;if(offset===s.offset)return list();pending=null;return ask('read',{list:true})}
+ if(id==='connect'){p.d.close();return window.connect244?.open()}
+ if(id==='custom'){const name=prompt('Nome da turma')?.trim();if(name)choose(name.slice(0,100));return}
+ if(id==='resume')return ask('jump',{pos:s.mark.pos})
+ if(id==='memo'){
+ const q=pop('Lembrete da turma'),key=s.key;typing=true;q.d.onclose=()=>typing=false
+ q.body.innerHTML='Etapa '+(s.step+1)+' · '+esc(p.r.querySelector('select').selectedOptions[0].textContent)+'<textarea maxlength="900">'+esc(s.mark?.text)+'</textarea>'+btn('save','Salvar lembrete e etapa','action aqua')
+ q.click=()=>{ask('save',{key,text:q.r.querySelector('textarea').value})};return
+ }
+ if(['curtain','stepPrev','stepNext','prev','next','play','back10','next10'].includes(id))remote.send(id)
+ }
+ receive=m=>{
+ if(!p.d.open||!pending||m.id!==pending.id)return
+ const req=pending;pending=null;const v=m.data
+ if(v.error){alert(v.error);return}
+ if(s?.key!==v.key&&!typing)child?.d.close()
+ if(!v.active){last='';s=null;body.textContent='Abra uma projeção em Aula → Roteiros de Aula na Central.';return}
+ s=v;if(s.saved){child?.d.close();feedback='Salvo na Central. Veja a confirmação da nuvem em Sincronização.'}
+ const k=JSON.stringify(s)+feedback;if(k!==last){last=k;paint()}
+ if(req.list)list()
+ }
+ body.textContent='Consultando projeção…';ask()
+}
+const labels=['Sincronizado','Pendente','Sincronizando','Falha','Só no aparelho','Não verificado']
+const lamp=i=>'<i class="led" style="--c:'+['#0bc584','#f5ae16','#278bf8','#f04658','#8c9eb1','#9973c8'][i]+'"></i>'
+const names={activities:'Atividades',documents:'Documentos',questions:'Banco de questões',keys:'Gabaritos',audio:'Áudios',video:'Vídeos',images:'Imagens',classes:'Turmas',agenda:'Agenda',routes:'Roteiros de Aula'}
+const histories=new Map()
+async function sync(){
+ const p=modal('Segurança e Sincronização','desktop',990),body=p.body,app=mobile(),scope=()=>window.mksAulaAdapter225?.scope?.(),owner=scope()
+ if(!owner){body.textContent='Entre na plataforma antes de consultar os dados.';return}
+ const history=histories.get(owner)||[];histories.set(owner,history)
+ let groups=[],filter=-1,loading=false,stamp='',summary='',local=null,space='',msg='',stats=[]
+ function details(g){
+ const q=modal(g.name),items=g.items.filter(r=>filter<0||r.state===filter)
+ const input=document.createElement('input'),out=document.createElement('div')
+ input.placeholder='Pesquisar por nome';q.body.append(input,out)
+ let n=80
+ const render=()=>{
+ const rows=items.filter(x=>x.name.toLowerCase().includes(input.value.toLowerCase()))
+ out.innerHTML='<p>'+rows.length+' itens · '+esc(g.error||'')+'</p>'+rows.slice(0,n).map(r=>'<div class="note">'+lamp(r.state)+'<b>'+esc(r.name)+'</b><div class="muted">'+labels[r.state]+' · '+esc(r.reason)+'</div></div>').join('')+(rows.length>n?btn('next','Mais itens'):'')
+ }
+ input.oninput=()=>{n=80;render()};q.click=()=>{n+=80;render()};render()
+ }
+ function paint(){
+ const counts=labels.map((_,i)=>groups.reduce((a,g)=>a+g.items.filter(x=>x.state===i).length,0))
+ body.innerHTML=`<div class="row wrap"><b>${lamp(navigator.onLine?0:4)}${navigator.onLine?'Com rede':'Sem rede'}</b><span class="muted end">${loading?'Conferindo…':'Conferência '+stamp}</span></div>
+ <div class="stats">${labels.map((name,i)=>'<button class="stat '+(filter===i?'active':'')+'" data-do="f'+i+'">'+lamp(i)+name+'<b>'+counts[i]+'</b></button>').join('')}</div>
+ <div class="row"><h2>Por categoria</h2><button class="end" data-do="all">Todas as categorias</button></div>
+ <div class="list"><div class="line"><span>Categoria</span><span>Total</span><span>Confirmados</span><span>Situação</span><span></span></div>${groups.map((g,i)=>{
+ const match=g.items.filter(x=>x.state===filter)
+ if(filter>=0&&!match.length)return ''
+ const state=filter>=0?filter:[3,1,2,5,4,0].find(n=>g.items.some(x=>x.state===n))??5
+ const num=g.items.filter(x=>x.state===state).length
+ return '<button class="line" data-do="g'+i+'"><span>'+g.name+'</span><span>'+g.items.length+'</span><span>'+g.items.filter(x=>!x.state).length+'</span><span>'+lamp(state)+(num?num+' · '+labels[state]:g.error?'Sem consulta':'Sem itens')+'</span><span>›</span></button>'
+ }).join('')}</div><p class="note muted">${esc(summary)}</p><p class="note muted">${esc(space)}</p>
+ <div class="row">${btn('check','Conferir agora')+btn('history','Histórico da sessão')+btn('offline','Offline')+btn('retry','Reenviar pendentes','action blue')}</div><p class="note">${esc(msg)}</p>
+ <p class="muted">Verde indica confirmação no catálogo consultado. Disponibilidade offline é verificada separadamente. A fila temporária do Marks Connect não integra este painel.</p>`
+ }
+ async function load(retry=false){
+ if(loading||!p.d.open)return
+ if(owner!==scope()){p.d.close();return}
+ loading=true;body.textContent=retry?'Processando as filas existentes…':'Consultando catálogos…'
+ try{
+ if(retry){
+ if(!navigator.onLine)throw Error('Sem rede. Pendências preservadas.')
+ const jobs=[]
+ if(!app)jobs.push(window.report248().retry())
+ if((await window.mksAula225.report248()).pending.length)jobs.push(window.mksAula225.sync())
+ const result=await Promise.allSettled(jobs)
+ msg=result.find(x=>x.status==='rejected')?.reason?.message||'Tentativa concluída. Confira os indicadores. Mídias locais devem ser publicadas pela biblioteca.'
+ }
+ local=app?null:window.report248()
+ const data={},errors={},cloud={},queues={...local?.pending},busy={...local?.busy},cache=window.mksOffline206
+ Object.assign(data,local?.local)
+ const check=async(keys,fn)=>{try{await fn()}catch(e){for(const k of keys)errors[k]=e.message||'Consulta indisponível'}}
+ const net=()=>{if(!navigator.onLine)throw Error('Sem conexão')}
+ const tasks=[]
+ if(app){
+ for(const k of ['activities','documents','questions','keys'])tasks.push(()=>check([k],async()=>{data[k]=await cache?.read('list/'+k)||[];net();cloud[k]=await window.mksAcervoOffline206.cloud248(k)}))
+ tasks.push(()=>check(['classes'],async()=>{const a=window.mksSchoolOffline218;data.classes=a.classes248().local;net();await a.prepare();const s=a.classes248();data.classes=s.local;if(s.last&&!s.error)cloud.classes=s.local}))
+ errors.images='O aplicativo não fornece um catálogo independente de imagens. Consulte a Central.'
+ }else{
+ tasks.push(()=>check(['activities','documents'],async()=>{net();const rows=await local.query('activities');const doc=new Set(data.documents.map(x=>x.id));cloud.activities=rows.filter(x=>!x.doc&&!doc.has(x.id));cloud.documents=rows.filter(x=>x.doc||doc.has(x.id))}))
+ for(const k of ['questions','images'])tasks.push(()=>check([k],async()=>{net();cloud[k]=await local.query(k)}))
+ tasks.push(()=>check(['keys','classes'],async()=>{net();Object.assign(cloud,await local.query('aux'))}))
+ tasks.push(()=>check(['keys'],async()=>{net();const cat=await local.query('catalog');cloud.keys=[...(cloud.keys||[]),...cat]}))
+ }
+ for(const [k,api] of [['audio',window.mksAudio182],['video',window.mksVideo206]])tasks.push(()=>check([k],async()=>{const a=await api.report248();data[k]=a.local;busy[k]=a.busy;net();cloud[k]=await a.read()}))
+ tasks.push(()=>check(['agenda'],async()=>{data.agenda=(await cache?.read('pedagogical218/list'))?.rows?.filter(x=>x.kind==='agenda'&&!x.deleted)||[];net();cloud.agenda=(await window.mksPed158.call('list')).rows.filter(x=>x.kind==='agenda'&&!x.deleted)}))
+ tasks.push(()=>check(['routes'],async()=>{const a=await window.mksAula225.report248();data.routes=a.local;queues.routes=a.pending;busy.routes=a.busy;net();cloud.routes=(await window.mksAulaAdapter225.call('list')).rows.filter(x=>x.kind==='route'&&!x.deleted)}))
+ const worker=async()=>{while(tasks.length&&owner===scope()&&p.d.open)await tasks.shift()()}
+ await Promise.all([worker(),worker()])
+ if(owner!==scope()||!p.d.open){p.d.close();return}
+ if(!app){local=window.report248();Object.assign(data,local.local);Object.assign(queues,local.pending);Object.assign(busy,local.busy)}
+ groups=Object.entries(names).map(([k,name])=>{
+ const l=new Map((data[k]||[]).map(x=>[x.id,x])),r=new Map((cloud[k]||[]).map(x=>[x.id,x])),items=[],queue=new Set(queues[k]||[])
+ for(const id of new Set([...l.keys(),...r.keys()])){
+ const x=l.get(id),y=r.get(id),v=x||y
+ const err=['activities','documents'].includes(k)&&queue.has(id)&&local?.error(id)
+ let state=5,reason=errors[k]||'Sem confirmação da versão local'
+ if(err){state=3;reason=String(err)}
+ else if(queue.has(id)){state=busy[k]?2:1;reason='Fila de envio da categoria'}
+ else if(y){
+ const equal=!x||x===y||(y.match248??(x.updatedAt&&x.updatedAt===y.updatedAt))||(['audio','video'].includes(k)&&x.size>0&&x.size===y.size&&x.name===y.name&&x.cloud!==false)
+ if(equal){state=0;reason=x?'Registro confirmado':'Consta na nuvem • sem registro no catálogo local'}
+ else reason='Dados diferentes ou versão sem confirmação'
+ }else if(cloud[k]&&!errors[k]){state=4;reason='Ausente do catálogo remoto consultado'}
+ items.push({name:String(v.title||v.name||v.libraryName||v.print?.title||id),state,reason})
+ }
+ return {name,items,error:errors[k]}
+ })
+ stamp=new Date().toLocaleTimeString('pt-BR')
+ summary=(local?.last?'Última confirmação das filas da Central às '+new Date(local.last).toLocaleTimeString('pt-BR')+'. ':'')+(local?.info||[]).join(' · ')+(local?.failure?' • '+local.failure:'')
+ const est=await navigator.storage?.estimate?.().catch(()=>null);space=est?'Armazenamento deste site · '+Math.round(est.usage/1048576)+' MB em uso':''
+ history.unshift(stamp+' · '+groups.flatMap(g=>g.items).filter(x=>x.state===0).length+' confirmados · '+(retry?'reenvio solicitado':'conferência')+' · '+Object.keys(errors).length+' consultas indisponíveis');history.length=Math.min(history.length,30)
+ }catch(e){msg=e.message||'Conferência incompleta.'}finally{loading=false;paint()}
+ }
+ p.click=async id=>{
+ if(id==='check'||id==='retry'){if(id==='retry'&&!confirm(app?'Reenviar os registros pendentes do módulo Aula?':'Usar as filas normais da Central e do módulo Aula? Inclui alterações pendentes de preferências.'))return;filter=-1;msg='';return load(id==='retry')}
+ if(id==='offline'&&window.mksVideo206?.storage){p.d.close();await window.mksVideo206.storage();return}
+ if(id==='offline'){
+ const q=modal('Disponibilidade offline');q.body.textContent='Verificando…'
+ try{stats=await window.mksAcervoOffline206?.stats?.()||[];q.body.textContent=stats.map(x=>x.label+' · '+x.count+' de '+x.total).join('\n')||'Consulte o indicador de preparação offline em Configurações.';q.body.style.whiteSpace='pre-line'}catch{q.body.textContent='Verificação offline indisponível.'}return
+ }
+ if(id==='history'){const q=modal('Conferências nesta sessão');q.body.textContent=history.join('\n');q.body.style.whiteSpace='pre-line';return}
+ if(id.startsWith('g'))return details(groups[+id.slice(1)])
+ filter=id==='all'||filter===+id.slice(1)?-1:+id.slice(1);paint()
+ }
+ await load()
+}
+window.Marks248={edit,open,sync,receive:m=>receive(m)}
+document.addEventListener('click',e=>{if(e.target.closest?.('#security248'))void sync()})
+})()

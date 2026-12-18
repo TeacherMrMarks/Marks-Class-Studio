@@ -171,7 +171,7 @@ async function remoteVideoCommand237(c){if(!dialog?.open||!catalog)throw Error('
 
 window.mksVideo206={open,
  paths246:async()=>{await init();await refresh();if(!catalog)throw Error('Catálogo indisponível.');return tree210()},
- copy246:async(f,dest,choose)=>{
+ report248:async()=>{await init();return {local:catalog?.tracks||[],busy,read:async()=>(await api("list",{},false,"video",true)).tracks}},copy246:async(f,dest,choose)=>{
  if(mobile||busy)throw Error('Aguarde o envio de vídeo atual.')
  if(!navigator.onLine)throw Error('Conecte à internet e repita a cópia do vídeo.')
  if(!dest.length)throw Error('Selecione a pasta de destino.')
