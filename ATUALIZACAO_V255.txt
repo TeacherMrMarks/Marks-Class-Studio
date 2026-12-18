@@ -1,0 +1,33 @@
+MARKS CLASS STUDIO — V255 INCREMENTAL
+Base necessária: V254 Consolidada (com DJ e correção do controle remoto).
+Extraia este ZIP na raiz do repositório, substitua os arquivos de mesmo nome,
+faça commit e deploy normalmente. Atualize a Central e o aplicativo/PWA.
+Não é uma instalação completa; não substitua o repositório inteiro.
+
+1. Marks DJ Studio
+- Três canais lado a lado em telas largas: A, B e C, com discos animados quando
+  o respectivo áudio está tocando. Em telas estreitas, C ocupa uma linha compacta.
+- Painel de efeitos rápidos separado, ao alcance dos controles principais.
+- Engrenagem abre/fecha a configuração de transição e redução de volume;
+  barras identificadas, com unidades e valores numéricos.
+- Mantém seleção de pastas, transição curta A/B, parada do canal anterior,
+  efeitos independentes C e redução configurável da música durante a vinheta.
+- Biblioteca convencional, dados e chaves de preferências preservados.
+
+2. Marks Connect — câmera, foto e projeção
+- Dimensionamento pelo quadro de vídeo real e pela área visível, em retrato
+  ou paisagem, inclusive quando girado manualmente e em tela cheia.
+- Orientação automática e recuperação de transmissão sem trocar o microfone.
+- Orientação e dimensões ideais na abertura da câmera; sem forçar nova
+  resolução no iOS durante giro. Evita recorte via CSS.
+- Captura de foto a partir de todos os pixels do quadro recebido, com rotação
+  correspondente; galeria sem recorte e visualização de fotos em tela cheia.
+- A resolução do sensor/encoder e eventual recorte na origem dependem do
+  aparelho. Faixas pretas são normais quando as proporções diferem.
+
+3. Validação
+- Build de produção; verificações JavaScript.
+- Simulações de DJ (A/B, fade, C, redução, preferências), hierarquia e 120
+  combinações matemáticas do encaixe de vídeo/foto.
+- Pendente: teste físico no iPhone e no Chromebook; especialmente câmera
+  vertical, giro em transmissão, tela cheia e foto, nas duas orientações.

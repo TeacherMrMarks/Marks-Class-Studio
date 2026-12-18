@@ -2783,7 +2783,7 @@ function setupProfessionalV45(){
  setNav(false);trigger.focus({preventScroll:true});e.preventDefault();}});
  collapse.addEventListener('click',()=>setNav(false));
  $('v45Editor').onclick=()=>{setNav(false);};
- $('aula225Menu').onclick=async()=>{try{if(!(window as any).mksAula225){await import(/* @vite-ignore */ new URL('/aula-v225.js?release=V254',location.origin).href);}if(!(window as any).mksAula225)throw Error('Modo Aula indisponível. Confira os arquivos da atualização.');await (window as any).mksAula225.open();}catch(e){alert(e instanceof Error?e.message:String(e));}};
+ $('aula225Menu').onclick=async()=>{try{if(!(window as any).mksAula225){await import(/* @vite-ignore */ new URL('/aula-v225.js?release=V255',location.origin).href);}if(!(window as any).mksAula225)throw Error('Modo Aula indisponível. Confira os arquivos da atualização.');await (window as any).mksAula225.open();}catch(e){alert(e instanceof Error?e.message:String(e));}};
  $('v45Mount').onclick=openMontageV45;
  const libraryBtn=document.getElementById('v45Library') as HTMLButtonElement|null;
  const modelsBtn=document.getElementById('v45Models') as HTMLButtonElement|null;
@@ -3825,7 +3825,7 @@ let aulaKeys225:Key[]=[];
 // V158: diagnostic only; local counts and App-eligible counts are distinct.
 (window as any).mksActivityCounts158=()=>Object.fromEntries(['english','life-project','other'].map(s=>{const list=getLibrary().filter(a=>a.folderV66!=='documents'&&activitySubject131(a)===s);return [s,{local:uniqueCountV61(list),appEligible:uniqueCountV61(list.filter(a=>a.collection!=='reference'&&!a.blankDocumentV66)),pending:list.filter(a=>pending().includes(a.id)).length}];}));
 
-// V254 — snapshot of the existing queues. No reconciliation on inspection.
+// V255 — snapshot of the existing queues. No reconciliation on inspection.
 ;(window as any).report248=()=>{
  const school=readSchool135(),aux=auxPending(),manual=manualKeys().filter(k=>!k.deleted)
  const retry=async()=>{

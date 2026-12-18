@@ -241,7 +241,7 @@ window.addEventListener('online',()=>{if(folderDirty||dialog?.open&&mobile)void 
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(folderDirty||dialog?.open&&mobile)void reload(true);else void warmAudio217();}});if(mobile&&!preview)setInterval(()=>{if(dialog?.open&&!document.hidden&&!busy)void reload(true);},30000);
 // Contextual remote bridge for the actual library; never creates or copies media.
 const remoteFolderId237=f=>{let h=2166136261;for(const c of JSON.stringify(f))h=Math.imul(h^c.charCodeAt(0),16777619);return 'f'+(h>>>0).toString(16);};
-// V254: remote and DJ share a strict, read-only hierarchy. The ordinary player is unchanged.
+// V255: remote and DJ share a strict, read-only hierarchy. The ordinary player is unchanged.
 function browsePath254(f){return f.length&&roots.some(r=>r[0]===f[0])?[...f]:['Musics',...f];}
 function audioTree254(){return uniquePaths([...roots,...folderTree().map(browsePath254),...tracks.map(t=>browsePath254(t.folder))].flatMap(f=>f.map((_,i)=>f.slice(0,i+1)))).sort((a,b)=>a.join('/').localeCompare(b.join('/'),'pt-BR'));}
 let remotePath254=null;

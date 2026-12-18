@@ -41,7 +41,7 @@ export function setupScannerAdminV68(){const d=document.createElement('dialog');
  })
  const selected=new Set<string>(),clear=document.createElement('button')
  clear.textContent='Excluir selecionados';clear.disabled=true;clear.className='danger'
- const hint=document.createElement('small');hint.textContent='Marque apenas acessos antigos. A última abertura passa a ser registrada na V254, com precisão de até uma hora. Um convite vinculado mantém a autorização dos dispositivos.'
+ const hint=document.createElement('small');hint.textContent='Marque apenas acessos antigos. A última abertura passa a ser registrada na V255, com precisão de até uma hora. Um convite vinculado mantém a autorização dos dispositivos.'
  list.prepend(hint,clear)
  clear.onclick=async()=>{
  const ids=[...selected];if(!ids.length||!confirm('Excluir definitivamente '+ids.length+' acesso(s)? Esses dispositivos precisarão de nova autorização.'))return
