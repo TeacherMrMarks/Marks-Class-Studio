@@ -1,0 +1,7 @@
+V257 — atualização incremental sobre V255/V256.
+Inclui os arquivos da V256 fornecida (reconciliação de exclusões e câmera), com atualização das referências de versão, e DJ completo JS/CSS.
+DJ: três canais com transporte por ícones, seleção e progresso no C, parar todos no cabeçalho, efeitos rápidos preservados dentro dos ajustes. Mantém o motor de fade e redução de volume e as chaves de armazenamento existentes.
+Câmera: preenchimento proporcional por padrão, com opção Imagem inteira; preserva a recuperação vertical da V256. Preenchimento pode cortar bordas.
+Controle remoto: permite os botões do DJ sujeitos às proteções existentes.
+Aplicar os arquivos sobre o repositório existente, sem excluir outros arquivos. Fazer backup antes. Testar em Permalink e no endereço oficial; não limpar armazenamento local.
+Validação: sintaxe dos scripts principais verificada. Build completo, sincronização real, reprodução e câmera em dispositivos não testados neste ambiente.
