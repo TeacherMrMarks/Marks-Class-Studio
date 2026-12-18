@@ -22,6 +22,20 @@ export default async(req:Request)=>{
   }
   if(req.method!=='POST')return json({ok:false,error:'Método inválido'},405);
   const b=await req.json();
+  // V256: authenticated, read-only reconciliation. Confirm absence in all stores
+  // before the client can retire a legacy queue entry without a recoverable snapshot.
+  if(b.action==='inspect-256'){
+   if(!Array.isArray(b.ids)||!b.ids.length||b.ids.length>20||!b.ids.every(valid)||new Set(b.ids).size!==b.ids.length)return json({ok:false,error:'Lista de conferência inválida.'},400);
+   const states=[];
+   for(let i=0;i<b.ids.length;i+=5){
+    const batch=await Promise.all((b.ids.slice(i,i+5) as string[]).map(async id=>{
+     const [active,marker,copy,purged]=await Promise.all([store.getMetadata(id),deleted.getMetadata(id),trash.getMetadata('item/'+id),trash.getMetadata('purged/'+id)]);
+     return {id,active:active!==null,deleted:marker!==null,trash:copy!==null,purged:purged!==null};
+    }));
+    states.push(...batch);
+   }
+   return json({ok:true,protocol:256,states});
+  }
   if(b.action==='seed-complete'){await trash.setJSON('migration/recovery-v33',{done:true});return json({ok:true});}
   const id=b.id;if(!valid(id))return json({ok:false,error:'ID inválido'},400);
   const key='item/'+id;const existing=await trash.get(key,{type:'json'});const purged=await trash.get('purged/'+id,{type:'json'});
