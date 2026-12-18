@@ -52,3 +52,10 @@ dialog.mks-dj254.dj254-full[open]{width:100vw!important;height:100dvh!important;
 .mks-dj254 [hidden]{display:none!important}
 @media(max-width:600px){dialog.mks-dj254[open]{padding:7px!important}.mks-dj254 .dj254-decks{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.mks-dj254 .dj254-C{grid-column:1/-1;display:grid;grid-template-columns:76px minmax(0,1fr) minmax(0,1fr);align-items:center}.mks-dj254 .dj254-C .dj255-deckhead,.mks-dj254 .dj254-C .dj254-track,.mks-dj254 .dj254-C small{grid-column:1/-1}.mks-dj254 .dj254-C .dj255-platter{grid-row:4/6;grid-column:1}.mks-dj254 .dj254-C .dj254-number{grid-column:2/-1}.mks-dj254 .dj254-C .dj255-disc{width:64px}.mks-dj254 .dj254-settings{grid-template-columns:1fr}.mks-dj254 .dj254-deck{padding:6px}}
 @media(max-height:560px) and (min-width:601px){.mks-dj254 .dj255-disc{width:62px}.mks-dj254 .dj254-deck{gap:2px;padding:5px}.mks-dj254 .dj254-pads{max-height:62px}}
+
+/* V257: uniform icon transports; quick effects remain available in settings. */
+.mks-dj254 .dj255-transport button{display:grid;place-items:center;min-width:0;white-space:nowrap!important;padding:4px!important}
+.mks-dj254 .dj255-transport svg{display:block;pointer-events:none}
+.mks-dj254 .dj257-stopall{background:#793a43!important;border-color:#a66a73!important;white-space:nowrap}
+.mks-dj254 .dj254-settings[hidden],.mks-dj254 .dj255-actions button[hidden],.mks-dj254 .dj254-main[hidden]{display:none!important}
+.mks-dj254 .dj254-settings .dj255-padstrip{grid-column:1/-1}
