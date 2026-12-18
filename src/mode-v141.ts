@@ -3,9 +3,11 @@ const path141='/.netlify/functions/scanner-v68';
 const deviceKey='mks-device-v142',adminKey141='mks-mode-v141-admin',candidateKey143='mks-device-candidate143',lockedKey143='mks-app-locked143';
 const valid=(v:string)=>/^[a-f0-9]{64}$/.test(v);
 export const fromApp141=()=>new URLSearchParams(location.search).get('modo')==='central';
-export function adminEntered141(){try{return sessionStorage.getItem(adminKey141)==='1';}catch{return false;}}
-export function markAdmin141(){try{sessionStorage.setItem(adminKey141,'1');}catch{}}
-export function clearAdmin142(){try{sessionStorage.removeItem(adminKey141);}catch{}}
+// V260: retain the local Central-entry marker across a browser restart.
+// This is only a local navigation marker; it is not a server credential.
+export function adminEntered141(){try{return sessionStorage.getItem(adminKey141)==='1'||localStorage.getItem(adminKey141)==='1';}catch{return false;}}
+export function markAdmin141(){try{sessionStorage.setItem(adminKey141,'1');localStorage.setItem(adminKey141,'1');}catch{}}
+export function clearAdmin142(){try{sessionStorage.removeItem(adminKey141);localStorage.removeItem(adminKey141);}catch{}}
 export function chooseAccess142(warning=false){location.replace('/?modo=acesso'+(warning?'&saida=pendente':''));}
 export function lockApp143(){try{const t=token141();if(t)localStorage.setItem(candidateKey143,t);sessionStorage.removeItem(deviceKey);localStorage.removeItem(deviceKey);localStorage.setItem(lockedKey143,'1');}catch{}}
 function token141(){try{const t=localStorage.getItem(deviceKey)||sessionStorage.getItem(deviceKey)||'';return valid(t)?t:'';}catch{return '';}}

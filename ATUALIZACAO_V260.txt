@@ -1,0 +1,15 @@
+V260 — pacote incremental sobre a V259.
+
+Alterações incluídas:
+- Novo Service Worker central V260, com preparação do shell via Cache Storage e ativação somente após o manifesto e os arquivos essenciais serem baixados.
+- O cache da versão anterior é preservado enquanto a nova instalação não for concluída; a limpeza do cache antigo ocorre somente na ativação do novo worker.
+- Registro do Service Worker central sem depender de navigator.onLine, permitindo que o navegador reutilize o worker já instalado após reiniciar sem conexão.
+- Prova local de acesso offline e marcador de entrada na Central persistidos entre reinicializações, mantendo validade máxima de 24 horas e limpeza no logout.
+- Manifesto de build passa a incluir o novo Service Worker e o pacote ZIP usa a referência de release V260.
+- Versão do aplicativo atualizada para V260.
+
+Limitações / validações pendentes:
+- Não foi possível executar npm run build porque node_modules não está presente neste ambiente.
+- Não há credenciais/conexão com o Supabase para inspecionar os conteúdos reais dos dois conflitos de questões. Nenhuma questão ou fila foi apagada ou reconciliada automaticamente.
+- Não foram executados testes em Netlify, Chromebook gerenciado, iPhone 11 ou domínio oficial.
+- A preparação automática de atividades e mídias já existente foi preservada; a validação integral depende de ambiente publicado e dos dispositivos reais.
