@@ -70,7 +70,7 @@ import './page-borders-v147.css';
 import {setupNotes,orderNoteNavigation,readNotes,mergeNotes,noteRows,NOTES_KEY,type StudioNote} from './notes-v53';
 import {createWorkspaceSyncV55,type WorkspaceRecordV55} from './sync-v55';
 import {activityTypeV51,identityV51,identityAttributesV51,identityBadgesV51,identityTextV51,decorateV51,foldV51} from './identity-v51';
-import { diagnostic250, allowRetry250, centralFetch204, changePassword, signOut, accountEmail, verifySessionV90, renewSessionV90, startKeepSession115 } from './auth';
+import { centralFetch204, changePassword, signOut, accountEmail, verifySessionV90, renewSessionV90, startKeepSession115 } from './auth';
 import { pedagogicalModels } from './pedagogical';
 import { dataStorage, flushStorage } from './storage';
 import html2canvas from 'html2canvas';
@@ -447,7 +447,7 @@ app.innerHTML = `
   </div>
 </div>
 <dialog id="pageBorderDialog" class="modal small-modal"><div class="modal-head"><div><strong>Bordas da página</strong><small>Opcional • dentro da área de impressão</small></div><button data-close="pageBorderDialog" aria-label="Fechar">✕</button></div><form id="pageBorderForm" class="ai-form"><label class="check-line"><input id="pageBorderEnabled" type="checkbox"> Inserir borda</label><div class="form-row"><label>Espessura (pt)<input id="pageBorderWidth" type="number" min="0.25" max="6" step="0.25" value="1" required></label><label>Estilo<select id="pageBorderStyle"><option value="solid">Contínua</option><option value="double">Dupla</option><option value="dashed">Tracejada</option><option value="dotted">Pontilhada</option></select></label></div><div class="form-row"><label>Cor<input id="pageBorderColor" type="color" value="#222222"></label><label>Distância do texto (mm)<input id="pageBorderGap" type="number" min="0" max="8" step="0.5" value="2" required></label></div><label>Aplicar a<select id="pageBorderScope"><option value="all">Todas as páginas</option><option value="current">Somente esta página</option></select></label><div id="pageBorderSample" aria-label="Prévia da borda"><div>Prévia</div></div><button class="btn" type="submit">Aplicar</button></form></dialog>
-<dialog id="globalSettingsDialog" class="modal small-modal"><div class="modal-head"><strong>Configurações da plataforma</strong><button data-close="globalSettingsDialog">✕</button></div><div class="pdf-options"><button type="button" id="security248" class="btn">Segurança e Sincronização</button><label class="v45-theme-field">Tema Professional<select id="v45Theme"><option value="blue">Azul Professional</option><option value="teal">Verde Petroleum</option><option value="graphite">Graphite Premium</option><option value="legacy">Temas anteriores</option></select></label><button id="appearanceBtn" type="button">Aparência e cores (temas anteriores)</button><button id="backupExportBtn">Exportar backup completo (local + nuvem)</button><small>O completo inclui dados remotos quando confirmados. O local protege o que está neste navegador, mesmo sem conexão. Cópias de trabalho são rascunhos de recuperação.</small><button id="backupImportBtn">Importar backup</button><button id="activityTrashBtn" type="button">Lixeira</button><button id="syncDiagnosticV68" type="button">Conferir dados da nuvem</button><input id="backupInput" type="file" accept=".json,application/json" hidden><button id="passwordBtn">Alterar minha senha</button><button id="manageQuestionFilters">Categorias do banco de questões</button><label class="autosave-field">Intervalo de salvamento<select id="autosaveInterval"><option value="5">5 segundos</option><option value="10">10 segundos</option><option value="15">15 segundos</option><option value="20">20 segundos</option><option value="30">30 segundos</option><option value="45">45 segundos</option><option value="60">1 minuto</option><option value="120">2 minutos</option><option value="180">3 minutos</option><option value="300">5 minutos</option><option value="600">10 minutos</option></select><small>Sincronização automática das pendências neste intervalo; salvamento local rápido independente da nuvem. Também salva ao trocar de documento.</small></label><label><input type="checkbox" id="keepSession115"> Manter sessão conectada neste dispositivo<small>Renova a sessão quando possível, sem guardar sua senha.</small></label><button id="logoutBtn">Sair da conta</button></div><div class="ai-status" id="accountLabel"></div><div class="ai-status" id="backupStatus" aria-live="polite"></div></dialog>
+<dialog id="globalSettingsDialog" class="modal small-modal"><div class="modal-head"><strong>Configurações da plataforma</strong><button data-close="globalSettingsDialog">✕</button></div><div class="pdf-options"><label class="v45-theme-field">Tema Professional<select id="v45Theme"><option value="blue">Azul Professional</option><option value="teal">Verde Petroleum</option><option value="graphite">Graphite Premium</option><option value="legacy">Temas anteriores</option></select></label><button id="appearanceBtn" type="button">Aparência e cores (temas anteriores)</button><button id="backupExportBtn">Exportar backup completo (local + nuvem)</button><small>O completo inclui dados remotos quando confirmados. O local protege o que está neste navegador, mesmo sem conexão. Cópias de trabalho são rascunhos de recuperação.</small><button id="backupImportBtn">Importar backup</button><button id="activityTrashBtn" type="button">Lixeira</button><button id="syncDiagnosticV68" type="button">Conferir dados da nuvem</button><input id="backupInput" type="file" accept=".json,application/json" hidden><button id="passwordBtn">Alterar minha senha</button><button id="manageQuestionFilters">Categorias do banco de questões</button><label class="autosave-field">Intervalo de salvamento<select id="autosaveInterval"><option value="5">5 segundos</option><option value="10">10 segundos</option><option value="15">15 segundos</option><option value="20">20 segundos</option><option value="30">30 segundos</option><option value="45">45 segundos</option><option value="60">1 minuto</option><option value="120">2 minutos</option><option value="180">3 minutos</option><option value="300">5 minutos</option><option value="600">10 minutos</option></select><small>Sincronização automática das pendências neste intervalo; salvamento local rápido independente da nuvem. Também salva ao trocar de documento.</small></label><label><input type="checkbox" id="keepSession115"> Manter sessão conectada neste dispositivo<small>Renova a sessão quando possível, sem guardar sua senha.</small></label><button id="logoutBtn">Sair da conta</button></div><div class="ai-status" id="accountLabel"></div><div class="ai-status" id="backupStatus" aria-live="polite"></div></dialog>
 <dialog id="pedagogicalDialog" class="modal wide-modal"><div class="modal-head"><div><strong>Modelos pedagógicos</strong><small>Estruturas editáveis • sem IA</small></div><button data-close="pedagogicalDialog">✕</button></div><div class="library-tools"><select id="pedComponent"><option value="english">Língua Inglesa</option><option value="life-project">Projeto de Vida</option></select><select id="pedGrade"><option>1º Ano EMTI</option><option>2º Ano EMTI</option><option>3º Ano EMTI</option><option>1º Ano EM</option><option>2º Ano EM</option><option>3º Ano EM</option></select></div><div id="pedModels" class="model-grid"></div></dialog>
 <dialog id="passwordDialog" class="modal small-modal"><div class="modal-head"><strong>Alterar minha senha</strong><button data-close="passwordDialog">✕</button></div><form id="passwordForm" class="ai-form"><label>Senha atual<input id="currentPassword" type="password" autocomplete="current-password" required></label><label>Nova senha (6 a 12 caracteres)<input id="newPassword" type="password" minlength="6" maxlength="12" autocomplete="new-password" required></label><label>Confirmar nova senha<input id="confirmPassword" type="password" minlength="6" maxlength="12" autocomplete="new-password" required></label><small>Prefira 12 caracteres, sem sequências fáceis.</small><button id="passwordSubmit" class="btn primary" type="submit">Alterar senha</button><div id="passwordStatus" aria-live="polite"></div></form></dialog>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -461,7 +461,7 @@ app.innerHTML = `
 <dialog id="tableEditDialog" class="modal small-modal"><div class="modal-head"><strong>Editar tabela</strong><button data-close="tableEditDialog">✕</button></div><div class="ai-form"><div class="table-actions"><button data-table-action="row+">Adicionar linha</button><button data-table-action="row-">Excluir linha</button><button data-table-action="col+">Adicionar coluna</button><button data-table-action="col-">Excluir coluna</button><button data-table-action="merge">Mesclar com célula à direita</button><button data-table-action="split">Dividir célula</button><button data-table-action="border">Bordas / sem bordas</button><button data-table-action="borderstyle">Estilo das bordas</button><button data-table-action="halign">Alinhamento horizontal</button><button data-table-action="width">Largura da coluna</button><button data-table-action="height">Altura da linha</button><button data-table-action="fill">Cor da célula</button><button data-table-action="valign">Alinhamento vertical</button><button data-table-action="delete">Excluir tabela</button></div></div></dialog>
 <dialog id="modelsDialog" class="modal"><div class="modal-head"><div><strong>Modelos</strong><small>Estruturas prontas e layouts salvos</small></div><button data-close="modelsDialog">✕</button></div><div class="modal-actions"><button id="pedEnglish">Modelos de Língua Inglesa</button><button id="pedLife">Modelos de Projeto de Vida</button></div><div id="modelsList" class="model-grid"></div><div class="modal-actions"><button class="btn primary" id="saveLayoutModelBtn">Salvar layout atual</button><button class="btn" data-close="modelsDialog">Fechar</button></div></dialog>
 
-<dialog id="imageBankDialog" class="modal wide-modal"><div class="modal-head"><div><strong>Biblioteca de Imagens</strong><small>Imagens reutilizáveis</small></div><button data-close="imageBankDialog">✕</button></div><div class="image-bank-tools"><label class="import249">Importar imagens<input hidden id="imageBankUpload" type="file" accept="image/*" multiple /></label><input type="search" autocomplete="off" placeholder="Pesquisar na biblioteca" id="search249"><div class="web-image-search"><input id="webImageQuery" placeholder="Tema para pesquisar imagens" /><button id="openGoogleImagesBtn" class="btn">Pesquisar no Google Imagens</button></div></div><div id="imageBankList" class="image-grid"></div></dialog>
+<dialog id="imageBankDialog" class="modal wide-modal"><div class="modal-head"><div><strong>Biblioteca de Imagens</strong><small>Imagens reutilizáveis</small></div><button data-close="imageBankDialog">✕</button></div><div class="image-bank-tools"><input id="imageBankUpload" type="file" accept="image/*" multiple /><div class="web-image-search"><input id="webImageQuery" placeholder="Tema para pesquisar imagens" /><button id="openGoogleImagesBtn" class="btn">Pesquisar no Google Imagens</button></div></div><div id="imageBankList" class="image-grid"></div><div class="modal-actions"><button class="btn" data-close="imageBankDialog">Fechar</button></div></dialog>
 
 <dialog id="aiMenuDialog" class="modal small-modal"><div class="modal-head"><strong>Assistente IA</strong><button data-close="aiMenuDialog">✕</button></div><div class="pdf-options"><button id="openAiRibbonBtn">Criar atividade / gerar questões</button><button id="aiRewriteBtn">Melhorar texto selecionado</button><button id="aiSimilarBtn">Criar questão semelhante à seleção</button><button id="aiAdaptBtn">Adaptar dificuldade da seleção</button><button id="aiKeyBtn">Gerar gabarito do documento</button><button id="aiImportBtn">Reconstruir arquivo importado</button></div><div class="ai-status">A IA exige uma chave OPENAI_API_KEY no Netlify.</div></dialog>
 <dialog id="saveDialog" class="modal small-modal"><div class="modal-head"><strong id="saveDialogTitle">Salvar atividade</strong><button data-close="saveDialog">✕</button></div><form id="saveForm" class="ai-form"><label>Nome no acervo<input id="saveName" required maxlength="180" /></label><label>Componente<select id="saveComponent"><option value="none">Sem componente</option><option value="english">Língua Inglesa</option><option value="life-project">Projeto de Vida</option></select></label><label>Série / turma (opcional)<input id="saveGrade" placeholder="Deixe em branco se não se aplicar" /></label><label>Salvar em<select id="saveFolderV66"><option value="activity">Minhas atividades</option><option value="documents">Meus documentos</option></select></label><div class="ai-status">O nome do acervo é independente do título impresso.</div><div class="modal-actions"><button type="button" class="btn" data-close="saveDialog">Cancelar</button><button class="btn primary" id="saveConfirm" type="submit">Salvar</button></div></form></dialog>
@@ -2274,8 +2274,7 @@ const openModels=()=>{renderModels();showDialog('modelsDialog');};
 $('saveLayoutModelBtn').addEventListener('click',()=>{const name=prompt('Nome para este modelo de layout:','Meu modelo');if(!name)return;const p=activePage();if(!p)return;const list=getLayoutModels();list.unshift({id:newId(),name,component:activity.component,orientation:p.orientation,columns:p.columns,pageCount:activity.pages.length,margins:{...activity.margins},showPageNumbers:activity.showPageNumbers,showPersonalLogo:activity.showPersonalLogo});dataStorage.setItem(LAYOUT_MODELS_KEY,JSON.stringify(list));void queueAux('model',list[0]);toast('Modelo salvo.');renderModels();});
 
 // Banco de imagens
-const imageSignals250=new Map<string,AbortSignal>()
-const saveRemoteImage=async(item:ImageBankItem)=>{try{const r=await centralFetch204('/.netlify/functions/save-image',{method:'POST',signal:imageSignals250.get(item.id),headers:{'Content-Type':'application/json'},body:JSON.stringify(item)});return await cloudAckV57(r,'save-image');}catch{return false;}};let imageBankCache:ImageBankItem[]=[];
+const saveRemoteImage=async(item:ImageBankItem)=>{try{const r=await centralFetch204('/.netlify/functions/save-image',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(item)});return await cloudAckV57(r,'save-image');}catch{return false;}};let imageBankCache:ImageBankItem[]=[];
 function mergeImages244(remote:ImageBankItem[],local:ImageBankItem[]){
  const deleted=new Set(imageDeleted()),pendingIds=new Set(imagePending())
  const map=new Map<string,ImageBankItem>()
@@ -2289,23 +2288,6 @@ function mergeImages244(remote:ImageBankItem[],local:ImageBankItem[]){
 }
 const mergeRemoteImages=async()=>{if(!navigator.onLine)return getImageBank();try{const remote=await getCloud<ImageBankItem>('list-images');const merged=mergeImages244(remote,getImageBank()).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));setImageBank(merged);return merged;}catch{return getImageBank();}};
 let path244='',list244=false
-let search249='',size249='190',sort249='recent'
-try{list244=localStorage.getItem('mks249-layout')==='list';size249=localStorage.getItem('mks249-size')||'190'}catch{}
-function preview249(items:ImageBankItem[],index:number){
- const d=document.createElement('dialog'),image=new Image(),area=document.createElement('div'),tools=document.createElement('div'),name=document.createElement('strong')
- d.className='preview249';d.append(name,area,tools);area.append(image)
- let zoom=1
- function paint(delta=0){index=(items.length+index+delta)%items.length;const item=items[index];name.textContent=(index+1)+' / '+items.length+' · '+item.name;image.src=item.dataUrl;image.alt=item.name;image.style.width=100*zoom+'%';image.style.height=100*zoom+'%'}
- function action(text:string,fn:()=>void){const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=fn;if(text!=='Inserir')b.dataset.nav249='1';tools.append(b)}
- function go(delta:number){zoom=1;paint(delta)}
- action('‹',()=>go(-1));action('›',()=>go(1));action('−',()=>{zoom=Math.max(.5,zoom-.25);paint()});action('+',()=>{zoom=Math.min(5,zoom+.25);paint()})
- action('Tela cheia',()=>{if(document.fullscreenElement===d)void document.exitFullscreen();else void d.requestFullscreen?.().catch(()=>toast('Use F11 para ampliar.'))})
- action('Inserir',()=>{d.close();addFloatingImage(items[index].dataUrl,items[index].name);closeDialog('imageBankDialog')})
- action('Projetar',()=>slides244([items[index]]));action('×',()=>d.close())
- d.onclose=()=>d.remove();d.onkeydown=e=>{if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)}
- document.body.append(d);paint();d.showModal()
-}
-
 const selected244=new Set<string>()
 const extraFolders244=new Set<string>()
 function folders244(){
@@ -2334,37 +2316,11 @@ function paintImageBank(){
  const select=document.createElement('select');select.style.maxWidth='220px';select.setAttribute('aria-label','Pasta de imagens')
  for(const path of folders244())select.add(new Option(path||'Todas as imagens',path))
  select.value=path244;select.onchange=()=>{path244=select.value;paintImageBank()};bar.append(select)
- const rows=imageBankCache.filter(i=>(!path244||i.folder244===path244||i.folder244?.startsWith(path244+'/'))&&i.name.toLocaleLowerCase().includes(search249.toLocaleLowerCase()))
- const stamp=(x:any)=>String(x.edited244||x.updatedAt||x.createdAt||'')
- rows.sort((a,b)=>sort249==='name'?a.name.localeCompare(b.name,'pt-BR',{numeric:true}):sort249==='old'?stamp(a).localeCompare(stamp(b)):stamp(b).localeCompare(stamp(a)))
- for(const [label,choices,value] of [['Ordenar',[['recent','Mais recentes'],['old','Mais antigas'],['name','Nome A–Z']],sort249],['Miniaturas',[['150','Pequenas'],['190','Médias'],['270','Grandes']],size249]] as const){
- const menu=document.createElement('select');menu.ariaLabel=label;menu.title=label
- for(const [key,title] of choices)menu.add(new Option(title,key))
- menu.value=value;menu.onchange=()=>{if(label==='Ordenar')sort249=menu.value;else{size249=menu.value;try{localStorage.setItem('mks249-size',size249)}catch{}}paintImageBank()}
- if(label==='Ordenar'||!list244)bar.append(menu)
- }
- 
- const count=document.createElement('small'),update=()=>{count.textContent=rows.length+' imagens · '+selected244.size+' selecionadas';for(const x of bar.querySelectorAll<HTMLButtonElement>('[data-batch249]'))x.hidden=!selected244.size}
- function action(host:HTMLElement,t:string,fn:()=>void){const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=fn
- if(['Limpar','Mover para cá'].includes(t))b.dataset.batch249='1'
- if(t!=='Excluir'&&t!=='Mover para cá'&&t!=='Inserir'&&t!=='+ Pasta')b.dataset.nav249='1'
- if(t==='Visualizar')b.dataset.view249='1'
- const symbols:Record<string,string>={"Inserir": "<!-- @license lucide-static v1.94.0 - ISC --><svg  class=\"lucide lucide-image-plus\"  xmlns=\"http://www.w3.org/2000/svg\"  width=\"24\"  height=\"24\"  viewBox=\"0 0 24 24\"  fill=\"none\"  stroke=\"currentColor\"  stroke-width=\"2\"  stroke-linecap=\"round\"  stroke-linejoin=\"round\">  <path d=\"M16 5h6\" />  <path d=\"M19 2v6\" />  <path d=\"M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5\" />  <path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\" />  <circle cx=\"9\" cy=\"9\" r=\"2\" /></svg>", "Visualizar": "<!-- @license lucide-static v1.94.0 - ISC --><svg  class=\"lucide lucide-eye\"  xmlns=\"http://www.w3.org/2000/svg\"  width=\"24\"  height=\"24\"  viewBox=\"0 0 24 24\"  fill=\"none\"  stroke=\"currentColor\"  stroke-width=\"2\"  stroke-linecap=\"round\"  stroke-linejoin=\"round\">  <path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\" />  <circle cx=\"12\" cy=\"12\" r=\"3\" /></svg>", "Projetar": "<!-- @license lucide-static v1.94.0 - ISC --><svg  class=\"lucide lucide-presentation\"  xmlns=\"http://www.w3.org/2000/svg\"  width=\"24\"  height=\"24\"  viewBox=\"0 0 24 24\"  fill=\"none\"  stroke=\"currentColor\"  stroke-width=\"2\"  stroke-linecap=\"round\"  stroke-linejoin=\"round\">  <path d=\"M2 3h20\" />  <path d=\"M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3\" />  <path d=\"m7 21 5-5 5 5\" /></svg>", "Excluir": "<!-- @license lucide-static v1.94.0 - ISC --><svg  class=\"lucide lucide-trash-2\"  xmlns=\"http://www.w3.org/2000/svg\"  width=\"24\"  height=\"24\"  viewBox=\"0 0 24 24\"  fill=\"none\"  stroke=\"currentColor\"  stroke-width=\"2\"  stroke-linecap=\"round\"  stroke-linejoin=\"round\">  <path d=\"M10 11v6\" />  <path d=\"M14 11v6\" />  <path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\" />  <path d=\"M3 6h18\" />  <path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\" /></svg>"}
- if(host!==bar&&symbols[t]){b.title=t;b.ariaLabel=t;b.innerHTML=symbols[t];if(t==='Excluir')b.className='del249'}
- host.append(b)}
- if(path244)action(bar,'Excluir pasta',async()=>{
- if(importing250)return toast('Aguarde ou cancele a importação antes de excluir a pasta.')
- const p=path244,inside=(v:string)=>v===p||v.startsWith(p+'/')
- const items=getImageBank(),rows=items.filter(i=>inside(i.folder244||'')),subs=folders244().filter(x=>x!==p&&inside(x)).length
- if(!confirm('Excluir '+p+'? '+rows.length+' imagem(ns) e '+subs+' subpasta(s). Exclusão definitiva, inclusive na nuvem ao sincronizar.'))return
- for(const i of rows){markImageDeleted(i.id);selected244.delete(i.id)}
- imageBankCache=items.filter(i=>!inside(i.folder244||''));setImageBank(imageBankCache)
- for(const v of extraFolders244)if(inside(v))extraFolders244.delete(v)
- path244=p.split('/').slice(0,-1).join('/');paintImageBank()
- if(!navigator.onLine||!await flushImages())toast('Exclusão local. Confirmação da nuvem pendente.')
- })
+ const rows=imageBankCache.filter(i=>!path244||i.folder244===path244||i.folder244?.startsWith(path244+'/'))
+ const count=document.createElement('small'),update=()=>count.textContent=rows.length+' imagens · '+selected244.size+' selecionadas'
+ function action(host:HTMLElement,t:string,fn:()=>void){const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=fn;host.append(b)}
  action(bar,'+ Pasta',()=>{const name=prompt('Nome da pasta em '+(path244||'Biblioteca'))?.trim();if(!name||name.includes('/'))return;path244=path244?path244+'/'+name:name;extraFolders244.add(path244);paintImageBank()})
- action(bar,list244?'Grade':'Lista',()=>{list244=!list244;try{localStorage.setItem('mks249-layout',list244?'list':'grid')}catch{}paintImageBank()})
+ action(bar,list244?'Grade':'Lista',()=>{list244=!list244;paintImageBank()})
  action(bar,'Selecionar todas',()=>{rows.forEach(i=>selected244.add(i.id));paintImageBank()})
  action(bar,'Limpar',()=>{selected244.clear();paintImageBank()})
  action(bar,'Mover para cá',async()=>{
@@ -2374,55 +2330,38 @@ function paintImageBank(){
  selected244.clear();imageBankCache=merged;paintImageBank();if(navigator.onLine)await flushImages()
  })
  action(bar,'Apresentar',()=>slides244(selected244.size?imageBankCache.filter(i=>selected244.has(i.id)):rows))
- bar.append(count);update();mount.replaceChildren();mount.style.setProperty('grid-template-columns',list244?'1fr':'repeat(auto-fill,minmax(min(100%,'+size249+'px),1fr))','important');mount.classList.toggle('list249',list244);mount.style.setProperty('--h249',Math.round(Number(size249)*.61)+'px')
+ bar.append(count);update();mount.replaceChildren();mount.style.gridTemplateColumns=list244?'1fr':''
  for(const i of rows){
  const card=document.createElement('article'),img=new Image(),detail=document.createElement('div'),name=document.createElement('strong'),check=document.createElement('input'),buttons=document.createElement('div')
- card.className='image-card';img.src=i.dataUrl;img.alt=i.name;img.loading='lazy';img.onclick=()=>preview249(rows,rows.indexOf(i))
+ card.className='image-card';img.src=i.dataUrl;img.alt=i.name;img.loading='lazy';img.onclick=()=>slides244([i])
  if(list244){card.style.cssText='display:flex;align-items:center;gap:12px';img.style.cssText='width:86px;height:68px;object-fit:contain'}
  check.type='checkbox';check.checked=selected244.has(i.id);check.setAttribute('aria-label','Selecionar '+i.name);check.onchange=()=>{check.checked?selected244.add(i.id):selected244.delete(i.id);update()}
  name.textContent=i.name;buttons.className='card-actions'
- action(buttons,'Visualizar',()=>preview249(rows,rows.indexOf(i)))
  action(buttons,'Inserir',()=>{addFloatingImage(i.dataUrl,i.name);closeDialog('imageBankDialog')})
  action(buttons,'Projetar',()=>slides244([i]))
  action(buttons,'Excluir',async()=>{if(!confirm('Excluir esta imagem do banco?'))return;markImageDeleted(i.id);selected244.delete(i.id);imageBankCache=getImageBank().filter(x=>x.id!==i.id);setImageBank(imageBankCache);paintImageBank();if(navigator.onLine)await flushImages()})
- name.title=i.name;const folder=document.createElement('small');folder.textContent=i.folder244||'Raiz';detail.append(name,folder,buttons);card.append(check,img,detail);mount.append(card)
+ detail.append(check,name,document.createElement('br'),document.createTextNode(i.folder244||'Raiz'),buttons);card.append(img,detail);mount.append(card)
  }
 }
-$<HTMLInputElement>('search249').oninput=e=>{search249=(e.target as HTMLInputElement).value;paintImageBank()}
-async function openImages244(){search249='';$<HTMLInputElement>('search249').value=''
+async function openImages244(){
  showDialog('imageBankDialog');selected244.clear();path244='';imageBankCache=await mergeRemoteImages();paintImageBank()
 }
 $('imageBankBtn').addEventListener('click',openImages244)
-let importing250=false
 async function importImages244(files:File[],dest?:string,choose=(window as any).batch242()){
  let copied=''
- if(importing250)throw Error('Aguarde ou cancele o lote de imagens atual.')
- const job=dest===undefined&&files.length?(window as any).batch250($('imageBankDialog'),'Imagens',files.length):null
- importing250=true
- const target=dest??path244
- let pos=0
- try{for(const f of files){
- if(job?.signal.aborted)break
- job?.step(++pos)
+ for(const f of files){
  if(!f.type.startsWith('image/'))continue
- const folder=target,ext=f.name.match(/\.[^.]+$/)?.[0]||'',base=ext?f.name.slice(0,-ext.length):f.name
+ const folder=dest??path244,ext=f.name.match(/\.[^.]+$/)?.[0]||'',base=ext?f.name.slice(0,-ext.length):f.name
  const decision=await choose(base,getImageBank().filter(i=>(i.folder244||'')===folder).map(i=>({name:i.name.replace(/\.[^.]+$/,''),row:i})))
- if(!decision||job?.signal.aborted)continue
+ if(!decision)continue
  const item={id:newId(),name:decision.name+ext,folder244:folder,dataUrl:await fileToDataUrl(f),createdAt:nowIso()}
- if(job?.signal.aborted)break
  const data=getImageBank().map(i=>i.id===decision.old?.row.id?{...i,edited244:nowIso(),name:decision.copy+(i.name.match(/\.[^.]+$/)?.[0]||'')}:i)
  copied=item.id;imageBankCache=[item,...data];setImageBank(imageBankCache);markImagePending(item.id,true)
  if(decision.old)markImagePending(decision.old.row.id,true)
  if(dest===undefined)paintImageBank()
- if(job){
- if(navigator.onLine){imageSignals250.set(item.id,job.signal);try{await flushImages()}finally{imageSignals250.delete(item.id)}}
- if(job.signal.aborted&&imagePending().includes(item.id)){markImagePending(item.id,false);imageBankCache=getImageBank().filter(x=>x.id!==item.id);setImageBank(imageBankCache);paintImageBank();break}
- job.done++
  }
- }
- if(!job&&navigator.onLine)await flushImages()
+ if(navigator.onLine)await flushImages()
  return copied
- }finally{importing250=false;if(job)toast(job.finish()+' Importação local. '+imagePending().length+' envio(s) pendente(s) na biblioteca.')}
 }
 $<HTMLInputElement>('imageBankUpload').onchange=async e=>{const input=e.target as HTMLInputElement;const files=[...(input.files||[])];input.value='';try{await importImages244(files)}catch(err){toast(String(err))}}
 ;(window as any).documents246={
@@ -2783,7 +2722,7 @@ function setupProfessionalV45(){
  setNav(false);trigger.focus({preventScroll:true});e.preventDefault();}});
  collapse.addEventListener('click',()=>setNav(false));
  $('v45Editor').onclick=()=>{setNav(false);};
- $('aula225Menu').onclick=async()=>{try{if(!(window as any).mksAula225){await import(/* @vite-ignore */ new URL('/aula-v225.js?release=V255',location.origin).href);}if(!(window as any).mksAula225)throw Error('Modo Aula indisponível. Confira os arquivos da atualização.');await (window as any).mksAula225.open();}catch(e){alert(e instanceof Error?e.message:String(e));}};
+ $('aula225Menu').onclick=async()=>{try{if(!(window as any).mksAula225){await import(/* @vite-ignore */ new URL('/aula-v225.js?release=V246',location.origin).href);}if(!(window as any).mksAula225)throw Error('Modo Aula indisponível. Confira os arquivos da atualização.');await (window as any).mksAula225.open();}catch(e){alert(e instanceof Error?e.message:String(e));}};
  $('v45Mount').onclick=openMontageV45;
  const libraryBtn=document.getElementById('v45Library') as HTMLButtonElement|null;
  const modelsBtn=document.getElementById('v45Models') as HTMLButtonElement|null;
@@ -2962,7 +2901,6 @@ let workspaceHistoryRaw113:string|null|undefined,workspaceHistory113:unknown;fun
 let workspaceSnapshotCache113:{draftRaw:string;montageRaw:string;prefsRaw:string;history:unknown;appearance:string|null;professionalTheme:string|null;payload:unknown}|undefined;
 function workspaceSnapshot113(){const draftRaw=compactJson(activity),montageRaw=JSON.stringify(v45Montage),preferences=localPrefs(),prefsRaw=JSON.stringify(preferences),history=readWorkspaceHistory113(),appearance=localStorage.getItem('mks-appearance-v29'),professionalTheme=localStorage.getItem('mks-professional-theme-v45');const c=workspaceSnapshotCache113;if(c&&c.draftRaw===draftRaw&&c.montageRaw===montageRaw&&c.prefsRaw===prefsRaw&&c.history===history&&c.appearance===appearance&&c.professionalTheme===professionalTheme)return c.payload;const payload={draft:JSON.parse(draftRaw),montage:JSON.parse(montageRaw),preferences,appearance,professionalTheme,history};workspaceSnapshotCache113={draftRaw,montageRaw,prefsRaw,history,appearance,professionalTheme,payload};return payload;}
 const workspaceSyncV55=createWorkspaceSyncV55({storage:dataStorage,flush:flushStorage,sanitize:backupHtml,readNotes:()=>readNotes(dataStorage,backupHtml),mergeNotes:rows=>mergeNotes(dataStorage,rows,backupHtml,true),snapshot:workspaceSnapshot113});
-;(window as any).ownerFetch250=centralFetch204
 let renewing122=false;let initialRead126=false;let sessionIssue126=false;let retryCount126=0;let syncAllFlightV55:Promise<boolean>|null=null;let lastConfirmedV55=0;let failureV55='';let retryAtV55=0;let lastSyncStartV84=0;let lastFullAttemptV81=0;const failedFull232=new Set<string>();let lastSessionCheck232=0;let manualSyncV57:Promise<void>|null=null;
 function pendingReasonsV55():string[]{const r:string[]=[];if(dirty)r.push('edição do documento');if(keyDirty)r.push('gabarito em edição');if(questionUI.hasUnsaved())r.push('edição de questão');if(notesV53.hasUnsaved())r.push('edição de anotação');if(curricular.hasUnsaved())r.push('editor curricular aberto');if(pending().length)r.push(pending().length+' atividades');if(questionPendingCount())r.push(questionPendingCount()+' questões');if(imagePending().length)r.push(imagePending().length+' imagens');if(auxPending().length)r.push(auxPending().length+' registros auxiliares');if(hasCurriculumPending())r.push('currículo/planos');if(deletedIds().some(i=>!deletionAck().includes('activity:'+i))||imageDeleted().some(i=>!deletionAck().includes('image:'+i)))r.push('exclusões');if(workspaceSyncV55.pending())r.push('anotações/cópia de trabalho');return r;}
 // Do not start cloud work merely because a form is open with unsaved fields.
@@ -2976,16 +2914,16 @@ function reviewQuestions232(){
  for(const c of rows){const card=document.createElement('section');card.className='library-card';const title=document.createElement('strong');title.textContent=c.local.name||c.local.id;const text=document.createElement('p');text.textContent=c.reason;const detail=document.createElement('p');detail.textContent='Local: '+c.local.updatedAt+' · Nuvem: '+c.remote.updatedAt;const buttons=document.createElement('div');for(const [label,local] of [['Manter cópia local',true],['Usar cópia da nuvem',false]] as const){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=async()=>{if(questionUI.hasUnsaved()){alert('Salve e feche a edição da questão primeiro.');return;}if(!confirm(label+' para “'+title.textContent+'”? As duas cópias serão arquivadas localmente. Faça o download do JSON antes.'))return;for(const x of buttons.querySelectorAll('button'))x.disabled=true;try{await resolveQuestion232(c.local.id,local);card.remove();retryQuestionQueue232();await syncAllV55(false);if(!mount.children.length)d.close();}catch(e){alert(e instanceof Error?e.message:String(e));for(const x of buttons.querySelectorAll('button'))x.disabled=false;}};buttons.append(b);}card.append(title,text,detail,buttons);mount.append(card);}
 }
 function alertSync232(){const api=(window as any).mksSyncAlert232;if(!api)return;if(failureV55&&navigator.onLine&&!syncAllFlightV55&&!manualSyncV57)api.report('Central · Sincronização',failureV55,()=>$('v55SyncStatus').click(),questionConflicts232().length?reviewQuestions232:undefined);else if(!failureV55&&!syncAllFlightV55&&!manualSyncV57)api.clear('Central · Sincronização');}
-function paintSyncV55(){const b=$<HTMLButtonElement>('v55SyncStatus');const r=pendingReasonsV55();const green=navigator.onLine&&!manualSyncV57&&!syncAllFlightV55&&!failureV55&&!r.length&&lastConfirmedV55>0;const message=green?'Filas de salvamento confirmadas • '+new Date(lastConfirmedV55).toLocaleTimeString('pt-BR'):!navigator.onLine?'Sem internet • cópias locais preservadas':(syncAllFlightV55||manualSyncV57)?('Salvando e sincronizando… '+workspaceSyncV55.report()):([failureV55,r.length?'Pendências: '+r.join(', '):''].filter(Boolean).join(' • ')||'Sincronização pendente');b.dataset.state=green?'green':(syncAllFlightV55||manualSyncV57)?'busy':failureV55||!navigator.onLine?'red':'pending';const label=b.querySelector('.v84-sync-label');if(label)label.textContent=renewing122?'Verificando sessão…':green?'Sincronizado':(syncAllFlightV55||manualSyncV57)?'Sincronizando…':!navigator.onLine?'Sem internet':failureV55?(sessionIssue126?'Reconectar agora':!initialRead126?'Consulta da nuvem pendente':r.length?'Falha no envio':'Nuvem não confirmada'):!initialRead126?'Consultando nuvem…':'Salvo localmente · pendente';b.setAttribute('aria-label',message);b.title=message+' • Clique para salvar e sincronizar agora. Originais da biblioteca são verificados no backup completo.';b.setAttribute('aria-busy',String(!!manualSyncV57||!!syncAllFlightV55));alertSync232();}
+function paintSyncV55(){const b=$<HTMLButtonElement>('v55SyncStatus');const r=pendingReasonsV55();const green=navigator.onLine&&!manualSyncV57&&!syncAllFlightV55&&!failureV55&&!r.length&&lastConfirmedV55>0;const message=green?'Filas de salvamento confirmadas • '+new Date(lastConfirmedV55).toLocaleTimeString('pt-BR'):!navigator.onLine?'Sem internet • cópias locais preservadas':(syncAllFlightV55||manualSyncV57)?('Salvando e sincronizando… '+workspaceSyncV55.report()):([failureV55,r.length?'Pendências: '+r.join(', '):''].filter(Boolean).join(' • ')||'Sincronização pendente');b.dataset.state=green?'green':(syncAllFlightV55||manualSyncV57)?'busy':failureV55||!navigator.onLine?'red':'pending';const label=b.querySelector('.v84-sync-label');if(label)label.textContent=renewing122?'Verificando sessão…':green?'Sincronizado':(syncAllFlightV55||manualSyncV57)?'Sincronizando…':!navigator.onLine?'Sem internet':failureV55?(sessionIssue126?'Sessão/conexão pendente':!initialRead126?'Consulta da nuvem pendente':r.length?'Falha no envio':'Nuvem não confirmada'):!initialRead126?'Consultando nuvem…':'Salvo localmente · pendente';b.setAttribute('aria-label',message);b.title=message+' • Clique para salvar e sincronizar agora. Originais da biblioteca são verificados no backup completo.';b.setAttribute('aria-busy',String(!!manualSyncV57||!!syncAllFlightV55));alertSync232();}
 function syncAllV55(full=false):Promise<boolean>{if(syncAllFlightV55)return syncAllFlightV55;if(!navigator.onLine){failureV55='Sem internet';paintSyncV55();return Promise.resolve(false);}lastSyncStartV84=Date.now();syncAllFlightV55=(async()=>{const failures:string[]=[];const run=async(label:string,fn:()=>Promise<unknown>,reading=false)=>{try{if(await fn()===false)throw Error('não confirmado');if(reading)failedFull232.delete(label);return true;}catch(e){if(reading)failedFull232.add(label);const msg=e instanceof Error?e.message:String(e);failures.push(label+': '+(/Unexpected token.*<|not valid JSON/i.test(msg)?'Servidor retornou resposta inesperada; confira a sessão e as funções publicadas.':msg));return false;}};
  if(dirty)await run('Documento local',async()=>{await persist(true);return !dirty;});
  if(!await flushStorage()){failureV55='Gravação local não confirmada. Dados preservados no editor; envio aguardando.';return false;}
  if(failures.length){failureV55=failures.join(' • ');return false;}
- if(full||!initialRead126||Date.now()-lastSessionCheck232>300000||sessionIssue126||/401|403|não autorizado|sessão expirada/i.test(failureV55)){if(full)lastFullAttemptV81=Date.now();renewing122=true;paintSyncV55();const sessionOK122=await verifySessionV90().finally(()=>{renewing122=false;});if(!sessionOK122){sessionIssue126=true;failureV55=(diagnostic250()||'Sessão ou conexão não confirmada.')+' Dados locais preservados. Nova tentativa automática programada.';await flushStorage();return false;}if(sessionIssue126)window.dispatchEvent(new Event("session-ok250"));sessionIssue126=false;lastSessionCheck232=Date.now();if(full||!initialRead126){full=true;lastFullAttemptV81=Date.now();initialRead126=await run('Consulta inicial',startupSync,true);}}
+ if(full||!initialRead126||Date.now()-lastSessionCheck232>300000||sessionIssue126||/401|403|não autorizado|sessão expirada/i.test(failureV55)){if(full)lastFullAttemptV81=Date.now();renewing122=true;paintSyncV55();const sessionOK122=await verifySessionV90().finally(()=>{renewing122=false;});if(!sessionOK122){sessionIssue126=true;failureV55='Sessão ou conexão não confirmada. Dados locais preservados; nova tentativa automática programada.';await flushStorage();return false;}sessionIssue126=false;lastSessionCheck232=Date.now();if(full||!initialRead126){full=true;lastFullAttemptV81=Date.now();initialRead126=await run('Consulta inicial',startupSync,true);}}
  await Promise.all([run('Atividades',async()=>{const ok=await flushActivities();if(!ok){const errors=[...deleteErrors167.values(),...pending().map(id=>activityErrorsV92.get(id)).filter(Boolean)];if(errors.length)throw Error(errors.join(' • '));}return ok;}),run('Imagens',flushImages),run('Gabaritos e preferências',flushAux),run('Questões',full||!questionBankRead232()?exportQuestions:flushQuestionQueueV81),run('Habilidades e planos',()=>full||failedFull232.has('Habilidades e planos')||hasCurriculumPending()?syncCurriculum():Promise.resolve(),full||failedFull232.has('Habilidades e planos')),run('Lixeira',async()=>{if(full||failedFull232.has('Lixeira'))await pullTrash<Activity>();return syncTrashCopies();},full||failedFull232.has('Lixeira')),run('Anotações e cópias de trabalho',()=>workspaceSyncV55.sync(full||failedFull232.has('Anotações e cópias de trabalho')),full||failedFull232.has('Anotações e cópias de trabalho'))]);
  await run('Gravação local',flushStorage);failureV55=failures.join(' • ');if(!failureV55){lastConfirmedV55=Date.now();retryCount126=0;window.dispatchEvent(new Event('mks-offline-changed218'));}return !failureV55&&!pendingReasonsV55().length;
- })().catch(e=>{failureV55=String(e);return false;}).finally(()=>{syncAllFlightV55=null;retryAtV55=Date.now()+(failureV55?Math.min(sessionIssue126?90000:300000,(sessionIssue126?20000:30000)*2**Math.min(4,retryCount126++)):Math.min(5000,autosaveSeconds()*1000));paintSyncV55();});paintSyncV55();return syncAllFlightV55;}
-$('v55SyncStatus').onclick=()=>{if(manualSyncV57){toast('Já existe uma sincronização manual em andamento.');return;}if(sessionIssue126){allowRetry250();retryAtV55=0}manualSyncV57=(async()=>{
+ })().catch(e=>{failureV55=String(e);return false;}).finally(()=>{syncAllFlightV55=null;retryAtV55=Date.now()+(failureV55?Math.min(300000,30000*2**Math.min(4,retryCount126++)):Math.min(5000,autosaveSeconds()*1000));paintSyncV55();});paintSyncV55();return syncAllFlightV55;}
+$('v55SyncStatus').onclick=()=>{if(manualSyncV57){toast('Já existe uma sincronização manual em andamento.');return;}manualSyncV57=(async()=>{
  const errors:string[]=[];const save=async(label:string,fn:()=>Promise<unknown>)=>{try{if(await fn()===false)throw Error('não confirmado');}catch(e){errors.push(label+': '+(e instanceof Error?e.message:String(e)));}};
  // Save all accessible editors first, even offline; never clear queues on failure.
  await save('Documento',async()=>{if(dirty)await persist(true);return !dirty;});
@@ -2994,7 +2932,7 @@ $('v55SyncStatus').onclick=()=>{if(manualSyncV57){toast('Já existe uma sincroni
  retryQuestionQueue232();const ok=await syncAllV55(!initialRead126);
  if(errors.length)failureV55=[failureV55,...errors].filter(Boolean).join(' • ');
  if(ok&&!errors.length&&!pendingReasonsV55().length)toast('Salvamento e sincronização confirmados.');
- else if(sessionIssue126||/401|403|não autorizado|sessão expirada/i.test(failureV55))toast(failureV55||'Sessão pendente. Confira a conta conectada.');
+ else if(sessionIssue126||/401|403|não autorizado|sessão expirada/i.test(failureV55))toast('Dados locais preservados. A Central tentará recuperar a conexão automaticamente.');
  else toast(failureV55.slice(0,350)||'Dados ainda não confirmados. Confira o indicador e preserve o backup local.');
  })().catch(e=>{failureV55=String(e);toast('Sincronização não confirmada.');}).finally(()=>{manualSyncV57=null;paintSyncV55();});paintSyncV55();};
 window.addEventListener('online',()=>{retryAtV55=0;void syncAllV55(!initialRead126);});window.addEventListener('offline',paintSyncV55);
@@ -3675,10 +3613,10 @@ async function paginateMobile134(source:Activity){
 function setupSettings134(){
  const d=$<HTMLDialogElement>('globalSettingsDialog'),host=d.querySelector<HTMLElement>('.pdf-options')!;d.classList.add('v134-settings');
  // Reparent the existing nodes; no duplicate IDs or new storage keys for preferences.
- const nodes=new Map<string,HTMLElement>();for(const id of ['security248','v45Theme','appearanceBtn','backupExportBtn','backupLocalV64','backupImportBtn','restoreQuestionBtn115','restoreVariantsBtn116','activityTrashBtn','syncDiagnosticV68','manageQuestionFilters','autosaveInterval','keepSession115','passwordBtn','logoutBtn','nativeImport132','nativeExport132']){const el=$(id);nodes.set(id,el instanceof HTMLSelectElement||el instanceof HTMLInputElement&&el.type==='checkbox'?el.parentElement!:el);}
+ const nodes=new Map<string,HTMLElement>();for(const id of ['v45Theme','appearanceBtn','backupExportBtn','backupLocalV64','backupImportBtn','restoreQuestionBtn115','restoreVariantsBtn116','activityTrashBtn','syncDiagnosticV68','manageQuestionFilters','autosaveInterval','keepSession115','passwordBtn','logoutBtn','nativeImport132','nativeExport132']){const el=$(id);nodes.set(id,el instanceof HTMLSelectElement||el instanceof HTMLInputElement&&el.type==='checkbox'?el.parentElement!:el);}
  const appPin=document.createElement('button');appPin.type='button';appPin.textContent='Senha do aplicativo (PIN)';appPin.onclick=openAppPin142;nodes.set('appPin142',appPin);nodes.set('recovery',recoveryButtonV55);const oldInputs=[...host.querySelectorAll<HTMLInputElement>('input[type=file]')];const legacyInfo=[...host.children].filter(n=>n.tagName==='SMALL');
  const tabs=document.createElement('div');tabs.className='v134-tabs';tabs.setAttribute('role','tablist');const content=document.createElement('div');content.className='v134-content';
- const groups=[['appearance','Aparência','Personalize o ambiente de trabalho.',['v45Theme','appearanceBtn']],['sync','Sincronização','Gerencie as pendências e o intervalo automático.',['security248','autosaveInterval','syncDiagnosticV68']],['transfer','Importar / Exportar','Atividades nativas e produções do aplicativo.',['nativeImport132','nativeExport132']],['backup','Backup e recuperação','Proteja seus materiais e recupere seus dados.',['backupExportBtn','backupImportBtn','activityTrashBtn']],['prefs','Preferências','Organize os recursos pedagógicos.',['manageQuestionFilters']],['account','Minha conta','Gerencie sua sessão e segurança.',['keepSession115','passwordBtn','appPin142','logoutBtn']]] as const;
+ const groups=[['appearance','Aparência','Personalize o ambiente de trabalho.',['v45Theme','appearanceBtn']],['sync','Sincronização','Gerencie as pendências e o intervalo automático.',['autosaveInterval','syncDiagnosticV68']],['transfer','Importar / Exportar','Atividades nativas e produções do aplicativo.',['nativeImport132','nativeExport132']],['backup','Backup e recuperação','Proteja seus materiais e recupere seus dados.',['backupExportBtn','backupImportBtn','activityTrashBtn']],['prefs','Preferências','Organize os recursos pedagógicos.',['manageQuestionFilters']],['account','Minha conta','Gerencie sua sessão e segurança.',['keepSession115','passwordBtn','appPin142','logoutBtn']]] as const;
  const panels=new Map<string,HTMLElement>(),buttons=new Map<string,HTMLButtonElement>();
  const tab=(key:string)=>{content.scrollTop=0;for(const [k,p] of panels)p.hidden=k!==key;for(const [k,b] of buttons)b.setAttribute('aria-selected',String(k===key));if(key==='sync')refresh134();};
  for(const [key,title,desc,ids] of [...groups].sort((a,b)=>a[1].localeCompare(b[1],'pt-BR'))){const b=document.createElement('button');b.type='button';const icon=document.createElement('span');icon.setAttribute('aria-hidden','true');icon.textContent=({appearance:'◐',sync:'↻',transfer:'⇅',backup:'⛁',prefs:'⚙',account:'◎'})[key];b.append(icon,title);b.dataset.section=key;b.setAttribute('role','tab');b.id='settings-tab134-'+key;b.setAttribute('aria-controls','settings-panel134-'+key);b.onclick=()=>tab(key);tabs.append(b);buttons.set(key,b);const p=document.createElement('section');p.className='v134-panel';p.id='settings-panel134-'+key;p.setAttribute('role','tabpanel');p.setAttribute('aria-labelledby',b.id);const h=document.createElement('header');h.className='v134-heading';const titleEl=document.createElement('h3');titleEl.textContent=title;const descEl=document.createElement('p');descEl.textContent=desc;h.append(titleEl,descEl);p.append(h);for(const id of ids){const node=nodes.get(id)!;if(node)p.append(node);}panels.set(key,p);content.append(p);}
@@ -3824,50 +3762,3 @@ let aulaKeys225:Key[]=[];
 
 // V158: diagnostic only; local counts and App-eligible counts are distinct.
 (window as any).mksActivityCounts158=()=>Object.fromEntries(['english','life-project','other'].map(s=>{const list=getLibrary().filter(a=>a.folderV66!=='documents'&&activitySubject131(a)===s);return [s,{local:uniqueCountV61(list),appEligible:uniqueCountV61(list.filter(a=>a.collection!=='reference'&&!a.blankDocumentV66)),pending:list.filter(a=>pending().includes(a.id)).length}];}));
-
-// V255 — snapshot of the existing queues. No reconciliation on inspection.
-;(window as any).report248=()=>{
- const school=readSchool135(),aux=auxPending(),manual=manualKeys().filter(k=>!k.deleted)
- const retry=async()=>{
- if(!navigator.onLine)throw Error('Sem rede. A fila será mantida.')
- const jobs:Promise<any>[]=[]
- if(pending().length)jobs.push(flushActivities())
- if(imagePending().length)jobs.push(flushImages())
- if(auxPending().length)jobs.push(flushAux())
- if(questionPendingCount())jobs.push(flushQuestionQueueV81())
- const result=await Promise.allSettled(jobs)
- if(result.some(v=>v.status==='rejected'||v.value===false))throw Error('Há envios sem confirmação. Confira as pendências.')
- }
- async function manifest(path:string){
- const list:any[]=[],seen=new Set<string>(),removed=new Set<string>()
- let cursor=''
- do{
- const url='/.netlify/functions/'+path+(path==='list-images'?'?manifest218=1':'?transport=218&cursor='+encodeURIComponent(cursor))
- const j=await cloudJsonV57(await centralFetch204(url,{cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(25000)}),path)
- if(!Array.isArray(j.data)||seen.has(cursor))throw Error('Catálogo incompleto')
- seen.add(cursor);list.push(...j.data);for(const id of j.deletedIds||[])removed.add(id)
- cursor=j.next||''
- }while(cursor)
- return list.filter(x=>!removed.has(x.id))
- }
- const slim=(x:any)=>({id:x.id,title:x.libraryName||x.name||x.title||x.print?.title||x.id,updatedAt:x.updatedAt,doc:x.folderV66==='documents'||x.blankDocumentV66})
- const library=getLibrary().map(x=>({...slim(x),title:activityName(x)}))
- return {retry,info:pendingReasonsV55(),last:lastConfirmedV55,failure:failureV55,local:{
- activities:library.filter(x=>!x.doc),documents:library.filter(x=>x.doc),questions:localQuestions().map(slim),images:getImageBank().map(slim),classes:school.classes.map(x=>({...slim(x),updatedAt:school.updatedAt})),keys:manual.map(slim)},
- pending:{activities:pending(),documents:pending(),questions:pendingQuestionBackup().map(x=>x.id),images:imagePending(),keys:aux.filter(x=>x.kind==='manual-key').map(x=>x.item.id),classes:aux.some(x=>x.kind==='school-v135')?school.classes.map(x=>x.id):[]},
- busy:{activities:!!activitiesFlight,documents:!!activitiesFlight,images:!!imagesFlight,keys:!!auxFlight,classes:!!auxFlight},
- error:(id:string)=>activityErrorsV92.get(id),
- query:async(k:string)=>{
- if(k==='aux'){
- const all=await getCloud<AuxRecord>('aux-data'),s=all.find(a=>a.kind==='school-v135')?.item
- return {classes:(s?.classes||[]).map((x:any)=>({...slim(x),updatedAt:s.updatedAt})),keys:all.filter(a=>a.kind==='manual-key'&&!a.item.deleted).map(a=>slim(a.item))}
- }
- if(k==='catalog')return (await appCallV96('app-keys-list')).keys.filter((x:any)=>!x.deletedAt&&!x.legacyDraft).map((x:any)=>({...slim(x),id:'catalog-'+x.id}))
- const data=await manifest(k==='images'?'list-images':k==='questions'?'question-bank':'list-activities')
- if(k==='images'){
- const local=new Map(getImageBank().map(x=>[x.id,x]))
- for(const x of data)if(x.digest&&local.has(x.id))x.match248=(await digestV92(JSON.stringify(local.get(x.id))))===x.digest
- }
- return data.map(x=>({...slim(x),match248:x.match248}))
- }}
-}
