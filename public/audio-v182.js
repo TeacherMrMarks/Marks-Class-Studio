@@ -264,7 +264,7 @@ async function remoteAudioCommand237(c){
  }paintPlayer();
 }
 
-window.mksAudio182={open,djCatalog254:async()=>{if(!initReady)await init();await reload(navigator.onLine||mobile,true);return {folders:audioTree254(),tracks:tracks.map(t=>({id:t.id,name:t.name,folder:browsePath254(t.folder),duration:t.duration||0}))};},djBlob254:async id=>{const t=tracks.find(t=>t.id===id);if(!t)throw Error('Áudio não encontrado na biblioteca.');return getBlob(t);},djStop254:()=>{loading++;stop();},
+window.mksAudio182={open,djCatalog254:async()=>{if(!initReady)await init();await reload(true,true);return {folders:audioTree254(),tracks:tracks.map(t=>({id:t.id,name:t.name,folder:browsePath254(t.folder),duration:t.duration||0}))};},djBlob254:async id=>{const t=tracks.find(t=>t.id===id);if(!t)throw Error('Áudio não encontrado na biblioteca.');return getBlob(t);},djStop254:()=>{loading++;stop();},
  paths246:async()=>{if(!initReady)await init();await reload(true,true);return folderTree()},
  report248:async()=>{if(!initReady)await init();return {local:tracks.map(t=>({...meta(t),cloud:t.cloud})),busy,read:async()=>(await api("list",{},false,true)).tracks}},confirmed246:async id=>!!(await db('tracks','readonly',s=>s.get(id)))?.cloud,
  copy246:async(f,dest,choose)=>{
