@@ -27,7 +27,7 @@ window.batch242=()=>{
  }
 }
 async function readOffice244(f,ppt){
- if(!window.JSZip)await new Promise((ok,no)=>{const s=el('script');s.onload=ok;s.onerror=()=>no(Error('Leitor indisponível'));s.src='/zip-v244.js?release=V253';document.head.append(s)})
+ if(!window.JSZip)await new Promise((ok,no)=>{const s=el('script');s.onload=ok;s.onerror=()=>no(Error('Leitor indisponível'));s.src='/zip-v244.js?release=V254';document.head.append(s)})
  const zip=await window.JSZip.loadAsync(f),pages=[]
  const names=ppt?Object.keys(zip.files).filter(n=>/^ppt\/slides\/slide\d+\.xml$/.test(n)).sort((a,b)=>a.localeCompare(b,'en',{numeric:true})):['word/document.xml']
  for(const name of names){
@@ -76,7 +76,7 @@ window.express242=(file,previous,list,index=0)=>{
  d.append(bar,layer);d.onclose=()=>{sound?.pause();if(src)URL.revokeObjectURL(src);node?.pause?.();doc?.destroy();URL.revokeObjectURL(url)};d.showModal()
  try{
  if(/\.pdf$/i.test(f.name)){
- if(!window.pdf242){const pdf=await import('/pdf-v244.mjs?release=V253');pdf.GlobalWorkerOptions.workerSrc='/pdf.worker-v244.mjs?release=V253';window.pdf242=async file=>pdf.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false}).promise}
+ if(!window.pdf242){const pdf=await import('/pdf-v244.mjs?release=V254');pdf.GlobalWorkerOptions.workerSrc='/pdf.worker-v244.mjs?release=V254';window.pdf242=async file=>pdf.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false}).promise}
  doc=await window.pdf242(f);if(!d.open)return doc.destroy()
  for(const n of [-1,1])bar.append(button(n<0?'Anterior':'Próxima',()=>{clear();page=Math.min(doc.numPages,Math.max(1,page+n));resize(0).catch(error)}))
  await resize(0)

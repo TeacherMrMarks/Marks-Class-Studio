@@ -1,0 +1,32 @@
+MARKS CLASS STUDIO — V254 CONSOLIDADA
+Incremental sobre V253. Contém somente arquivos novos/modificados.
+Extraia na raiz do projeto e substitua os correspondentes. Preserve os demais.
+Teste no permalink Netlify antes de publicar. Atualize a Central e o PWA juntos.
+
+1. Marks Connect: incorpora a correção de câmera já preparada para V254.
+No iPhone, a captura utiliza a orientação nativa do WebKit, sem impor dimensões
+de retrato ao sensor. Mantém a rotação manual e o ajuste de proporções.
+A confirmação da orientação real ainda depende de teste no iPhone 11.
+
+2. Controle Remoto: pastas de áudio/vídeo por nível, retorno à pasta anterior,
+faixas diretas apenas, pastas legadas sob Musics, playlists existentes mantidas.
+A pesquisa filtra o nível atual. O layout e os cliques anteriores são preservados.
+
+3. Marks DJ Studio: ícone de fones na barra da Biblioteca de Áudios.
+Janela independente, dois canais de música e um canal de efeitos.
+Selecione a faixa A e a faixa B nas pastas; Tocar alterna com crossfade
+(padrão 1 s, 0–5 s). O canal anterior para ao final da transição.
+Adicione os efeitos da sua biblioteca pelo botão Pastas C. O efeito toca
+sobre A ou B, reduzindo a música em 20% por padrão; ajuste em Redução.
+As preferências e os botões de efeitos ficam guardados por dispositivo/conta,
+e são incluídos no backup separado da Biblioteca de Áudios. Não são
+sincronizados automaticamente entre dispositivos. Não duplica mídias.
+O DJ usa o cache de áudio existente, se o arquivo estiver disponível offline.
+O player normal é pausado ao abrir o DJ. Fechar o DJ interrompe sua reprodução.
+O Controle Remoto expõe os botões do DJ no painel de ações e no touchpad.
+Se o navegador bloquear o áudio remoto, toque em Ativar som na Central.
+Não há mudança preventiva na transmissão por dados móveis.
+
+Validação: build completo TypeScript/Vite, sintaxe JS, testes simulados
+da hierarquia, transições, sobreposição e ducking, persistência e encerramento.
+Não houve teste real de áudio/câmera, PWA Safari ou conexão com o Netlify.

@@ -1,5 +1,5 @@
 /* Cache only the public, versioned PDF renderer and its build assets. No private responses. */
-const release=new URL(self.location.href).searchParams.get('release')||'V253';
+const release=new URL(self.location.href).searchParams.get('release')||'V254';
 const CACHE='mks-pdf-shell-'+release;
 const HTML='/mobile-pdf-v126.html';
 let allowed;

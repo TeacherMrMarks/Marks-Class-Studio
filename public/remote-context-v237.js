@@ -11,7 +11,7 @@ function detect(d){
  if(!d)return window.mksCentralRemote237?.board()?'whiteboard':'';
  if(d.classList.contains('mks-remote236'))return '';
  if(d.classList.contains('a225-dialog')||d.classList.contains('a225-picker')||d.classList.contains('a231-preview'))return 'aula';
- if(d.classList.contains('mks182-audio'))return 'audio';if(d.classList.contains('mks206-library'))return 'video';
+ if(d.classList.contains('mks182-audio')||d.classList.contains('mks-dj254'))return 'audio';if(d.classList.contains('mks206-library'))return 'video';
  if(d.id==='questionsDialog')return 'questions';
  if(d.id==='libraryDialog')return /documentos/i.test(rawTitle(d))?'documents':'activities';
  if(d.id==='answerKeyDialog')return 'keys';
@@ -25,10 +25,11 @@ function menu(){return Object.entries(modules).map(([id,[key,label]])=>({id,titl
 function visible(el){return !!el&&el.isConnected&&!el.disabled&&!el.hidden&&el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden'&&!el.closest('[hidden]');}
 function labelOf(b){return norm(b.getAttribute('aria-label')||b.title||b.textContent);}
 const safeLabel=t=>/^(?:visualizar(?:\s+.{1,70})?|ver(?:\s+.{1,70})?|projetar(?:\s+.{1,50})?|abrir(?:\s+.{1,50})?|jogar(?:\s+.{1,40})?|sortear(?:\s+(?:próxima|aluno|novamente|número|mais um))?|iniciar(?:\s+(?:bingo|sorteio|jogo|automático))?|pausar(?:\s+(?:sorteio|jogo|bingo))?|continuar(?:\s+(?:sorteio|jogo|bingo))?|próximo|próxima|anterior|página anterior|página seguinte|próxima página|voltar(?:\s+(?:ao banco|à aula|à lista|para a lista))?|fechar(?:\s+(?:visualização|janela|turma|prévia|biblioteca))?|parar automático|ouvir novamente|girar roleta|girar novamente|retomar|pausar|timer|revelar resposta|revelar|revelar número|todos|este mês|próximos 30 dias|‹|›|←|→|×|✕)$/i.test(t)&&!/(?:externo|link|whatsapp|configura|edição|editor|excluir|apagar|conta|novo|nova|download|baixar|salvar|compartilhar|imprimir|importar|exportar)/i.test(t);
+const djAction254=(d,b)=>!!b?.matches('button[data-dj254]')&&(d?.classList.contains('mks-dj254')||d?.classList.contains('mks182-audio'));
 function safeActions(d){
  actions=new Map();if(!d)return [];
  const out=[];
- for(const b of d.querySelectorAll('button')){const label=labelOf(b);if(!visible(b)||!(safeLabel(label)||(d.classList.contains('a231-preview')&&label==='Selecionar')))continue;
+ for(const b of d.querySelectorAll('button')){const label=labelOf(b);if(!visible(b)||!(djAction254(d,b)||safeLabel(label)||(d.classList.contains('a231-preview')&&label==='Selecionar')))continue;
   let id=actionIds.get(b);if(!id){id='a'+(++serial);actionIds.set(b,id);}actions.set(id,b);
   const row=b.closest('article,.school-row135,.school-class-row138,.qb-row,.library-item,.v56-library-row,.p158-row,.p158-card,.p158-inner,li,tr');
   const detail=norm(row?.querySelector('strong,h3,h4')?.textContent||'');out.push({id,title:label,detail});
@@ -191,7 +192,7 @@ async function command(c){
  if(['gameAction','gameField','gameNumber'].includes(c.command)){if(!['bingo','draw'].includes(current))throw Error('Abra o jogo primeiro.');return window.mksPed158.remoteCommand239(c);}
  if(['boardAction','boardText'].includes(c.command)){if(d||!window.mksCentralRemote237?.board())throw Error('Feche a janela atual e abra o quadro branco.');return window.mksWhiteboard228.remoteCommand239(c);}
  if(c.command==='module'){await activate(c.module);return;}
- if(c.command==='native'){const b=actions.get(c.item);if(!b||!d?.contains(b)||!visible(b)||!(safeLabel(labelOf(b))||(d.classList.contains('a231-preview')&&labelOf(b)==='Selecionar')))throw Error('Tela mudou. Aguarde a atualização.');b.click();return;}
+ if(c.command==='native'){const b=actions.get(c.item);if(!b||!d?.contains(b)||!visible(b)||!(djAction254(d,b)||safeLabel(labelOf(b))||(d.classList.contains('a231-preview')&&labelOf(b)==='Selecionar')))throw Error('Tela mudou. Aguarde a atualização.');b.click();return;}
  if(c.command==='nativeSearch'){const input=searchBox(d);if(!input)throw Error('Pesquisa indisponível.');input.value=c.query;input.dispatchEvent(new Event('input',{bubbles:true}));return;}
  if(c.command==='resourceBrowse'){await loadCatalog(c.kind);return;}
  if(c.command==='resourcePreview'||c.command==='resourceProject'){

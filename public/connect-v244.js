@@ -214,7 +214,7 @@ async function refresh(){
   const files=()=>items.filter(r=>selected.has(r.id)).map(fileOf)
  tools.append(button249('archive','Exportar ZIP',async()=>{
  if(!items.length||user!==scope())return
- if(!window.JSZip)await new Promise((ok,no)=>{const js=el('script');js.src='/zip-v244.js?release=V253';js.onload=ok;js.onerror=()=>no(Error('Leitor ZIP indisponível.'));document.head.append(js)})
+ if(!window.JSZip)await new Promise((ok,no)=>{const js=el('script');js.src='/zip-v244.js?release=V254';js.onload=ok;js.onerror=()=>no(Error('Leitor ZIP indisponível.'));document.head.append(js)})
  const zip=new window.JSZip(),list=selected.size?files():items.map(fileOf)
  if(list.reduce((size,file)=>size+file.size,0)>200*1024*1024)throw Error('Selecione até 200 MB por lote ou baixe individualmente.')
  list.forEach((file,i)=>zip.file(String(i+1)+'-'+file.name.replace(/[^a-z0-9áéíóúãõâêôç_. -]/gi,'_'),file))
@@ -477,13 +477,17 @@ let root,mode=0,live=false,privateMode=false,autoLive=true,autoRetry=false,front
 const nowPlaying=()=>recorder?.state==='recording'
 const ready=()=>channel?.readyState==='open'&&remote()?.direct244()
 let cameraRequest=0,recordBusy=false
+// iOS WebKit owns camera orientation; forcing portrait dimensions can resize
+// a landscape sensor frame without rotating its contents.
+const nativeCameraPose254=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
 function options246(h=quality){
+ if(nativeCameraPose254())return {frameRate:{ideal:24,max:30},facingMode:{ideal:front?'user':'environment'}}
  const portrait=window.matchMedia('(orientation: portrait)').matches,long=Math.round(h*16/9);return {width:{ideal:portrait?h:long},height:{ideal:portrait?long:h},frameRate:{ideal:24,max:30},facingMode:{ideal:front?'user':'environment'}}
 }
 async function tune(h){
  if(!camera)return
  const track=camera.getVideoTracks()[0]
- try{track.contentHint='motion';await track.applyConstraints(options246(h))}catch{}
+ try{track.contentHint='motion';if(!nativeCameraPose254())await track.applyConstraints(options246(h))}catch{}
  if(sender?.track){
  try{const p=sender.getParameters();if(p.encodings?.length){p.encodings[0].maxBitrate=h===480?650000:h===720?1600000:3000000;p.degradationPreference='maintain-framerate';await sender.setParameters(p)}}catch{}
  }
@@ -491,8 +495,8 @@ async function tune(h){
 let rotateTimer249,healthAt249=0
 const rotation249=()=>{clearTimeout(rotateTimer249);rotateTimer249=setTimeout(async()=>{
  if(!mobile()||!camera||!panel?.open)return
- if(!nowPlaying())await tune(quality)
  if(live&&ready())signal({pose252:phonePose252(),playing:true,rotated:true})
+ if(!nowPlaying()&&!nativeCameraPose254())await tune(quality)
 },400)}
 window.addEventListener('orientationchange',rotation249)
 window.screen.orientation?.addEventListener?.('change',rotation249)
