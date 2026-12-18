@@ -1,0 +1,1 @@
+V259 — Base V258. DJ: camada flutuante não modal, arraste da janela e mini player, fechamento total com parada de áudio. Motor de mixagem preservado. Posição mantida durante a sessão. Teste real no navegador pendente.
