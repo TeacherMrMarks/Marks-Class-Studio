@@ -12,7 +12,7 @@ const offlineProof218='mks-owner-confirmed218';
 function forgetOffline218(){try{sessionStorage.removeItem(offlineProof218);}catch{}}
 const accountEndpoint204='/.netlify/functions/account';
 async function checkAccess(expected=accountEmail){const response=await fetch(accountEndpoint204,{cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(15000)});let data:any;try{data=await cloudJsonV57(response,accountEndpoint204);}catch(e){if([401,403].includes(response.status))forgetOffline218();throw new SessionStatus204(response.status,message(e));}const email=String(data.email||'').trim();if(!email||expected&&email.toLowerCase()!==expected.toLowerCase())throw new SessionStatus204(403,'Conta autenticada diferente do proprietário.');accountEmail=email;try{sessionStorage.setItem(offlineProof218,JSON.stringify({email,at:Date.now()}));}catch{}}
-const session204=createSession204({active:()=>!leaving204,online:()=>navigator.onLine,now:()=>Date.now(),fetch:(input,init)=>fetch(input,init),refreshBrowser:()=>refreshSession(),check:()=>checkAccess(),refreshServer:async()=>{const r=await fetch(accountEndpoint204,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'refresh-v204'}),signal:AbortSignal.timeout(20000)});await cloudJsonV57(r,accountEndpoint204);await hydrateSession().catch(()=>null);}});
+const session204=createSession204({active:()=>!leaving204,online:()=>navigator.onLine,now:()=>Date.now(),fetch:(input,init)=>fetch(input,init),refreshBrowser:()=>refreshSession(),check:()=>checkAccess(),refreshServer:async()=>{const r=await fetch(accountEndpoint204,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'refresh-v204'}),signal:AbortSignal.timeout(20000)});if(!r.ok)throw new SessionStatus204(r.status,'Renovação não confirmada');await cloudJsonV57(r,accountEndpoint204);await hydrateSession().catch(()=>null);}});
 export const centralFetch204=(input:string,init?:RequestInit)=>session204.request(input,init);
 async function loginSameV115(email:string,password:string){
  leaving204=false;await session204.wait();session204.reset();
@@ -42,6 +42,8 @@ export function keepSession115(){return true;}
 export function setKeepSession115(_on:boolean){} // compatibility; preference removed from UI
 let keepTimer115=false;
 export function startKeepSession115(){if(keepTimer115)return;keepTimer115=true;const run=()=>{if(!document.hidden&&navigator.onLine&&accountEmail&&!leaving204)void session204.recover();};window.setInterval(run,60000);document.addEventListener('visibilitychange',run);window.addEventListener('online',()=>{session204.reset();run();});window.addEventListener('focus',run);run();}
+export function diagnostic250(){return session204.diagnostic()}
+export function allowRetry250(){session204.reset()}
 export function verifySessionV90():Promise<boolean>{return session204.recover(true);}
 export async function renewSessionV90(password:string){const email=accountEmail;if(!email)throw Error('Conta não identificada.');await loginSameV115(email,password);session204.reset();}
 

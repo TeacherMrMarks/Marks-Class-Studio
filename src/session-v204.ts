@@ -3,7 +3,7 @@ export class SessionStatus204 extends Error {
  constructor(public status:number,message:string){super(message);}
 }
 export function createSession204(d:{active:()=>boolean;online:()=>boolean;refreshBrowser:()=>Promise<unknown>;check:()=>Promise<void>;refreshServer:()=>Promise<void>;now:()=>number;fetch:(input:string,init?:RequestInit)=>Promise<Response>}){
- let flight:Promise<boolean>|null=null, generation=0,lastFailure=-Infinity,lastSuccess=-Infinity;
+ let reason='';let flight:Promise<boolean>|null=null, generation=0,lastFailure=-Infinity,lastSuccess=-Infinity;
  const status=(e:unknown)=>e instanceof SessionStatus204?e.status:0;
  function recover(force=false):Promise<boolean>{
   if(!d.active()||!d.online())return Promise.resolve(false);
@@ -23,8 +23,11 @@ export function createSession204(d:{active:()=>boolean;online:()=>boolean;refres
      await d.check();
     }
     if(!d.active())return false;
-    generation++;lastSuccess=d.now();lastFailure=-Infinity;return true;
-   }catch{lastFailure=d.now();lastSuccess=-Infinity;return false;}
+    reason="";generation++;lastSuccess=d.now();lastFailure=-Infinity;return true;
+    }catch(e){
+ const code=status(e)
+ reason=code===401?'Sessão expirada. Entre novamente na mesma conta se a falha persistir.':code===403?'Acesso recusado. Confira a conta conectada.':code?'Verificação da conta falhou (HTTP '+code+').':e instanceof Error&&/timeout|abort/i.test(e.name)?'Tempo de resposta da verificação esgotado.':'Sem confirmação do servidor. Verifique a rede e tente novamente.'
+ lastFailure=d.now();lastSuccess=-Infinity;return false;}
   })().finally(()=>{flight=null;});return flight;
  }
  async function request(input:string,init?:RequestInit){
@@ -42,5 +45,5 @@ export function createSession204(d:{active:()=>boolean;online:()=>boolean;refres
   if(retried.status===401){lastFailure=d.now();lastSuccess=-Infinity;}
   return retried;
  }
- return {recover,request,wait:()=>flight??Promise.resolve(false),reset:()=>{lastFailure=-Infinity;lastSuccess=-Infinity;}};
+ return {diagnostic:()=>reason,recover,request,wait:()=>flight??Promise.resolve(false),reset:()=>{lastFailure=-Infinity;lastSuccess=-Infinity;}};
 }

@@ -1,0 +1,13 @@
+Marks Class Studio V250 • Pacote acumulado da V248 para a V250
+
+1. Antes de trocar de endereço, guarde o backup completo e o backup de áudios. Verifique os arquivos pendentes no navegador e endereço originais. Outro permalink não tem acesso às cópias locais do anterior.
+2. Extraia na raiz do projeto V248, substituindo os arquivos correspondentes e preservando os demais. Envie ao GitHub mantendo as pastas. Não é preciso aplicar a V249.
+3. Teste no permalink com uma pasta descartável e confira a versão nos dois aparelhos antes de publicar. Endereços de teste podem usar a mesma nuvem de produção.
+
+Inclui os ajustes da V249 em Marks Connect, transmissão, controle, Modo Professor e imagens. A tela cheia remota pode usar a área disponível da página se o navegador bloquear a tela cheia nativa.
+
+V250 • Menus fecham ao clicar fora. Excluir pasta considera todas as subpastas, mesmo com filtro. Categorias fixas de áudio ficam protegidas. A exclusão é definitiva e ocorre arquivo por arquivo. Se a conexão cair, confira o catálogo antes de repetir.
+
+Cancelar envio interrompe o lote da biblioteca. Arquivos já confirmados permanecem. Uma confirmação já enviada ao servidor pode terminar. Confira o catálogo antes de reimportar. Um áudio interrompido pode ficar local, com envio automático pausado. Use Sincronizar pendentes para reenviar, ou exclua o arquivo indesejado.
+
+Se a sessão falhar, confira o aviso e use Reconectar agora. O sistema tenta recuperar a conexão automaticamente. Se o acesso expirou, entre novamente com a mesma conta após proteger os dados locais. Verifique a confirmação de cada arquivo na biblioteca.
