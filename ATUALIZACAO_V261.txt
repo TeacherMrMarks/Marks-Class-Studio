@@ -1,0 +1,66 @@
+MARKS CLASS STUDIO — V261
+NOTAS DA ENTREGA INCREMENTAL
+21 de dezembro de 2026
+
+BASE
+- Código completo recebido: Marks-Class-Studio-main(1).zip.
+- Versão confirmada em package.json: 260.0.0.
+- A V261 foi construída sobre essa base, sem usar a V259 e sem reconstruir a plataforma.
+
+IMPLEMENTADO NESTA ENTREGA
+1. CENTRAL DE IMPRESSÃO
+- Novo item no menu geral.
+- Abas Todos, Atividades, Questões e Documentos.
+- Seleção individual e seleção de todos os itens filtrados.
+- Filtros por nome, disciplina, série e categoria.
+- Seleção mantida ao trocar abas/filtros enquanto a janela permanece aberta.
+- Ordem por controles subir/descer e arrastar e soltar; prévia individual dos materiais selecionados.
+- Remoção da seleção sem excluir o original.
+- Estimativa de páginas, capa opcional com título/identificação editáveis, prévia individual e nome de arquivo.
+- PDF único renderizado com o mecanismo de páginas já usado pela Central, preservando a orientação de cada página e a aparência renderizada.
+- A seleção de questões usa o renderizador existente do Banco de Questões. Respostas/gabaritos não são incluídos automaticamente.
+- A lista de questões considera as questões presentes no cache local do dispositivo; não força consulta à nuvem ao abrir a ferramenta.
+
+2. ATIVIDADES ADAPTADAS
+- Nova opção no submenu Atividades, com marcador roxo e contador calculado a partir dos registros locais.
+- Listagem separada por metadado adaptadoV261.
+- Os materiais adaptados continuam no acervo normal, backup e sincronização existentes, sem duplicar registros originais.
+- Disciplina e série de origem permanecem nos metadados.
+- Inclusão na Central de Impressão pelo acervo comum.
+
+3. ADAPTADOR INTELIGENTE — CAMADA BÁSICA
+- Botão dentro da listagem Atividades Adaptadas para escolher uma atividade original.
+- Níveis Leve, Moderado e Intensivo.
+- Ajuste local de fonte e espaçamento; campo para apoio/vocabulário manual.
+- A proposta é uma cópia com referência ao original; o original não é alterado.
+- Simplificação semântica, redução de texto/questões/alternativas, conversão de formato e tradução não são geradas automaticamente. A interface identifica essas opções como revisão/intervenção manual para evitar conteúdo inventado ou gabarito incorreto.
+- Não foi adicionada IA generativa, chave externa, assinatura ou dependência paga.
+
+4. SHELL OFFLINE / VERSÃO
+- Versão do projeto atualizada para 261.0.0.
+- Novo Service Worker central-offline-v261-sw.js, com cache separado mks-central-shell-v261 e instalação atômica do shell.
+- Registro habilitado no domínio oficial e nos deploys Netlify com sufixo --marks-class-studio.netlify.app, para permitir testes no Permalink; os dados e caches permanecem isolados por origem.
+- Manifesto de build atualizado para incluir o novo Service Worker e os assets com release V261.
+
+PENDÊNCIAS IMPORTANTES
+- SINCRONIZAÇÃO DO CHROMEBOOK: o código de sessão, chamadas autenticadas, filas e transporte foram inspecionados. A causa da falha não pode ser comprovada sem reproduzir no Chromebook e observar respostas reais do servidor/Netlify. Não foi aplicada uma correção especulativa, nem foram apagados tokens, filas, IndexedDB ou caches. Este item permanece pendente de teste no dispositivo.
+- ADAPTAÇÃO PEDAGÓGICA: a camada entregue faz ajustes visuais e permite apoio manual. Não substitui revisão docente e não faz transformação semântica automática.
+- CENTRAL DE IMPRESSÃO: a paginação de cada material é renderizada pelo mecanismo existente e o PDF final usa páginas rasterizadas em alta escala para preservar o visual. O PDF pode não permitir seleção/pesquisa de texto como um PDF nativamente textual. A contagem de páginas é estimativa até a renderização.
+- A lista de questões da Central de Impressão contém o cache local; questões ainda não baixadas para o dispositivo não aparecem até serem sincronizadas/abertas no Banco de Questões.
+
+TESTES EXECUTADOS
+- Transpilação/sintaxe TypeScript de src/main.ts, src/entry.ts e src/print-center-v261.ts: sem erros sintáticos.
+- Type-check isolado de src/print-center-v261.ts: aprovado.
+- node --check em public/central-offline-v261-sw.js e scripts/copy-scanner-assets.mjs: aprovado.
+- JSON válido em package.json, package-lock.json e public/manifest.webmanifest.
+
+TESTES NÃO EXECUTADOS
+- Build completo (npm run build): não executado; node_modules não está presente no ambiente. Tentativa de checagem integral TypeScript excedeu o tempo disponível.
+- Teste visual em navegador real, exportação de PDFs com materiais reais e conjuntos grandes.
+- Teste no Chromebook gerenciado, iPhone 11/PWA e PC após reinicialização.
+- Deploy e teste no Permalink/Netlify: não executados por esta entrega; nenhum deploy foi feito pelo assistente.
+
+SEGURANÇA E PUBLICAÇÃO
+- Nenhum dado, atividade, questão, credencial ou configuração Supabase foi apagado ou migrado.
+- Nenhuma publicação foi realizada.
+- Testar primeiro no Permalink, revisar PDFs e sincronização, manter cópia da V260 e somente depois aprovar a publicação oficial.
