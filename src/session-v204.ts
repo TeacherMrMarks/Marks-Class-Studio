@@ -12,21 +12,25 @@ export function createSession204(d:{active:()=>boolean;online:()=>boolean;refres
   if(d.now()-lastFailure<20000)return Promise.resolve(false);
   flight=(async()=>{
    try{
-    // SDK renews only when near expiry; running before the next API write is cheap.
-    try{await d.refreshBrowser();}catch{/* server verification decides */}
-    if(!d.active())return false;
+    // Confirm the real owner endpoint first. A managed browser may block the SDK
+    // refresh request even while its same-origin session is still valid.
     try{await d.check();}catch(e){
      if(status(e)!==401||!d.active())throw e;
-     // Browser session may not have been hydrated after the server login.
-     await d.refreshServer();
+     // Recover only after a confirmed 401; never replay writes after ambiguous failure.
+     try{await d.refreshBrowser();}catch{/* server verification decides */}
      if(!d.active())return false;
-     await d.check();
+     try{await d.check();}catch(next){
+      if(status(next)!==401||!d.active())throw next;
+      await d.refreshServer();
+      if(!d.active())return false;
+      await d.check();
+     }
     }
     if(!d.active())return false;
     reason="";generation++;lastSuccess=d.now();lastFailure=-Infinity;return true;
     }catch(e){
  const code=status(e)
- reason=code===401?'Sessão expirada. Entre novamente na mesma conta se a falha persistir.':code===403?'Acesso recusado. Confira a conta conectada.':code?'Verificação da conta falhou (HTTP '+code+').':e instanceof Error&&/timeout|abort/i.test(e.name)?'Tempo de resposta da verificação esgotado.':'Sem confirmação do servidor. Verifique a rede e tente novamente.'
+ reason=code===401?'Sessão expirada. Entre novamente na mesma conta se a falha persistir.':code===403?'Acesso recusado. Confira a conta conectada.':code===200?'O servidor respondeu sem uma confirmação JSON válida. Confira o endereço publicado e a função account.':code?'Verificação da conta falhou (HTTP '+code+').':e instanceof Error&&/timeout|abort/i.test(e.name)?'Tempo de resposta da verificação esgotado.':e instanceof TypeError?'A rede ou o navegador bloqueou a verificação da conta (TypeError). Confira a conexão e tente novamente.':'Sem confirmação do servidor. Verifique a rede e tente novamente.'
  lastFailure=d.now();lastSuccess=-Infinity;return false;}
   })().finally(()=>{flight=null;});return flight;
  }

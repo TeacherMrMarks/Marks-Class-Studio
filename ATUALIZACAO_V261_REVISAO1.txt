@@ -1,0 +1,36 @@
+MARKS CLASS STUDIO — V261 • REVISÃO 1 (261.0.1)
+22/12/2026 — PACOTE INCREMENTAL
+
+BASE VERIFICADA
+Marks-Class-Studio-main(9).zip já continha a V261 (261.0.0), inclusive Central de Impressão, Atividades Adaptadas e Adaptador básico. Por isso o pacote complementa a V261 existente, sem instalar outra Central, reconstruir a V260 ou duplicar menus. O número de protocolo / versão exibido continua V261; a revisão do package.json é 261.0.1.
+
+IMPLEMENTAÇÃO
+1. Chromebook / sincronização: compatibilidade com AbortSignal.timeout ausente em navegadores Chromium antigos; verificação da sessão pelo endpoint da conta antes de acionar a recuperação da SDK; recuperação após HTTP 401 confirmado e no máximo uma repetição da requisição em caso de autorização rejeitada. HTTP 403 não é repetido. Novas tentativas manuais reiniciam o intervalo de espera. O diagnóstico existente distingue respostas sem confirmação JSON válida, rede e recursos de compatibilidade. Não altera credenciais, permissões, servidor, banco, filas, histórico, cache de conteúdo ou dados dos alunos. A causa exata da falha do Chromebook continua a confirmar no dispositivo.
+
+2. Central de Impressão existente: abas e filtros já aprovados preservados; filtro de finalidade (classificação local pelo nome/tipo), atualização da lista, seleção entre abas, estado parcial da seleção, ordenação, capa, prévia individual e prévia completa em PDF, download, progresso por material. Lista de registros consultada uma vez a cada abertura/atualização, questões renderizadas quando usadas. A geração usa o mecanismo A4 existente com imagens, cabeçalhos, margens e orientações originais. Se o conteúdo excede a folha, informa o material e interrompe para ajuste, em vez de autorizar corte silencioso. Não altera nenhum original. As questões ainda não presentes no cache precisam ser sincronizadas antes de aparecer. O PDF utiliza rasterização do visual, portanto pode não permitir pesquisa/seleção de texto. A prévia incorporada depende do visualizador do navegador; o botão Baixar PDF permanece disponível.
+
+3. Atividades Adaptadas: preserva o submenu, contador e acervo existentes; abre a categoria imediatamente, sem esperar uma consulta remota; permite Adaptar também em Mais ações das atividades comuns. Nome da cópia editável, ID e metadados independentes, original preservado. A adaptação não será substituída automaticamente por atualizações do Banco de Questões. Mantém disciplina, série e gabarito quando compatível. Confirmações de correção do original não são reaproveitadas como confirmadas na cópia. Continua nos mecanismos de acervo, sincronização e backup existentes.
+
+4. Adaptador local: níveis configuram fonte e espaçamento (editáveis), simplifica apenas comandos completos conhecidos, mantém texto/alternativas nas modificações de comando; permite manter as primeiras questões completas quando a estrutura e gabarito são verificáveis; reduz somente alternativas finais estruturadas quando a letra correta permanece, sem renumerar respostas ou retirar o gabarito. Casos ambíguos, materiais com layout original, imagens flutuantes, cartão-resposta ou gabarito manual são protegidos; o relatório informa o que foi conservado. Visualização do original e da proposta, nome editável, revisão explícita antes de salvar e edição posterior pelo editor existente. Apoio/vocabulário digitado pelo professor. Não gera tradução, imagens novas, reescrita semântica extensa ou conversão de questões por IA; essas tarefas permanecem para revisão manual. Não utiliza serviços externos, chaves ou assinatura.
+
+5. Offline: novo Service Worker de revisão com cache separado, instalação atômica, API autenticada nunca armazenada pelo worker; preserva o shell anterior V261 durante a troca. Prova offline previamente autorizada continua limitada à janela existente de 24 h e ao mesmo domínio/origem. Permalink Netlify compatível com a mesma regra de autorização offline, sem compartilhar dados com o domínio oficial. Não altera os mecanismos de mídia offline nem o DJ. Não foram feitas migrações destrutivas.
+
+VALIDAÇÃO EXECUTADA
+- npm ci e npm run build completos (TypeScript, Vite e geração de assets).
+- Verificação de todos os 51 caminhos do manifesto de shell e existência de app.html.
+- 5 testes automatizados de sessão/autorização, fallback de timeout e comandos pedagógicos (tests/v261-r1-session.test.mjs).
+- Testes de DOM simulados: seleção por filtro, seleção persistente ao mudar de filtro, ordenação, chamada da prévia completa, navegação original preservada, regras de simplificação, original intacto, redução de alternativas com resposta correta preservada e rejeição de resposta correta fora do limite.
+- Comparação por SHA-256 com todos os arquivos da base original; nenhum arquivo original ausente no projeto de trabalho. ZIP somente com arquivos novos/modificados. Build produziu aviso de alguns chunks grandes (não é erro).
+- Não utilizado nenhum acesso à nuvem real. Não publicado pelo assistente.
+
+VALIDAÇÕES PENDENTES
+- Navegador real / PDF visual com conteúdo real, Chromebook gerenciado, PC, iPhone 11 e Netlify (o executável de Chromium local não estava disponível).
+- Teste offline após fechar/reiniciar, reconexão, sincronização real do Chromebook, verificações de fidelidade A4, mídias e backup.
+- IA generativa opcional não implementada. Não há garantia de adaptação semântica automática de toda atividade. Revisão docente obrigatória.
+
+INSTALAÇÃO SEGURA
+1. Mantenha a cópia original Marks-Class-Studio-main(9).zip como backup.
+2. Extraia SOMENTE este incremental e copie os arquivos às mesmas pastas do repositório (raiz, src, public, scripts, tests), permitindo substituir arquivos correspondentes. Não apague nada do GitHub. Não envie node_modules ou dist.
+3. Faça commit normal e aguarde o build Netlify. Teste primeiro pelo Permalink; seus dados de dispositivos/origens continuam separados. Só publique no domínio oficial após validar.
+4. No Chromebook, se ainda aparecer Reconectar agora, use o aviso de sincronização / Copiar diagnóstico e envie a mensagem. Não limpe cache, dados, conta nem IndexedDB antes de salvar um backup.
+
