@@ -1,0 +1,25 @@
+MARKS CLASS STUDIO — V261 RESTAURADA (261.0.2)
+Base oficial publicada: commit c89b1bb92ef858eef9729790722fc7c89484ee0d (V260, 18/12/2026).
+
+CAUSA DA FALHA
+Na V261, o código de inicialização usava $(' #myActivitiesBtn-fly135') (sem o espaço) com um #, embora o auxiliar $ busque pelo ID literal com getElementById. A busca retornava null, e panel.querySelector interrompia o carregamento de todas as ferramentas inicializadas posteriormente. O adaptador também consultava o diálogo da biblioteca com um seletor incorreto. Corrigidos ambos os pontos, com verificação de existência e proteção contra submenu duplicado.
+
+O QUE FOI PRESERVADO
+O projeto foi recomposto usando o ZIP exato do commit V260 publicado. A comparação com a V261 mostrou que nenhum arquivo original tinha sido removido. Todos permanecem no projeto final; o ZIP contém apenas arquivos novos ou alterados em relação à V260. Nenhuma alteração de dados, banco, credenciais ou configurações Netlify foi feita. Nenhum deploy foi publicado.
+
+ATUALIZAÇÕES
+- Central de Impressão: seleção múltipla de atividades, questões e documentos, busca, filtros de finalidade, série e disciplina, reordenação, capa opcional, prévia individual e completa, PDF único.
+- Atividades Adaptadas: categoria e contador próprios; adaptação de uma cópia, revisão docente antes de salvar, nome editável, fonte, espaçamento, regras de simplificação de comandos e redução de questões/alternativas quando verificável. O original está protegido. Transformações semânticas complexas, tradução e novos conteúdos exigem revisão manual; sem IA generativa externa.
+- Sincronização: compatibilidade de timeout em navegadores antigos e recuperação de sessão após verificação da conta. A efetiva causa da falha no Chromebook gerenciado continua a confirmar no dispositivo.
+- Offline: cache de shell V261-r2 com manifesto próprio do build, atualização atômica e preservação dos caches anteriores V261. Sem mudanças no motor do DJ ou nas mídias previamente preparadas.
+
+TESTES
+- npm run build completo aprovado em ambas as versões.
+- Comparação de menu em Chromium local com conta e APIs simuladas e pré-carregamento de CSS no HTML de teste (somente no dist temporário; não incluído no incremental), para contornar a limitação do ambiente local: todos os 39 IDs dos botões e submenus da V260 presentes; 2 entradas novas: Central de Impressão e Atividades Adaptadas. Nenhum erro de página nesse teste.
+- PDF real gerado com duas atividades fictícias, uma folha A4 paisagem e uma A4 retrato, em ordem escolhida.
+- Cópia adaptada criada e salva com ID novo; texto e registro da atividade original preservados. Sem erro de página.
+- 5 testes unitários de sessão, timeout e comandos passaram; 51 caminhos do manifesto de cache verificados.
+- O teste local não cobre o servidor real, Chromebook/iPhone, a sincronização real, a reinicialização offline nem todos os fluxos das ferramentas anteriores. Conferir no Permalink antes de publicar.
+
+INSTALAÇÃO
+Mantenha a V260 publicada e bloqueada no Netlify. Extraia este incremental e suba os arquivos para as mesmas pastas no GitHub, inclusive src, public, scripts e tests. Não apague arquivos do repositório. O pacote funciona sobre o commit V260 identificado ou sobre a V261/Revisão 1 anteriormente enviada (contendo as mesmas alterações cumulativas). Confira o próximo Permalink e só publique após testar. Não limpe os dados do navegador.
