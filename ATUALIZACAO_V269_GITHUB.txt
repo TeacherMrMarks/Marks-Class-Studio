@@ -1,0 +1,16 @@
+MARKS CLASS STUDIO — V269 — INCREMENTAL SOBRE V268
+
+INSTALAÇÃO
+Faça backup completo, mantenha a versão V268 publicada e envie ao GitHub somente os arquivos e pastas do ZIP, respeitando os caminhos. Não apague nenhum arquivo anterior. Teste o Permalink antes de publicar.
+
+NOVIDADE
+Menu Geral > Gestão de Sala > Aniversariantes > Gerenciar categorias.
+- Criar categorias personalizadas, renomear e excluir.
+- A categoria Outros permanece como destino padrão protegido.
+- Ao excluir uma categoria, seus aniversariantes são transferidos para Outros; nome, identificação, data, telefone, horário e lembretes não são apagados.
+- As novas categorias aparecem no cadastro e nos filtros da Central e na consulta do aplicativo móvel.
+- Validação de nomes (70 caracteres), duplicidades e limite de 200 categorias, além do armazenamento no mesmo cadastro escolar que já integra backup, sincronização e offline.
+- Não há mudança nas funções existentes de atividades, horários, alertas, turmas, impressão ou controle remoto.
+
+VALIDAÇÃO
+Compilação e 41 testes automatizados, incluindo normalização do cadastro, migração de registros anteriores, categoria personalizada, preservação de dados e lembretes, filtros e compatibilidade com os testes anteriores. Verificar a apresentação visual e a sincronização real em dispositivos após o deploy.
