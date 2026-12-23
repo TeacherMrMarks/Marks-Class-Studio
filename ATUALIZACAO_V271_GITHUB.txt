@@ -1,0 +1,26 @@
+MARKS CLASS STUDIO – V271
+Incremento sobre a V270, sem eliminar recursos nem arquivos existentes.
+
+INSTALAÇÃO
+1. Se a V270 ainda não estiver no GitHub, envie primeiro o incremental cumulativo V270.
+2. Exporte um backup antes de atualizar. Extraia este ZIP e copie os arquivos sobre as respectivas pastas do projeto.
+3. Preserve os demais arquivos. Teste o deploy no Permalink antes de publicar.
+
+NOVIDADE
+Menu geral > Gestão de Sala > Aniversariantes > Lembrete semanal.
+- Dia da semana configurável (quarta-feira por padrão).
+- Horário configurável (08:00 por padrão), ativação e som próprios.
+- Lista de aniversariantes do mês inteiro, com nome, dia/mês, turma ou categoria e destaque de hoje/próximos.
+- Visualizar mês e Testar som sem consumir a ocorrência programada.
+- Aviso sobreposto e não modal, dispensável, no máximo uma vez por semana por navegador quando o armazenamento está disponível.
+- Se abrir depois do horário, o aviso pode aparecer no mesmo dia configurado.
+- Os alarmes individuais de aniversário, véspera e horários permanecem separados. Se coincidirem, o individual tem prioridade.
+- Configurações salvas no cadastro escolar, backup e sincronização.
+- Funciona offline com a Central em execução e dados previamente disponíveis; não cria notificação Push quando a Central está fechada.
+- O navegador pode bloquear o áudio antes da primeira interação. Nesse caso o aviso visual permanece e há botão para ouvir.
+
+TESTE ANTES DE PUBLICAR
+- Visualize a lista do mês e teste o som.
+- Configure um horário próximo, no dia atual. Aguarde o aviso aparecer e dispense; recarregue e confira que não repete na mesma semana.
+- Configure um individual no mesmo horário, se desejar testar prioridade. Dispense o individual e confira o aviso semanal.
+- Confira a sincronização das configurações e o acesso offline no Chromebook.
