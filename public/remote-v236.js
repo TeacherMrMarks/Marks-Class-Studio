@@ -186,7 +186,7 @@ function keyboard242(){
  if(!queue||!owner.open||session!==link)return
  if(!connected||!online){field.value=queue+field.value;queue='';message('Sem conexão. Confira o campo antes de reenviar.');return}
  if(busy){timer=setTimeout(flush,100);return}
- const text=Array.from(queue).slice(0,480).join('');queue=queue.slice(text.length)
+ const esc=queue.indexOf('\x1b');const text=esc===0?'\x1b':Array.from(esc>0?queue.slice(0,esc):queue).slice(0,480).join('');queue=queue.slice(text.length)
  send('type242',{text})
  if(waitId)typing244={id:waitId,done:ok=>{if(ok){if(queue)timer=setTimeout(flush,120);return}
  clearTimeout(timer);field.value=text+queue+field.value;queue='';if(!panel.isConnected&&owner.open)owner.append(panel);field.title='Texto sem confirmação. Confira a Central antes de reenviar.'}}

@@ -28,7 +28,7 @@ const safeLabel=t=>/^(?:visualizar(?:\s+.{1,70})?|ver(?:\s+.{1,70})?|projetar(?:
 function safeActions(d){
  actions=new Map();if(!d)return [];
  const out=[];
- for(const b of d.querySelectorAll('button')){const label=labelOf(b);if(!visible(b)||!(safeLabel(label)||(d.classList.contains('a231-preview')&&label==='Selecionar')))continue;
+ for(const b of d.querySelectorAll('button')){const label=labelOf(b);if(!visible(b)||!(safeLabel(label)||dialogNav266(b,d)||(d.classList.contains('a231-preview')&&label==='Selecionar')))continue;
   let id=actionIds.get(b);if(!id){id='a'+(++serial);actionIds.set(b,id);}actions.set(id,b);
   const row=b.closest('article,.school-row135,.school-class-row138,.qb-row,.library-item,.v56-library-row,.p158-row,.p158-card,.p158-inner,li,tr');
   const detail=norm(row?.querySelector('strong,h3,h4')?.textContent||'');out.push({id,title:label,detail});
@@ -84,6 +84,25 @@ function folder246(b){
 function safe246(el){
  return visible(el)&&!el.closest('form,[inert],.danger,[aria-disabled=true],.mks-remote236')&&!el.matches(':disabled')&&!/excluir|remover|revogar|excluir|apagar|substituir|salvar|exclusão|autorizar|desconectar|enviar|pagamento|senha|baixar|exportar|importar|permanente/i.test([el.id,el.title,el.getAttribute('aria-label'),el.textContent].join(' '))
 }
+// V266 — navigation actions must be recognized even with bilingual labels or decorative arrows.
+function cleanNavLabel266(value){return String(value||'').trim().replace(/^[\s‹«←→×✕✖❮❯]+|[\s›»←→×✕✖❮❯]+$/g,'').trim();}
+function closeLabel266(value){const raw=String(value||'').trim();return /^(?:×|✕|✖|‹|←)$/.test(raw)||/^(?:fechar|close|voltar|back|cancelar|cancel)(?: (?:biblioteca|janela|prévia|visualização|menu|para atividades|à lista))?$/i.test(cleanNavLabel266(raw));}
+function dialogNav266(b,d){
+ if(!d||!d.contains(b)||!safe246(b)||b.closest('dialog')!==d)return false;
+ const caption=norm(b.textContent),name=labelOf(b);
+ if(closeLabel266(name)||closeLabel266(caption)||b.matches('.p160-back,.tm109-head button[id$="Close"],.top170 button[aria-label="Fechar"]'))return true;
+ if(b.matches('.shortcut170')&&b.closest('.p158-dialog,.popup170')&&/^(?:Turma|Convidados|Participantes|Ajustes|Áudio|Histórico|Meus bingos|Conteúdo|Cartelas|Conferir bingo)$/i.test(cleanNavLabel266(caption)))return true;
+ return /^(?:atualizar|reiniciar|tela cheia|reduzir|full-screen projection|pdf preview|ouvir novamente|gerenciar|selecionar|escolher|anterior|próxima|próximo|voltar|back|close|fechar)(?:[\s:]+[^<>]{1,65})?$/i.test(cleanNavLabel266(name))&& !/senha|conta|token|dispositivo|permanente|excluir|apagar|revogar|substituir|salvar/i.test(name+' '+caption);
+}
+async function escape266(d){
+ if(shade244?.isConnected){shade244.remove();return;}
+ if(d){if(d.matches('#settingsDialog,[id*=auth i],[id*=login i]'))throw Error('Feche esta janela na Central.');await safeClose(d);return;}
+ const fly=document.querySelector('.mks-fly135:not([hidden])');if(fly){fly.querySelector('.dismiss161')?.click();return;}
+ const nav=document.getElementById('v45Nav');if(nav&&!nav.hidden){document.getElementById('v45NavToggle')?.click();return;}
+ if(window.mksCentralRemote237?.board()){await window.mksWhiteboard228?.close();return;}
+ if(window.mksAula225?.remoteState236()?.view!=='closed'&&window.mksAula225){await window.mksAula225.remoteClose237();return;}
+ const field=document.activeElement;if(allowed242(field,null))field.blur();
+}
 function click239(d){const el=document.elementFromPoint(px239*innerWidth,py239*innerHeight),b=el?.closest('button');if(menu241){if(b&&menu241.contains(b))b.click();else dismiss241();return;}if(el?.id==='clock245'&&!d){el.shadowRoot?.querySelector('button')?.click();return}
  const fly=document.querySelector('.mks-fly135:not([hidden])')
  if(!d&&fly&&!fly.contains(el)&&!el?.closest('[aria-controls$="-fly135"]'))fly.querySelector('.dismiss161')?.click()
@@ -103,7 +122,7 @@ function click239(d){const el=document.elementFromPoint(px239*innerWidth,py239*i
  (d?.contains(b)&&!b.matches('.danger,[data-delete],[data-remove]')&&!/excluir|apagar|encerrar sessão|revogar|substituir|confirmar|enviar|salvar|remover/i.test(name+' '+caption)&&
  (b.hasAttribute('data-close')||b.formMethod==='dialog'||safeLabel(name)||/^(fechar|voltar|cancelar|recolher|anterior|próxima|abrir|sair|ocultar|mostrar|retomar|congelar|limpar filtros|grade|lista|projetar|apresentar|pausar|automático|mais|menos|expandir|minimizar|restaurar|×|✕|✖|‹|›)\s*[×✕✖]?$/i.test(caption)))
  const extra246=safe246(b)&&(folder246(b)||b.matches('button[role=tab],button[aria-expanded][aria-controls],button[role=checkbox]')||d&&(/^(fechar|voltar|cancelar|recolher|ocultar|expandir|reproduzir|próxim[ao]|anterior|retomar|pausar|congelar|selecionar tod[ao]s|desmarcar tod[ao]s|visualizar)(\s|$)/i.test(name)||/^[✕✖×x]$/i.test(caption)||b.matches('.close,.btn-close,.mcs185-close,.mks-close,[data-dismiss]')))
- const known=(safe246(b)&&((b.closest(".mks-dj254")&&b.dataset.dj254==="1")||b.getAttribute("aria-label")==="Marks DJ Studio"))||extra246||nav245||b.closest('.mks182-transport,.mks182-mini,.express242')&&!['Trocar'].includes(b.textContent)||b.matches('.mks182-play,[data-play="1"]')||b.closest('.mks182-audio,.mks206-library,.mks206-player')&&/^(Reproduzir|Pausar|Tocar|Repetir|Aleatório|Próxim|Anterior|Parar|▶|Ⅱ|⏮|⏭|■|[+−-]10)/i.test(labelOf(b))||(d?.matches('.mks182-audio,.mks206-library')&&(b.matches('.mks188-foldername,.play-small')||/^(Reproduzir |Pausar |📁 |Mostrar ou ocultar )/.test(labelOf(b))))||([...actions.values()].includes(b)&&safeLabel(labelOf(b)))||Object.values(modules).some(([id])=>id&&b.id===id)||b.id==='v45NavToggle'||(b.closest('.a229-rail')&&['prev','next','steps','minus','plus','width','page','hand','pen','highlight','erase','reveal','answer','keys','nextQuestion','question','board','curtain','timer','material','media','play','back10','next10','mediaWide','docWide','split','layout','adjust'].includes(b.dataset.tool))||(b.closest('.board197,#boardHeader197')&&['boardPrev197','boardNext197','boardTools197','boardAdd197','boardExit197'].includes(b.id));if(!known||b.matches(':disabled,[aria-disabled=true]')||!visible(b)||(d&&!d.contains(b)))throw Error('Use o comando específico para esta ação.');b.click();}
+ const known=dialogNav266(b,d)||(safe246(b)&&((b.closest(".mks-dj254")&&b.dataset.dj254==="1")||b.getAttribute("aria-label")==="Marks DJ Studio"))||extra246||nav245||b.closest('.mks182-transport,.mks182-mini,.express242')&&!['Trocar'].includes(b.textContent)||b.matches('.mks182-play,[data-play="1"]')||b.closest('.mks182-audio,.mks206-library,.mks206-player')&&/^(Reproduzir|Pausar|Tocar|Repetir|Aleatório|Próxim|Anterior|Parar|▶|Ⅱ|⏮|⏭|■|[+−-]10)/i.test(labelOf(b))||(d?.matches('.mks182-audio,.mks206-library')&&(b.matches('.mks188-foldername,.play-small')||/^(Reproduzir |Pausar |📁 |Mostrar ou ocultar )/.test(labelOf(b))))||([...actions.values()].includes(b)&&safeLabel(labelOf(b)))||Object.values(modules).some(([id])=>id&&b.id===id)||b.id==='v45NavToggle'||(b.closest('.a229-rail')&&['prev','next','steps','minus','plus','width','page','hand','pen','highlight','erase','reveal','answer','keys','nextQuestion','question','board','curtain','timer','material','media','play','back10','next10','mediaWide','docWide','split','layout','adjust'].includes(b.dataset.tool))||(b.closest('.board197,#boardHeader197')&&['boardPrev197','boardNext197','boardTools197','boardAdd197','boardExit197'].includes(b.id));if(!known||b.matches(':disabled,[aria-disabled=true]')||!visible(b)||(d&&!d.contains(b)))throw Error('Use o comando específico para esta ação.');b.click();}
 async function full239(){if(document.fullscreenElement){await document.exitFullscreen();return;}if(fullWanted239&&fullPrompt239?.isConnected){fullPrompt239.remove();fullWanted239=false;return;}try{await document.documentElement.requestFullscreen();return;}catch{}fullWanted239=true;const b=document.createElement('button');fullPrompt239=b;b.className='remote-full-prompt239';b.textContent='Controle remoto: clique aqui para entrar em tela cheia';b.onclick=async()=>{try{await document.documentElement.requestFullscreen();}catch{b.textContent='Use F11 no Chromebook para ativar tela cheia.';}finally{fullWanted239=false;setTimeout(()=>b.remove(),1500);}};pointerTarget239().append(b);throw Error('O navegador exige um clique na Central para entrar em tela cheia. Solicitação exibida no Chromebook.');}
 async function home239(){for(let i=0;i<8;i++){const d=top();if(d&&!d.classList.contains('a225-dialog')){await safeClose(d);continue;}if(window.mksCentralRemote237?.board()){if(!await window.mksWhiteboard228.close())throw Error('Confirme o quadro na Central.');continue;}if(window.mksAula225&&window.mksAula225.remoteState236().view!=='closed'){await window.mksAula225.remoteClose237();continue;}if(!d)break;await safeClose(d);}if(top()||window.mksCentralRemote237?.board())throw Error('Finalize a janela atual na Central.');document.getElementById('v45Editor')?.click();current='';lastDialog=null;catalog=[];catalogKind='';generation++;}
 function state(){const d=syncContext(),aula=window.mksAula225?.remoteState236()||{},base={module:current,screen:rawTitle(d)||modules[current]?.[1]||'General Menu',view:current?'native':'menu',full:!!document.fullscreenElement,fullPending:fullWanted239&&!!fullPrompt239?.isConnected,menu:menu(),actions:safeActions(d),searchable:!!searchBox(d)};
@@ -116,7 +135,7 @@ function state(){const d=syncContext(),aula=window.mksAula225?.remoteState236()|
  return base;
 }
 async function safeClose(d){if(!d||!d.open)return;if(d.id==='questionsDialog'&&document.querySelector('#questionsDialog .qb-identification')?.getClientRects().length&&document.querySelector('#qbSave')?.getClientRects().length)throw Error('Finalize a edição na Central antes de trocar.');
- const close=[...d.querySelectorAll(':scope > header button,:scope > .modal-head button,:scope > button')].find(b=>visible(b)&&/^(?:×|✕|fechar|‹ voltar|voltar|←|fechar biblioteca|fechar janela)$/i.test(labelOf(b)));
+ const close=[...d.querySelectorAll(':scope > header button,:scope > .modal-head button,:scope > .tm109-head button,:scope > .top170 button,:scope > button')].find(b=>visible(b)&&b.closest('dialog')===d&&safe246(b)&&(closeLabel266(labelOf(b))||closeLabel266(b.textContent)));
  if(close)close.click();else if(d.requestClose)d.requestClose();else{const e=new Event('cancel',{cancelable:true});if(d.dispatchEvent(e))d.close();}
  await new Promise(r=>setTimeout(r,80));if(d.open)throw Error('Feche ou confirme a janela atual na Central.');
 }
@@ -145,12 +164,13 @@ async function command(c){
  if(shade244?.isConnected){shade244.remove();return}
  const cover=shade244=document.createElement('div');cover.style.cssText='position:fixed;inset:0;background:black;z-index:2147483647;cursor:pointer';cover.title='Clique para voltar';cover.onclick=()=>cover.remove();pointerTarget239().append(cover);return}
  if(c.command==='type242'){
+ if(c.text==='\x1b'){await escape266(d);return;}
  let field=document.activeElement
  if(!allowed242(field,d)&&!d&&window.mksCentralRemote237?.board())field=document.querySelector('[data-editor-page][contenteditable=true]')
  if(!allowed242(field,d))throw Error('Clique primeiro na área de texto da Central.')
  field.focus()
  for(const t of c.text.split(/([\b\n\t\x11-\x14\x1b\x7f])/).filter(Boolean)){
- if(t==='\x1b'){field.blur();return}
+ if(t==='\x1b'){await escape266(top());return}
  if(t==='\x7f'){document.execCommand('forwardDelete');continue}
  if(t==='\t'){const all=[...(d||document).querySelectorAll(editor242)].filter(e=>allowed242(e,d));field=all[(all.indexOf(field)+1)%all.length];field?.focus();continue}
  const direction=t.charCodeAt(0)-17
@@ -175,7 +195,7 @@ async function command(c){
  if(['gameAction','gameField','gameNumber'].includes(c.command)){if(!['bingo','draw'].includes(current))throw Error('Abra o jogo primeiro.');return window.mksPed158.remoteCommand239(c);}
  if(['boardAction','boardText'].includes(c.command)){if(d||!window.mksCentralRemote237?.board())throw Error('Feche a janela atual e abra o quadro branco.');return window.mksWhiteboard228.remoteCommand239(c);}
  if(c.command==='module'){await activate(c.module);return;}
- if(c.command==='native'){const b=actions.get(c.item);if(!b||!d?.contains(b)||!visible(b)||!(safeLabel(labelOf(b))||(d.classList.contains('a231-preview')&&labelOf(b)==='Selecionar')))throw Error('Tela mudou. Aguarde a atualização.');b.click();return;}
+ if(c.command==='native'){const b=actions.get(c.item);if(!b||!d?.contains(b)||!visible(b)||!(safeLabel(labelOf(b))||dialogNav266(b,d)||(d.classList.contains('a231-preview')&&labelOf(b)==='Selecionar')))throw Error('Tela mudou. Aguarde a atualização.');b.click();return;}
  if(c.command==='nativeSearch'){const input=searchBox(d);if(!input)throw Error('Pesquisa indisponível.');input.value=c.query;input.dispatchEvent(new Event('input',{bubbles:true}));return;}
  if(c.command==='resourceBrowse'){await loadCatalog(c.kind);return;}
  if(c.command==='resourcePreview'||c.command==='resourceProject'){
