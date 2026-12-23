@@ -175,3 +175,24 @@ html.v84-workspace .v84-chrome .v84-left .alert-rail179 .mcs186-fold-icon{width:
 .birthday-message235{display:grid;gap:8px;min-width:0;margin:8px 0 12px;padding:10px;border:1px solid #d9a8bb;border-radius:9px;background:#fff;color:#17364e}
 .birthday-message235 textarea,.school-edit135 textarea{box-sizing:border-box;width:100%;min-width:0;resize:vertical;border:1px solid #aebfca;border-radius:6px;padding:9px;font:inherit;color:#17364e;background:#fff}
 .birthday-message235 button:last-of-type{background:#147749;color:white;border-color:#147749}.birthday-message235 button:disabled{opacity:.5;cursor:not-allowed}.school-edit135 label[hidden]{display:none!important}
+/* V269 — compact category manager; the existing school window remains underneath. */
+html body dialog.mcs-school135.category-manager269[open]{position:fixed;inset:0;margin:auto;width:min(500px,calc(100vw - 24px));max-width:calc(100vw - 24px);height:fit-content;max-height:calc(100dvh - 24px);padding:0;border:1px solid #c6d8e6;border-radius:13px;overflow:hidden;display:flex;flex-direction:column;background:#f5f8fb;box-shadow:0 18px 55px #0c294440;color:#173b58;}
+.category-manager269::backdrop{background:#172d4540}
+.category-manager269 .category-head269{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 15px;background:#173d5e;color:#fff;flex:none;}
+.category-manager269 .category-head269 h2{font-size:16px;margin:0;color:white;}
+.category-manager269 .category-head269 button{background:white;color:#173d5e;border:0;min-width:32px;height:32px;font-size:20px;padding:0;border-radius:7px}
+.category-manager269 .category-content269{padding:14px;overflow:auto;min-height:0;display:grid;gap:10px}
+.category-manager269 .category-add269{display:flex;align-items:center;gap:8px}
+.category-manager269 .category-add269 input,.category-manager269 .category-info269 input{flex:1;min-width:0;padding:9px 10px;width:100%;box-sizing:border-box;border:1px solid #c9d8e5;border-radius:7px;background:white;color:#173b58;}
+.category-manager269 .category-add269 button{background:#195b91;color:#fff;border-color:#195b91;white-space:nowrap}
+.category-manager269 .category-list269{display:grid;gap:6px;max-height:min(330px,48dvh);overflow:auto;}
+.category-manager269 .category-row269{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;background:white;border:1px solid #d7e2eb;border-radius:8px;min-width:0;}
+.category-manager269 .category-info269{flex:1;min-width:0;display:grid;gap:3px;overflow-wrap:anywhere}
+.category-manager269 .category-info269 small,.category-manager269 .category-actions269 small{font-size:11px;color:#637e95;}
+.category-manager269 .category-actions269{display:flex;align-items:center;gap:5px;}
+.category-manager269 button{padding:7px 10px;min-height:30px;border-radius:7px;border:1px solid #c7d8e5;background:#fff;color:#23567c;font-weight:600;font-size:12px;}
+.category-manager269 button.category-danger269{color:#a52b34;background:#fff5f5;border-color:#e9c6c9;}
+.category-manager269 .category-status269{font-size:12px;color:#245b77;margin:0;min-height:0;}
+.category-manager269 .category-status269:empty{display:none}
+.category-manager269 .category-footer269{display:flex;justify-content:flex-end;flex:none;padding:10px 14px;border-top:1px solid #d6e2ec}
+@media(max-width:420px){.category-manager269 .category-row269{flex-wrap:wrap}.category-manager269 .category-info269{flex-basis:100%}}
