@@ -1,0 +1,23 @@
+MARKS CLASS STUDIO — V267 — INCREMENTAL SOBRE A V266 (23/12/2026)
+
+INSTALAÇÃO
+1. Guarde o backup completo da Central e mantenha a publicação V266 funcional.
+2. Extraia o ZIP na raiz de sua cópia do repositório. Envie apenas os arquivos/pastas presentes, mantendo seus caminhos. Substitua os arquivos de mesmo nome. NÃO apague arquivos ausentes do ZIP.
+3. Você já tem src/vendor266 e os incrementos da V266: não é necessário reenviá-los. Todos os novos arquivos desta versão ficam em pastas existentes (src, public, scripts, tests e raiz).
+4. Teste a V267 no Permalink antes de publicar. Atualize a Central e aguarde o preparo offline em cada dispositivo.
+
+NOVIDADES
+- Atividades: barra de pastas compacta com hierarquia, contadores (incluindo subpastas), expandir/recolher, Todas as atividades e Sem pasta.
+- Crie pastas/subpastas com seus próprios nomes. Atalho opcional para criar 1º, 2º e 3º Trimestres, com Atividades, Avaliações e Trabalhos.
+- Mais ações > Mover para…; seleção múltipla na barra lateral para mover várias atividades do mesmo acervo. Não há duplicação de conteúdo, alteração do componente, ID, páginas, versões ou gabaritos por movimentação de pasta.
+- Atividades antigas sem classificação permanecem visíveis em Sem pasta. Os originais já importados na V266 permanecem no mesmo acervo; nomes de pastas personalizadas anteriores são reconhecidos.
+- Importar atividade original agora seleciona PDF/DOCX, confirma o componente e a pasta (ou Sem pasta), cria novas pastas e encaminha apenas ao acervo de Atividades. Não exibe uma segunda biblioteca. Editar identificação, baixar original, associar PDF ao DOCX e visualizar continuam no acervo, em Mais ações.
+- Pastas e metadados usam as rotinas existentes de sincronização, backup e armazenamento offline. Conteúdo original do PDF continua intacto. A interface do aplicativo móvel mantém sua lista anterior; o novo painel de pastas é na Central.
+- Documentos e referências conservam a navegação anterior. Ações existentes de atividade editável, emissão de PDF, versões, correção, impressão e demais menus mantidos. Originais são imutáveis (não se abre o editor/gerador de versões para seu conteúdo).
+- Limites anteriores de arquivo e fidelidade DOCX permanecem.
+
+TESTES
+Compilação TypeScript/Vite e 32 testes automatizados, incluindo preservação do PDF original, metadados de movimentação, árvore e contadores, compatibilidade com classificações antigas e instalação sobre V266. Verificar no Netlify/Chromebook/iPhone o comportamento real de sincronização e offline.
+
+ROTEIRO
+Em Atividades > Língua Inglesa, crie 1º Trimestre e uma subpasta Avaliações (ou use o atalho trimestral), mova um registro antigo e confirme que abre e gera PDF normalmente. Mova vários ao mesmo tempo. Em Projeto de Vida, importe PDF em uma pasta de sua escolha; confirme que aparece no acervo, mas não na tela de importação. Teste a impressão conjunta. Sincronize e confirme as pastas em outra máquina, faça backup e teste offline após preparação.
