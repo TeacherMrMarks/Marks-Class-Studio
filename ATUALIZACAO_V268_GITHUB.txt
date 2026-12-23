@@ -1,0 +1,16 @@
+MARKS CLASS STUDIO — V268 — INCREMENTAL SOBRE V267
+
+1. Faça um backup completo na Central e preserve a publicação V267.
+2. Extraia este ZIP. Envie os arquivos à raiz e aos diretórios correspondentes no GitHub, substituindo somente os arquivos presentes no pacote. Não apague nenhum arquivo existente.
+3. Teste no Permalink antes da publicação.
+
+ALTERAÇÕES
+- Menu Mais ações: janela compacta, cartões com ícones e ações em duas colunas; em telas pequenas, uma coluna. Todos os comandos anteriores continuam disponíveis.
+- Mover para: janela compacta com árvore de pastas, expansão/recolhimento, seleção destacada, destino indicado e criação de subpastas.
+- Pastas: botão de três pontos em cada pasta para renomear ou excluir. Renomear preserva subpastas e atividades. Excluir a pasta e suas subpastas não exclui as atividades; elas passam para a pasta superior ou Sem pasta (se pasta de primeiro nível). Há confirmação antes de excluir.
+- As alterações de pasta são registradas como metadados, independentes do PDF e do conteúdo das atividades. O histórico de operações integra preferências, sincronização e backup para evitar reaparecimento de catálogos antigos.
+- Ajuste exclusivamente nas janelas pequenas relevantes, sem mudar o comportamento das janelas principais ou do controle remoto.
+
+VALIDAÇÃO
+Compilação e 37 testes automatizados. Teste visual e sincronização real em várias máquinas continuam necessários; não foram validados em dispositivos do usuário.
+Teste: renomeie pasta com subpastas/atividades, confira os materiais, abra Mais ações > Mover para, exclua a pasta e confirme que as atividades permanecem na pasta superior/Sem pasta. Sincronize em outro dispositivo e confira após reabrir.
