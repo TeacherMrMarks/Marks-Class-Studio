@@ -1,0 +1,29 @@
+/* V264 — a calmer General Menu. Scope all styles to the Central navigation. */
+html.v84-workspace:not(.mks-phone141) .v84-chrome .v84-left #v45Nav.mks-menu264:not([hidden]){
+ width:min(840px,calc(100vw - var(--v85-left-width,var(--v84-rail)) - 14px))!important;
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr))!important;
+ grid-auto-rows:minmax(84px,auto)!important; gap:9px!important;padding:13px!important;
+ border-radius:15px!important;background:#eef4fb!important;border:1px solid #b9cce1!important;
+ box-shadow:0 16px 42px #102b503c!important;
+}
+html.v84-workspace:not(.mks-phone141) .v84-chrome .v84-left #v45Nav.mks-menu264>button:not([hidden]){
+ min-height:84px!important;padding:10px 10px!important;gap:9px!important;border-radius:11px!important;
+ font-size:13px!important;line-height:1.25!important;box-shadow:0 2px 5px #233e6210!important;
+}
+html.v84-workspace:not(.mks-phone141) .v84-chrome .v84-left #v45Nav.mks-menu264>button:not([hidden])>.ui-icon{
+ flex:0 0 42px!important;width:42px!important;height:42px!important;padding:9px!important;border-radius:11px!important;
+}
+#v45Nav.mks-menu264 #librariesMenu264{--tile:#087e89;--tint:#d9f2f4}
+#v45Nav.mks-menu264 #managementMenu264{--tile:#7650ae;--tint:#eee4fb}
+html.v84-workspace .v84-chrome .v84-left #v45Nav.mks-menu264>.mks-fly135>button.mks-group-child264{
+ gap:10px!important;align-items:center!important;white-space:normal!important;font-weight:600!important;
+}
+#v45Nav.mks-menu264 .mks-group-child264>.ui-icon{
+ width:30px!important;height:30px!important;flex:0 0 30px!important;box-sizing:border-box;
+ padding:5px;background:#e5eff9!important;color:#266598!important;stroke:currentColor!important;border-radius:8px;
+}
+#v45Nav.mks-menu264 .mks-group-child264>.mks-nav-count-v61{margin-left:auto!important;color:#245781!important;background:#e6f0fb!important}
+#v45Nav.mks-menu264 .mks-group-child264>.mks-arrow135{margin-left:auto!important;color:#245781!important}
+#v45Nav.mks-menu264 .mks-group-child264>span:not(.mks-nav-count-v61):not(.mks-arrow135){flex:1;min-width:0;overflow-wrap:anywhere}
+#v45Nav.mks-menu264 .mks-back264{min-height:36px!important;font-size:13px!important;color:#2363ab!important}
+@media(max-height:500px){html.v84-workspace:not(.mks-phone141) .v84-chrome .v84-left #v45Nav.mks-menu264:not([hidden]){grid-auto-rows:minmax(60px,auto)!important;gap:5px!important;padding:8px!important}html.v84-workspace:not(.mks-phone141) .v84-chrome .v84-left #v45Nav.mks-menu264>button:not([hidden]){min-height:60px!important}}

@@ -1,3 +1,5 @@
+import {groupOriginalButtons264} from './general-menu-v264';
+import './general-menu-v264.css';
 import {normalizeColumns215,defaultColumns215,columnsLanes215,ensureColumns215,columnsHtml215,laneAt215,type Columns215} from './columns-v215';
 import {fitMenu205,releaseMenu205,revealSubmenu205} from './menu-viewport-v205';
 import {decorateEditorIcons203} from './editor-icons-v203';
@@ -73,7 +75,7 @@ import './page-borders-v147.css';
 import {setupNotes,orderNoteNavigation,readNotes,mergeNotes,noteRows,NOTES_KEY,type StudioNote} from './notes-v53';
 import {createWorkspaceSyncV55,type WorkspaceRecordV55} from './sync-v55';
 import {setupPrintCenterV261,type PrintMaterialV261} from './print-center-v261';
-import {addPrintCoverV262} from './print-cover-v262';
+import {defaultCoverV263,renderCoverV263,type CoverConfigV263} from './print-cover-v263';
 import {activityTypeV51,identityV51,identityAttributesV51,identityBadgesV51,identityTextV51,decorateV51,foldV51} from './identity-v51';
 import { diagnostic250, allowRetry250, centralFetch204, changePassword, signOut, accountEmail, verifySessionV90, renewSessionV90, startKeepSession115 } from './auth';
 import { pedagogicalModels } from './pedagogical';
@@ -2904,7 +2906,7 @@ function setupProfessionalV45(){
  });
  document.addEventListener('pointerdown',e=>{if(!nav.hidden&&!(e.target as Element).closest('#v45Nav,#v45NavToggle,dialog')&&!document.querySelector('dialog:modal'))setNav(false);});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!nav.hidden&&!document.querySelector('dialog:modal')&&!(e.target as Element)?.closest?.('dialog')){
- if(activeSubject135){const parent=activeSubjectParent135;closeSubject135();parent?.focus({preventScroll:true});e.preventDefault();return;}
+ if(activeSubject135){const parent=activeSubjectParent135;closeSubject135();focusCategory264(parent);e.preventDefault();return;}
  setNav(false);trigger.focus({preventScroll:true});e.preventDefault();}});
  collapse.addEventListener('click',()=>setNav(false));
  $('v45Editor').onclick=()=>{setNav(false);};
@@ -3145,14 +3147,21 @@ function positionSubject135(){if(!activeSubject135||!activeSubjectParent135)retu
  panel.style.width=Math.min(430,innerWidth-24)+'px';
  panel.style.left=Math.max(8,(innerWidth-panel.offsetWidth)/2)+'px';
  panel.style.top=Math.max(8,(innerHeight-panel.offsetHeight)/2)+'px';}
+function bindCategory264(parent:HTMLButtonElement,panel:HTMLElement){
+ parent.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();const same=activeSubject135===panel;closeSubject135();if(same)return;activeSubject135=panel;activeSubjectParent135=parent;parent.setAttribute('aria-expanded','true');panel.hidden=false;positionSubject135();panel.querySelector<HTMLButtonElement>('.mks-subject-child131:not([hidden])')?.focus({preventScroll:true});},true);
+}
+function focusCategory264(parent:HTMLButtonElement|null){
+ if(parent?.dataset.grouped264)document.getElementById(parent.dataset.grouped264)?.focus({preventScroll:true});
+ else parent?.focus({preventScroll:true});
+}
 const subjectMenu131=(id:string,label:string,open:(s:Subject131)=>void,count:(s:Subject131)=>()=>number)=>{
  const parent=$<HTMLButtonElement>(id);parent.dataset.subjectToggle131='true';parent.setAttribute('aria-expanded','false');parent.setAttribute('aria-haspopup','true');
  const arrow=document.createElement('span');arrow.textContent='▸';arrow.className='mks-arrow135';parent.append(arrow);
  const panel=document.createElement('div');panel.id=id+'-fly135';panel.className='mks-fly135';panel.hidden=true;parent.setAttribute('aria-controls',panel.id);const heading=document.createElement('strong');heading.textContent=label;const dismiss=document.createElement('button');dismiss.type='button';dismiss.className='dismiss161';dismiss.textContent='Fechar ×';
- dismiss.onclick=e=>{e.stopPropagation();closeSubject135();parent.focus({preventScroll:true});};
+ dismiss.onclick=e=>{e.stopPropagation();closeSubject135();focusCategory264(parent);};
  heading.append(dismiss);panel.append(heading);parent.after(panel);
  for(const subject of ['english','life-project','other'] as const){const allActivities193=id==='myActivitiesBtn'&&subject==='other';const b=document.createElement('button');b.type='button';b.id=id+'-'+subject+'-131';b.className='mks-subject-child131';b.dataset.subject131=allActivities193?'all':subject;const dot=document.createElement('span');dot.className='mks-subject-dot131';const title=document.createElement('span');title.textContent=allActivities193?'Todas as atividades':subjectLabel131(subject);b.append(dot,title);panel.append(b);b.onclick=()=>{closeSubject135();if(allActivities193){void openLibrary('activity');}else open(subject);};subjectNav131.push({id:b.id,label:label+' — '+title.textContent,read:allActivities193?activityTotalV61:count(subject)});}
- parent.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();const same=activeSubject135===panel;closeSubject135();if(same)return;activeSubject135=panel;activeSubjectParent135=parent;parent.setAttribute('aria-expanded','true');panel.hidden=false;positionSubject135();panel.querySelector<HTMLButtonElement>('.mks-subject-child131')?.focus({preventScroll:true});},true);
+ bindCategory264(parent,panel);
 };
 new MutationObserver(()=>{if($('v45Nav').hidden)closeSubject135();}).observe($('v45Nav'),{attributes:true,attributeFilter:['hidden']});
 window.addEventListener('resize',positionSubject135);$('v45Nav').addEventListener('scroll',positionSubject135);document.addEventListener('pointerdown',e=>{if(activeSubject135&&e.target instanceof Node&&!activeSubject135.contains(e.target)&&!activeSubjectParent135?.contains(e.target))closeSubject135();});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSubject135();});
@@ -3179,7 +3188,32 @@ setupNavCountsV61($('v45Nav'),[...subjectNav131,
  {id:'lessonPlanBtn',label:'planos de aula ativos',read:cachedMenuCountV61(['mcs-curriculum-v16'],()=>uniqueCountV61(curriculumSnapshot().plans.filter(p=>!p.deleted)))},
  ]);
 
-// V261 — one PDF from the selected local library and locally available question bank.
+// V263 — per-dialog lossless rendering cache. No persistent files or account data.
+type PrintPage263={orientation:Orientation;png:Uint8Array};
+type PrintCount263={name:string;subject:string;grade:string;pages:number};
+const printPageCacheLimit263=32*1024*1024,printPdfCacheLimit263=64*1024*1024,printCacheAge263=10*60*1000;
+let printPages263:{key:string;pages:PrintPage263[];counts:PrintCount263[];time:number}|null=null;
+let printBlob263:{key:string;blob:Blob;count:number;time:number}|null=null;
+function invalidatePrint263(){printPages263=null;printBlob263=null;}
+async function printRenderKey263(items:PrintMaterialV261[],sources:Activity[]){
+ try{
+  if(!crypto.subtle)return '';
+  const digest=async(value:string)=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+  const fingerprints:string[]=[];for(const source of sources){const raw=JSON.stringify(source);if(raw.length>24*1024*1024)return '';fingerprints.push(await digest(raw));}
+  // Cache the exact preview snapshot until the list is refreshed or the dialog closes.
+  return await digest(JSON.stringify([items.map(x=>[x.id,x.name,x.subject,x.grade]),fingerprints,document.documentElement.className,document.documentElement.getAttribute('style'),document.body.className,window.devicePixelRatio,innerWidth,innerHeight,(window as any).mksScope206?.()||'']));
+ }catch{return '';}
+}
+async function canvasPng263(canvas:HTMLCanvasElement){
+ // PNG remains lossless at the original rendering scale; avoid the large base64 intermediate.
+ const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,'image/png'));
+ if(!blob)throw Error('Falha ao codificar uma página PNG.');
+ return new Uint8Array(await blob.arrayBuffer());
+}
+function showPrintPdf263(blob:Blob,count:number,filename:string,title:string){
+ const d=document.createElement('dialog');d.className='modal wide-modal';d.innerHTML='<div class="modal-head"><strong></strong><button type="button" data-download>Baixar PDF</button><button type="button" data-close>Fechar</button></div><p style="padding:0 16px"></p><iframe style="width:100%;height:72vh;border:0"></iframe>';
+ d.querySelector('strong')!.textContent=title;d.querySelector('p')!.textContent=count+' página(s). Se o navegador não exibir PDFs incorporados, use Baixar PDF.';const frame=d.querySelector('iframe')!;frame.title=title;const url=URL.createObjectURL(blob);frame.src=url;d.querySelector<HTMLButtonElement>('[data-download]')!.onclick=()=>downloadBlob(blob,filename);d.querySelector<HTMLButtonElement>('[data-close]')!.onclick=()=>d.close();d.addEventListener('close',()=>{d.remove();URL.revokeObjectURL(url);},{once:true});document.body.append(d);d.showModal();
+}
 const printCenterV261=setupPrintCenterV261({
  getMaterials:()=>{
   const materials:PrintMaterialV261[]=[];
@@ -3187,19 +3221,48 @@ const printCenterV261=setupPrintCenterV261({
   for(const q of localQuestions()){
    const name=q.name||q.topic||('Questão '+q.number),subject=q.component==='life-project'?'Projeto de Vida':q.component==='english'?'Língua Inglesa':'Geral',grade=q.grade||'';
    const makeSource=()=>{const source=blankActivity(q.component==='life-project'?'life-project':'english');source.libraryName=name;source.title=name;source.subject=subject;source.grade=grade;source.pages=[blankPage('portrait',1,`<div class="mks-v261-question"><h2>${escapeHtml(name)}</h2>${questionMarkup([q],1,true,true,backupHtml)}</div>`)];return source;};
-   materials.push({id:'question:'+q.id,name,category:'question',subject,grade,pages:1,classification:q.kind||undefined,get payload(){return makeSource();}});
+   let snapshot:Activity|undefined;materials.push({id:'question:'+q.id,name,category:'question',subject,grade,pages:1,classification:q.kind||undefined,get payload(){return snapshot??=makeSource();}});
   }
   return materials;
  },
  previewMaterial:item=>{viewSavedActivity(item.payload as Activity,true);},
- buildPdf:async(items,cover,name,coverTitle,coverSubtitle,preview,progress)=>{
+ coverDefaults:()=>defaultCoverV263((activity.teacher||'Adeilson Marques').replace(/^Prof(?:essor)?\.?\s+/i,''),activity.school||'ESCOLA ESTADUAL IONE SILVEIRA MENDES',activity.logoDataUrl!==defaultSchoolLogo&&/^data:image\/(png|jpeg);base64,/i.test(activity.logoDataUrl||'')?activity.logoDataUrl:''),
+ invalidateCache:invalidatePrint263,
+ previewCover:async(items,config)=>{
+  const pdf=new jsPDF('p','mm','a4');
+  // Independent preview uses library estimates without rendering any activity.
+  const counts=items.map(x=>({name:x.name,subject:x.subject,grade:x.grade,pages:Math.max(1,x.pages)}));
+  await renderCoverV263(pdf,counts,config,true,true);
+  showPrintPdf263(pdf.output('blob'),1,'Previa-da-capa.pdf','Prévia somente da capa');
+ },
+ buildPdf:async(items,cover,name,preview,progress)=>{
   if(!items.length)throw Error('Selecione pelo menos um material.');
-  const pdf=new jsPDF('p','mm','a4');let hasPage=false;
-  const materialCounts:{name:string;subject:string;grade:string;pages:number}[]=[];
-  const mount=document.createElement('div');mount.className='saved-preview-pages v66-export-stage';mount.setAttribute('aria-hidden','true');document.body.append(mount);
-  try{for(const [index,item] of items.entries()){progress('Preparando '+(index+1)+' de '+items.length+': '+item.name);await new Promise<void>(r=>setTimeout(r,0));const source=structuredClone(item.payload as Activity);if(!source||!Array.isArray(source.pages)||!source.pages.length)throw Error('Material sem páginas válidas: '+item.name);mount.replaceChildren();refreshSheetDocumentV62(source);renderSavedPagesV66(mount,source);try{if(!await fitSavedPagesV66(mount,source,true,true))throw Error('Preparação cancelada.');}catch(e){throw Error(item.name+': '+(e instanceof Error?e.message:String(e)));}const pages=[...mount.querySelectorAll<HTMLElement>('.page')];if(!pages.length)throw Error('Nenhuma página foi renderizada: '+item.name);materialCounts.push({name:item.name,subject:item.subject,grade:item.grade,pages:pages.length});for(const page of pages){const orientation:Orientation=page.classList.contains('landscape')?'landscape':'portrait';const dims=pageDims(orientation);const canvas=await pageToCanvas(page,undefined,true,true);if(!canvas.width||!canvas.height)throw Error('Falha ao renderizar uma página de '+item.name);if(hasPage)pdf.addPage('a4',orientation==='landscape'?'l':'p');else if(orientation==='landscape'){pdf.addPage('a4','l');pdf.deletePage(1);}pdf.addImage(canvas.toDataURL('image/png'),'PNG',0,0,dims.width,dims.height,undefined,'FAST');canvas.width=canvas.height=0;hasPage=true;}}
-   if(!hasPage)throw Error('Nenhuma página foi gerada.');if(cover){progress('Montando capa e índice com a paginação real…');await addPrintCoverV262(pdf,materialCounts,coverTitle,coverSubtitle,activity.teacher);}const safe=name.replace(/[\\/:*?"<>|]/g,'-').trim()||'Materiais para impressão';const filename=safe.toLowerCase().endsWith('.pdf')?safe:safe+'.pdf';const blob=pdf.output('blob');if(preview){const d=document.createElement('dialog');d.className='modal wide-modal';d.innerHTML='<div class="modal-head"><strong>Prévia do PDF unificado</strong><button type="button" data-download>Baixar PDF</button><button type="button" data-close>Fechar</button></div><p style="padding:0 16px">'+pdf.getNumberOfPages()+' páginas. Se o navegador não exibir PDFs incorporados, use Baixar PDF.</p><iframe title="Prévia do PDF completo" style="width:100%;height:72vh;border:0"></iframe>';const url=URL.createObjectURL(blob);d.querySelector('iframe')!.src=url;d.querySelector<HTMLButtonElement>('[data-download]')!.onclick=()=>downloadBlob(blob,filename);d.querySelector<HTMLButtonElement>('[data-close]')!.onclick=()=>d.close();d.addEventListener('close',()=>{d.remove();URL.revokeObjectURL(url);},{once:true});document.body.append(d);d.showModal();}else downloadBlob(blob,filename);
-  }finally{mount.remove();}
+  const sources=items.map(item=>item.payload as Activity);
+  for(const [i,source] of sources.entries())if(!source||!Array.isArray(source.pages)||!source.pages.length)throw Error('Material sem páginas válidas: '+items[i].name);
+  if(document.fonts)await document.fonts.ready;
+  const key=await printRenderKey263(items,sources),fullKey=key?key+'|'+JSON.stringify(cover):'';
+  const safe=name.replace(/[\\/:*?"<>|]/g,'-').trim()||'Materiais para impressão';const filename=safe.toLowerCase().endsWith('.pdf')?safe:safe+'.pdf';
+  if(printBlob263&&fullKey&&printBlob263.key===fullKey&&Date.now()-printBlob263.time<printCacheAge263){
+   progress('PDF já gerado. Reutilizando a prévia sem perder qualidade…',items.length,items.length);
+   if(preview)showPrintPdf263(printBlob263.blob,printBlob263.count,filename,'Prévia do PDF unificado');else downloadBlob(printBlob263.blob,filename);return;
+  }
+  const cached=printPages263&&key&&printPages263.key===key&&Date.now()-printPages263.time<printCacheAge263?printPages263:null;
+  if(!cached)printPages263=null;printBlob263=null;
+  // Reject an oversized one-page cover early based on estimated page counts.
+  if(cover){const testCover=new jsPDF('p','mm','a4');await renderCoverV263(testCover,items.map(x=>({name:x.name,subject:x.subject,grade:x.grade,pages:Math.max(1,x.pages)})),cover,true,true,true);}
+  const pdf=new jsPDF('p','mm','a4');let hasPage=false,pageIndex=0;const materialCounts:PrintCount263[]=cached?cached.counts:[],retained:PrintPage263[]=[];let retainedBytes=0,canCache=!!key;
+  const add=(p:PrintPage263)=>{const dims=pageDims(p.orientation);if(hasPage)pdf.addPage('a4',p.orientation==='landscape'?'l':'p');else if(p.orientation==='landscape'){pdf.addPage('a4','l');pdf.deletePage(1);}pdf.addImage(p.png,'PNG',0,0,dims.width,dims.height,'mks263-page-'+(++pageIndex),'FAST');hasPage=true;};
+  if(cached){progress('Reutilizando páginas A4 já renderizadas…',0,items.length);for(const p of cached.pages){add(p);if(pageIndex%4===0)await new Promise<void>(r=>setTimeout(r,0));}progress('Materiais reaproveitados, sem reformatar.',items.length,items.length);}
+  else{
+   const mount=document.createElement('div');mount.className='saved-preview-pages v66-export-stage';mount.setAttribute('aria-hidden','true');document.body.append(mount);
+   try{for(const [index,item] of items.entries()){progress('Preparando '+(index+1)+' de '+items.length+': '+item.name,index,items.length);await new Promise<void>(r=>setTimeout(r,0));const source=structuredClone(sources[index]);mount.replaceChildren();refreshSheetDocumentV62(source);renderSavedPagesV66(mount,source);try{if(!await fitSavedPagesV66(mount,source,true,true))throw Error('Preparação cancelada.');}catch(e){throw Error(item.name+': '+(e instanceof Error?e.message:String(e)));}const pages=[...mount.querySelectorAll<HTMLElement>('.page')];if(!pages.length)throw Error('Nenhuma página foi renderizada: '+item.name);materialCounts.push({name:item.name,subject:item.subject,grade:item.grade,pages:pages.length});for(const [pIndex,page] of pages.entries()){progress('Material '+(index+1)+'/'+items.length+' · página '+(pIndex+1)+'/'+pages.length+' · '+item.name,index,items.length);const orientation:Orientation=page.classList.contains('landscape')?'landscape':'portrait';const canvas=await pageToCanvas(page,undefined,true,true);try{if(!canvas.width||!canvas.height)throw Error('Falha ao renderizar uma página de '+item.name);const png=await canvasPng263(canvas);const entry={orientation,png};add(entry);if(canCache){retainedBytes+=png.byteLength;if(retainedBytes<=printPageCacheLimit263)retained.push(entry);else{retained.length=0;canCache=false;}}}finally{canvas.width=canvas.height=0;}}progress('Material '+(index+1)+' de '+items.length+' concluído.',index+1,items.length);}
+    if(canCache)printPages263={key,pages:retained,counts:materialCounts,time:Date.now()};
+   }finally{mount.remove();}
+  }
+  if(!hasPage)throw Error('Nenhuma página foi gerada.');if(cover){progress('Montando a única página de capa com a paginação real…',items.length,items.length);await renderCoverV263(pdf,materialCounts,cover);}
+  progress('Finalizando PDF…',items.length,items.length);const blob=pdf.output('blob'),count=pdf.getNumberOfPages();
+  if(fullKey&&blob.size<=printPdfCacheLimit263)printBlob263={key:fullKey,blob,count,time:Date.now()};
+  if(preview)showPrintPdf263(blob,count,filename,'Prévia do PDF unificado');else downloadBlob(blob,filename);
  }
 });
 
@@ -3929,6 +3992,31 @@ function setupSchool135(){
  const info=document.createElement('small');info.className='v134-wide';info.textContent='O backup geral inclui quadro de horários, turmas, alunos, mapas de salas, links úteis e configurações dos lembretes. A cópia completa confirmada também inclui os vínculos de atividades da semana; produções ainda só no celular exigem o backup do app. Proteja o arquivo: contém dados pessoais. Os arquivos da Biblioteca de Áudios têm backup separado para evitar cópias gigantes.';document.getElementById('settings-panel134-backup')?.append(info);const audioBackup=document.createElement('button');audioBackup.type='button';audioBackup.textContent='Backup da Biblioteca de Áudios';audioBackup.onclick=()=>void (window as any).mksAudio182?.open();document.getElementById('settings-panel134-backup')?.append(audioBackup);
 }
 setupSchool135();
+// V264 — folders in the General Menu, keeping all original shortcuts and counters.
+{
+ const nav=$<HTMLElement>('v45Nav');
+ const createGroup=(id:string,title:string,icon:string)=>{
+  const b=document.createElement('button');b.type='button';b.id=id;b.dataset.subjectToggle131='true';
+  b.setAttribute('aria-expanded','false');b.setAttribute('aria-haspopup','true');b.setAttribute('aria-controls',id+'-fly135');
+  b.innerHTML='<svg class="ui-icon v471-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icon+'</svg><span>'+title+'</span><span class="mks-arrow135" aria-hidden="true">▸</span>';
+  const panel=document.createElement('div');panel.id=id+'-fly135';panel.className='mks-fly135';panel.hidden=true;
+  const heading=document.createElement('strong');heading.textContent=title;
+  const dismiss=document.createElement('button');dismiss.type='button';dismiss.className='dismiss161';dismiss.textContent='Fechar ×';
+  dismiss.onclick=e=>{e.stopPropagation();closeSubject135();focusCategory264(b);};heading.append(dismiss);panel.append(heading);nav.append(b,panel);bindCategory264(b,panel);
+ };
+ createGroup('librariesMenu264','Bibliotecas','<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 8v8m4-8v8m4-8 3 8"/>');
+ createGroup('managementMenu264','Gestão de Sala','<rect x="3" y="3" width="18" height="11" rx="2"/><path d="M8 7h8M8 10h5M9 21h6m-3-7v7"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/>');
+ const back=document.createElement('button');back.type='button';back.id='keysBack264';back.className='mks-subject-child131 mks-back264';back.textContent='‹ Voltar para Atividades';back.onclick=()=>{closeSubject135();$<HTMLButtonElement>('myActivitiesBtn').click();};
+ $('answerKeyBtn-fly135').querySelector('strong')?.after(back);
+ const group=()=>groupOriginalButtons264(nav,closeSubject135);
+ group();
+ // Pedagogical tools can mount after auth, or after cached shell startup.
+ const watch=new MutationObserver(group);watch.observe(nav,{childList:true});
+ // Keep new top-level categories in alphabetical order, with flyouts as siblings.
+ const top=[...nav.querySelectorAll<HTMLButtonElement>(':scope > button:not([hidden])')].sort((a,b)=>a.id==='v45Settings'?1:b.id==='v45Settings'?-1:(a.querySelector('span')?.textContent||a.textContent||'').localeCompare(b.querySelector('span')?.textContent||b.textContent||'','pt-BR',{sensitivity:'base'}));
+ for(const b of top){nav.append(b);const panel=document.getElementById(b.id+'-fly135');if(panel)nav.append(panel);}
+ nav.classList.add('mks-menu264');
+}
 // V225 isolated adapter for classroom projection.
 const aulaWeek225=()=>{const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 let aulaKeys225:Key[]=[];

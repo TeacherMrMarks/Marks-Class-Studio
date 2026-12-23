@@ -1,0 +1,23 @@
+MARKS CLASS STUDIO — V264 — ATUALIZAÇÃO INCREMENTAL SOBRE A V263
+
+Alterações limitadas à navegação da Central:
+- Atividades: Língua Inglesa, Projeto de Vida, Atividades Adaptadas, Montar atividade, Gabaritos (submenu original com Voltar para Atividades) e Todas as atividades.
+- Banco de questões: Organizar questões após Projeto de Vida, antes de Sem classificar.
+- Planos de aula: Habilidades e Competências junto às opções existentes.
+- Gestão de Sala: Agenda do professor, Aniversariantes, Bingos, Horários, Mapa de Salas, Sorteador de Alunos e Turmas.
+- Bibliotecas: Áudios, Imagens e Vídeos, com os contadores originais.
+- Documentos e demais ferramentas permanecem acessíveis nos seus próprios menus.
+- Cartões maiores, com ícones maiores e espaçamento responsivo.
+- Personalização de nomes continua disponível inclusive para os atalhos agrupados.
+- Nenhuma exclusão de arquivo ou alteração de dados; preservados os mecanismos da V263 de impressão, autenticação, sincronização, mídia, backups e aplicativo.
+- Atualização do identificador de versão e shell offline, mantendo a cache anterior.
+
+Instalação:
+1. Faça backup dos dados e confira se a base no GitHub é a V263 completa.
+2. Extraia o ZIP e envie os arquivos mantendo a estrutura de diretórios, substituindo somente arquivos de mesmo nome.
+3. Não apague os demais arquivos do repositório.
+4. Aguarde o deploy; teste pelo Permalink antes de publicar.
+5. Teste a abertura de todos os submenus, os retornos, contadores, personalização e demais atalhos.
+6. Se necessário, mantenha a publicação V263 enquanto testa.
+
+Validação: TypeScript e Vite compilados; 18 testes automatizados aprovados, manifesto offline sem arquivos ausentes. Não foi possível executar teste visual em Chromium neste ambiente.
