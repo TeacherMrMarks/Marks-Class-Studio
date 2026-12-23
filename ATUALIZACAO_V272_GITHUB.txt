@@ -1,0 +1,27 @@
+MARKS CLASS STUDIO — V272
+Incremento sobre V271. Não remove arquivos, ferramentas ou dados anteriores.
+
+INSTALAÇÃO
+1. Se a V271 ainda não estiver no GitHub, suba primeiro a V270 e V271.
+2. Recomenda-se exportar backup completo antes de atualizar.
+3. Extraia este ZIP, envie os arquivos nas pastas correspondentes e preserve os demais.
+4. Aguarde o deploy, teste via Permalink e só então publique.
+
+NOVO: ANIVERSARIANTES
+Gestão de Sala > Aniversariantes > Modelos de mensagem:
+- Barra no topo com Salvar / Visualizar / Restaurar padrão / Cancelar.
+- Abas Alunos, Pessoas pessoais e Sem idade; inserção de variáveis por botões.
+- Prévia com exemplo fictício ou dados de um aniversariante cadastrado.
+- Cartão compacto quadrado, PNG de 600 x 600 pixels; temática discreta de Inglês e Projeto de Vida.
+- Três estilos, fonte moderna ou clássica, assinatura editável (padrão: Prof. Adilson Marks), logo do quadro de horários opcional se cadastrada.
+- Modelos existentes preservados; configurações incluídas no cadastro escolar, backup e sincronização.
+
+Ao aparecer o lembrete individual, ou na lista de Aniversariantes > Mensagem / cartão:
+- Editar texto, visualizar cartão, editar assinatura/estilo antes de enviar.
+- Abrir WhatsApp com texto preenchido e confirmar manualmente.
+- Baixar PNG para anexar, ou compartilhar pelo menu do dispositivo quando ele aceitar arquivos.
+- O compartilhamento nativo não seleciona o contato automaticamente. Confirme o destinatário.
+- Nenhum envio automático, nenhuma API paga. A geração do PNG é local, inclusive offline.
+
+Lembretes individuais e semanais permanecem intactos.
+Para testar: confira o modelo e assinatura, visualize cada estilo, altere o texto, baixe o PNG, teste o compartilhamento e os lembretes em seu navegador.
