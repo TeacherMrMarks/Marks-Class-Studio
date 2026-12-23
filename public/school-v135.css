@@ -277,3 +277,10 @@ html body dialog.mcs-school135.category-manager269[open]{position:fixed;inset:0;
 .mcs-school135.bd272-compose{width:min(540px,94vw)!important;max-width:540px;padding:12px!important}
 .bd272-compose h2{font-size:18px!important}
 @media(max-width:640px){.bd272-header{padding:10px}.bd272-editor-content{flex-direction:column;padding:10px;align-items:stretch}.bd272-editor-preview{flex:auto;width:100%}.bd272-editor form{max-height:90dvh}.bd272-fields{flex:auto}}
+
+/* V277 — click the name to compose; keep the monthly list compact. */
+.mcs-weekly271 button.weekly-message277{display:block;text-align:left;min-width:0;width:100%;padding:3px 0;background:transparent;border:0;border-radius:4px;font:inherit;box-shadow:none}
+.mcs-weekly271 button.weekly-message277 strong{text-decoration:underline;text-decoration-color:#86aac8;text-underline-offset:3px}
+.mcs-weekly271 button.weekly-message277:hover strong,.mcs-weekly271 button.weekly-message277:focus-visible strong{color:#175fac;text-decoration-color:currentColor}
+.mcs-weekly271 button.weekly-message277:focus-visible{outline:2px solid #2469ba;outline-offset:2px}
+.mcs-weekly271 .weekly-head271 h2{color:#fff!important}

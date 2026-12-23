@@ -312,13 +312,13 @@ function mount135(adapter){
  function showAlert(){if(ring||!queue.length||document.hidden)return;const first=queue.shift(),kind=first.kind179||kind179(first),test=first.id.startsWith('test:');ring=[first];suspendWeekly271();if(!test){for(let i=0;i<queue.length;){if(!queue[i].id.startsWith('test:')&&kind179(queue[i])===kind)ring.push(...queue.splice(i,1));else i++;}}soundOpt=options179(adapter.read(),kind);const opt=soundOpt;ah.textContent=(kind==='birthday'?'🎂 ':'🔔 ')+(ring.length===1?first.title:'Lembretes de '+(kind==='birthday'?'aniversário':'horários'));ad.replaceChildren(...ring.map(x=>{const wrap=E('div');wrap.append(E('p',x.time+' · '+x.detail));const id=x.id.match(/:birthday:([^:]+):today$/)?.[1];const s=adapter.read(),a=id&&schoolBirthdays135(s).find(a=>a.id===id);if(a)wrap.append(messagePanel235(s,a));return wrap;}));alarm.dataset.kind=kind;alarm.hidden=false;alarm.classList.toggle('pulse179',opt.pulse);positionAlert179();for(const e of ring)if(!e.id.startsWith('test:'))mark(e.id);soundUntil=opt.duration?Date.now()+opt.duration*1000:Infinity;audioStatus.textContent=!opt.sound||opt.volume===0?'Alerta visual · som desligado':audio?.state==='running'?'Alarme em execução':(adapter.edit?'Clique na Central para habilitar o som':'Toque no aplicativo para habilitar o som');if(opt.sound&&opt.volume>0)beep179(opt.volume);const end=()=>{stopAudio179();audioStatus.textContent='Alarme encerrado · confirme o aviso';if(!opt.keep&&!ring?.some(e=>/:birthday:[^:]+:today$/.test(e.id)))finish179();};if(opt.duration)endTimer179=setTimeout(end,opt.duration*1000);ringTimer=setInterval(()=>{if(!ring)return;if(Date.now()>=soundUntil){end();return;}if(opt.sound&&opt.volume>0)beep179(opt.volume);},850);}
  // V271: separate reminder presentation, playback and per-device weekly marker.
  const weeklyMarker271='mcs-weekly-birthday-notice-v271';
- let weeklySeen271='',weeklyPanel271=null,weeklyState271=null,weeklyNodes271=[];
+ let weeklySeen271='',weeklyPanel271=null,weeklyState271=null,weeklyNodes271=[],weeklyCompose277=null;
  const weekDays271=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
  function lastWeekly271(){const keys=[weeklySeen271];try{keys.push(localStorage.getItem(weeklyMarker271)||'');}catch{}try{keys.push(sessionStorage.getItem(weeklyMarker271)||'');}catch{}return keys.filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)).sort().at(-1)||'';}
  function markWeekly271(key){weeklySeen271=key;try{localStorage.setItem(weeklyMarker271,key);}catch{}try{sessionStorage.setItem(weeklyMarker271,key);}catch{}}
  function stopWeeklySound271(){for(const {osc,gain} of weeklyNodes271){try{osc.stop();}catch{}try{osc.disconnect();gain.disconnect();}catch{}}weeklyNodes271=[];}
  function playWeeklySound271(){
-  if(ring||!weeklyState271||!weeklyState271.sound)return false;
+  if(ring||weeklyCompose277?.open||!weeklyState271||!weeklyState271.sound)return false;
   if(!audio||audio.state!=='running')return false;
   stopWeeklySound271();
   try{const t=audio.currentTime;for(let i=0;i<4;i++){
@@ -331,7 +331,7 @@ function mount135(adapter){
  function suspendWeekly271(){if(!weeklyState271)return;stopWeeklySound271();hideWeekly271();}
  function closeWeekly271(){stopWeeklySound271();hideWeekly271();weeklyPanel271?.remove();weeklyPanel271=null;weeklyState271=null;}
  function positionWeekly271(){
-  if(!weeklyPanel271||!weeklyState271||ring||document.hidden)return;
+  if(!weeklyPanel271||!weeklyState271||ring||document.hidden||weeklyCompose277?.open)return;
   let parent=document.body;try{const dialogs=[...document.querySelectorAll('dialog:modal')];if(dialogs.length)parent=dialogs.at(-1);}catch{}
   if(weeklyPanel271.parentElement!==parent){hideWeekly271();parent.append(weeklyPanel271);}
   weeklyPanel271.hidden=false;
@@ -352,7 +352,16 @@ function mount135(adapter){
   const list=E('div',undefined,'weekly-list271');list.setAttribute('role','list');list.setAttribute('aria-label','Aniversariantes do mês em ordem de data');
   if(!entries.length)list.append(E('p','Nenhum aniversariante cadastrado neste mês.','weekly-empty271'));
   for(const a of entries){const row=E('article',undefined,'weekly-person271');row.setAttribute('role','listitem');row.dataset.status=a.status;
-   const date=E('div',a.md.slice(3)+'/'+a.md.slice(0,2),'weekly-date271'),info=E('div',undefined,'weekly-info271');info.append(E('strong',a.name),E('small',a.label));row.append(date,info,E('span',a.status==='today'?'Hoje':a.status==='upcoming'?'Próximo':'Realizado','weekly-status271'));list.append(row);
+   const date=E('div',a.md.slice(3)+'/'+a.md.slice(0,2),'weekly-date271'),info=B('',()=>{
+    if(ring||weeklyCompose277?.open)return;
+    const current=adapter.read(),matches=schoolBirthdays135(current).filter(p=>p.id===a.id&&p.name===a.name&&p.md===a.md&&(p.className==='Aniversariante independente'?birthdayCategory235(p,birthdayCategories269(current)):p.className)===a.label);
+    if(matches.length!==1){alert('Cadastro alterado ou não encontrado. Abra novamente a lista do mês.');return;}
+    // Use the displayed birthday occurrence, not next year's age for a belated message.
+    const birthday=new Date(now.getFullYear(),now.getMonth(),a.day,12);
+    stopWeeklySound271();hideWeekly271();
+    try{const compose=openBirthdayMessage272(current,matches[0],birthday);weeklyCompose277=compose;compose.addEventListener('close',()=>{if(weeklyCompose277===compose)weeklyCompose277=null;positionWeekly271();},{once:true});}
+    catch(e){positionWeekly271();alert(String(e));}
+   });info.className='weekly-info271 weekly-message277';info.setAttribute('aria-label','Mensagem de aniversário para '+a.name);info.title='Editar mensagem ou cartão';info.append(E('strong',a.name),E('small',a.label));row.append(date,info,E('span',a.status==='today'?'Hoje':a.status==='upcoming'?'Próximo':'Já passou','weekly-status271'));list.append(row);
   }
   const foot=E('footer',undefined,'weekly-footer271'),status=E('small',preview?'Prévia · não altera o lembrete programado.':'Lembrete semanal independente.','weekly-audio271');status.setAttribute('role','status');
   const play=B('Ouvir notificação',()=>{void unlock().then(()=>{if(!weeklyState271||ring)return;weeklyState271.sound=true;status.textContent=playWeeklySound271()?'Som da notificação.':'Som indisponível neste navegador.';});});play.hidden=!weeklyState271.sound;
@@ -531,15 +540,15 @@ function cardPreview272(getData,actions=false){
  }
  return {host,refresh};
 }
-function messagePanel235(s,a){
- const panel=E('div',undefined,'birthday-message235 bd272-message'),t=E('textarea');t.rows=4;t.value=message235(s,a);t.maxLength=4000;t.setAttribute('aria-label','Mensagem de aniversário para '+a.name);panel.append(E('strong','Mensagem para '+a.name),t);
+function messagePanel235(s,a,occurrence=new Date()){
+ const panel=E('div',undefined,'birthday-message235 bd272-message'),t=E('textarea');t.rows=4;t.value=message235(s,a,occurrence);t.maxLength=4000;t.setAttribute('aria-label','Mensagem de aniversário para '+a.name);panel.append(E('strong','Mensagem para '+a.name),t);
  const phone=phone235(a.phone235?'+'+a.phone235:''),send=B('Abrir WhatsApp · texto',()=>{if(!t.value.trim()){alert('Escreva uma mensagem.');return;}if(!navigator.onLine){alert('A mensagem está pronta. Conecte-se à internet para abrir o WhatsApp.');return;}window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(t.value),'_blank','noopener,noreferrer');});send.disabled=!phone;
  let settings=birthdayCardSettings272(s),prevSignature=settings.signature;
  const logoSrc=s.schedule.logo||'';if(!logoSrc)settings.showLogo=false;const cardArea=E('section',undefined,'bd272-card-area');cardArea.hidden=true;
  const style=cardStyleFields272(settings,logoSrc,next=>{if(prevSignature!==next.signature){const lines=t.value.split(/\r?\n/);if(prevSignature&&lines.at(-1)?.trim()===prevSignature)lines[lines.length-1]=next.signature;t.value=lines.join('\n');prevSignature=next.signature;}settings=next;void preview.refresh();});
  const preview=cardPreview272(()=>({person:a,text:t.value,settings,logoSrc}),true);
  const actions=E('div',undefined,'bd272-actions'),toggle=B('Visualizar cartão',()=>{cardArea.hidden=!cardArea.hidden;toggle.textContent=cardArea.hidden?'Visualizar cartão':'Ocultar cartão';toggle.setAttribute('aria-expanded',String(!cardArea.hidden));if(!cardArea.hidden)void preview.refresh();});toggle.setAttribute('aria-expanded','false');
- const reset=B('Restaurar modelo',()=>{const snap={...s,settings:{...s.settings,birthdayCard272:settings}};t.value=message235(snap,a);if(!cardArea.hidden)void preview.refresh();});
+ const reset=B('Restaurar modelo',()=>{const snap={...s,settings:{...s.settings,birthdayCard272:settings}};t.value=message235(snap,a,occurrence);if(!cardArea.hidden)void preview.refresh();});
  actions.append(reset,toggle,send);send.className='bd272-primary';panel.append(actions);
  const chat=B('Abrir conversa para anexar',()=>{if(!navigator.onLine){alert('Conecte-se à internet para abrir o WhatsApp.');return;}window.open('https://wa.me/'+phone,'_blank','noopener,noreferrer');});chat.disabled=!phone;
  cardArea.append(style.group,preview.host,chat,E('small','No computador, baixe o PNG e anexe na conversa. No celular, use Compartilhar e escolha o contato.'));
@@ -547,8 +556,8 @@ function messagePanel235(s,a){
  if(!phone)panel.append(E('small','Cadastre o telefone para abrir a conversa diretamente. O cartão pode ser baixado ou compartilhado manualmente.'));
  return panel;
 }
-function openBirthdayMessage272(s,a){
- const d=E('dialog',undefined,'mcs-school135 school-edit135 bd272-compose mks-compact268'),h=E('header');h.append(E('h2','Mensagem de aniversário'),B('×',()=>d.close()));d.append(h,messagePanel235(s,a));document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();
+function openBirthdayMessage272(s,a,occurrence=new Date()){
+ const d=E('dialog',undefined,'mcs-school135 school-edit135 bd272-compose mks-compact268'),h=E('header');h.append(E('h2','Mensagem de aniversário'),B('×',()=>d.close()));d.append(h,messagePanel235(s,a,occurrence));document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});try{d.showModal();}catch(e){d.remove();throw e;}return d;
 }
 window.mksSchool135={mount:mount135,defaults:defaultSchool135,birthdayAge235:age235,birthdayCategory235,birthdayCategories269,birthdayMessage235:messagePanel235};
 })();

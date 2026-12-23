@@ -1,0 +1,10 @@
+MARKS CLASS STUDIO — V277 (23/12/2026)
+Base: V272. Numeração V277 conforme solicitado. Não contém versões intermediárias V273–V276.
+Aplique somente sobre a V272 íntegra (se outra versão foi instalada, confira a base).
+1. Extraia o ZIP e envie os arquivos/pastas para as mesmas localizações no GitHub.
+2. Não exclua nenhum arquivo existente. Preserve os dados e as configurações da Central.
+3. Aguarde a compilação no Netlify; teste pelo Permalink antes de publicar.
+4. Em Gestão de Sala > Aniversariantes > Lembrete semanal > Visualizar mês, clique em cada nome: passado, hoje ou futuro. Confira a mensagem e o cartão, edite, feche e volte à lista. O envio continua exclusivamente manual. Confira também o lembrete individual.
+5. Na Central de Impressão, gere uma prévia e o PDF de uma atividade com borda colorida (e depois um conjunto com PDF original importado). A logomarca institucional pode receber um pequeno deslocamento apenas na renderização da Central, quando muito próxima da borda, sem aumentar margens nem alterar arquivo salvo. Os PDFs originais importados não são modificados.
+6. Confira o modo offline após preparar/cachear a nova versão online.
+Validação de desenvolvimento: npm run build e 62 testes automatizados; teste visual do PDF e WhatsApp no dispositivo ainda necessário.
