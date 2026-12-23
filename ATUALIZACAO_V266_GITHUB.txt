@@ -1,0 +1,21 @@
+MARKS CLASS STUDIO — V266 (incremental cumulativo, 23/12/2026)
+Base: V260 funcional + incrementos V261 a V265 + V266. Nenhum arquivo anterior deve ser apagado.
+
+INSTALAÇÃO
+1. Guarde o backup completo da Central e mantenha a publicação funcional na Netlify.
+2. Extraia este ZIP e envie os arquivos e pastas extraídos à raiz do repositório, preservando os caminhos. Aceite substituir somente os arquivos presentes no ZIP.
+3. Aguarde o deploy no Netlify. Teste primeiro no Permalink. Não desbloqueie a publicação automática se quiser preservar a produção.
+4. Para testar o Marks Connect/controle com dispositivo pareado, use a publicação correta e confirme a versão do aplicativo (V266). O telefone e a Central podem precisar de recarregamento.
+5. Em cada dispositivo, espere a sincronização e a preparação offline concluírem. Confira atividades importadas antes e após fechar a Central e desconectar.
+
+NOVIDADES
+- Atividades > Importar atividade original: PDF e DOCX, seleção múltipla, classificação sugerida, confirmação de pasta, componente, série e nome, pastas próprias, visualização, download, renomear/mover.
+- PDFs originais armazenados byte a byte. A Central de Impressão une páginas PDF diretamente (sem converter as páginas originais em imagem), na ordem escolhida, incluindo capa opcional em uma página.
+- DOCX original mantido; eventual conversão automática é aproximada. Para fidelidade ao Word, exporte para PDF no Word e importe/associe esse PDF. .doc antigo não é aceito. Limite de 15 MB por arquivo (e por PDF associado).
+- Originais e metadados entram no acervo de atividades e nas filas de armazenamento/sincronização/backup existentes; acesso offline após preparação e enquanto os dados estiverem no dispositivo. PDF protegido, recursos globais como assinaturas digitais e marcadores podem impedir ou não sobreviver à união.
+- Controle: Voltar/Fechar/Close, abas do sorteador, bingo, navegação de diálogos e ESC sem seleção em campo. Ações de conta e exclusão não são liberadas pelo novo reconhecedor.
+- Mantidas as funcionalidades e a reorganização da V265.
+- Testes automatizados e compilação local. A validação em Chromebook, iPhone e pareamento real Netlify deve ser feita após deploy.
+
+TESTE RECOMENDADO
+Importe dois PDFs (retrato/paisagem) e um DOCX. Confira pastas, classificação, download original, renomear/mover e união com uma atividade existente, com/sem capa. Verifique as páginas. Após sincronizar, confira noutra máquina e offline. Teste o voltar do sorteador, suas cinco abas, fechar horários/quadro, voltar no bingo e ESC sem focar campo.
