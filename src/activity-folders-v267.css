@@ -22,3 +22,11 @@
 .f267-picker-body select{width:100%;min-width:0;padding:6px}
 .f267-picker-body label,.f267-picker-body small{font-size:12px}
 @media(max-width:740px){#libraryDialog[open].f267-organized>#activityLibraryMount:not([hidden]){grid-template-columns:1fr;grid-template-rows:minmax(100px,30vh) minmax(0,1fr)}#libraryDialog .f267-sidebar{border-right:0;border-bottom:1px solid #cbd9e6}.f267-main{overflow:auto}}
+
+/* V270: seleção ao alcance do usuário, sem ampliar o modal. */
+.f270-selection{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:3px 10px 8px;border-bottom:1px solid #d5e1ec;margin-bottom:5px;color:#173b5c}
+.f270-selection[hidden]{display:none!important}
+.f270-selection strong{font-size:12px;margin-right:4px}
+.f270-selection button{font-size:12px;min-height:28px;padding:4px 9px}
+.f270-selection .primary{color:#fff;background:#2364bd;border-color:#2364bd}
+.f270-selection button:disabled{opacity:.5}

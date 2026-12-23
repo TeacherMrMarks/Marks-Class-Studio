@@ -1,0 +1,25 @@
+MARKS CLASS STUDIO — V270 | INCREMENTO CUMULATIVO
+Base: V267. Inclui as atualizações V268 e V269, sem remover arquivos existentes.
+
+INSTALAÇÃO
+1. Faça backup completo pela Central, antes de atualizar.
+2. Extraia o ZIP e envie os arquivos para as respectivas pastas no GitHub.
+3. Substitua somente os arquivos de mesmo nome. Não apague pastas ou arquivos anteriores.
+4. Não publique automaticamente: espere o deploy terminar, teste pelo Permalink.
+5. Se estiver na V267, V268 ou V269, não é preciso subir os incrementos anteriores separadamente.
+
+V270
+- Movimentação individual e em lote por metadados compactos, sem regravação do acervo, dos PDFs, das versões ou do editor.
+- Seleção de várias atividades: marque os itens, use Selecionar visíveis ou Limpar seleção e Mover selecionadas. A seleção pode atravessar pastas de um mesmo componente.
+- Documentos: mesmas pastas, subpastas, contadores, criar, renomear, excluir preservando materiais, mover individualmente ou em lote.
+- Pastas de Documentos são independentes das pastas de Atividades.
+- Arquivos originais e formatação mantidos; organização sincronizada por preferências e incluída no backup.
+- Se o navegador não permitir nenhuma gravação persistente, o sistema informa a falha e não apaga dados.
+
+TESTAR
+- Mover uma atividade para uma pasta e reabrir a lista.
+- Marcar várias atividades de uma disciplina e mover juntas.
+- Em Documentos, criar pasta/subpasta, mover, renomear e excluir uma pasta de teste. Confirmar que seus materiais permanecem na pasta superior ou Sem pasta.
+- Sincronizar, conferir em outro dispositivo e testar offline após o preparo do modo offline.
+- Conferir Gestão de Sala > Aniversariantes > Gerenciar categorias (V269).
+- Não limpar o armazenamento do navegador para testar.

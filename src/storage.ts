@@ -28,3 +28,19 @@ export async function flushStorage(keys?:readonly string[]){
  }
  return ![...failedWrites.keys()].some(relevant);
 }
+
+// V270: confirm a small metadata write even when the large library exhausted the
+// localStorage mirror or the IndexedDB connection was closed. Never stage a
+// failed mutation in cache, nor retry unrelated failed writes as part of this save.
+export async function commitSmallStorage270(key:string,next:string|((previous:string|null)=>string)):Promise<void>{
+ const job=writeQueue.catch(()=>{}).then(async()=>{
+  const value=typeof next==='function'?next(dataStorage.getItem(key)):next;
+  if(dataStorage.getItem(key)===value&&!failedWrites.has(key))return;
+  const at=Date.now();let stored=false;
+  try{await writeLocalDB(store=>{store.put({key,value,at});});stored=true;}catch{}
+  try{localStorage.setItem(key,value);localStorage.setItem('mcs-mirror-time:'+key,String(at));stored=true;}catch{}
+  if(!stored)throw Error('Não foi possível gravar a organização local. Os materiais continuam preservados; confira o espaço ou a permissão de armazenamento.');
+  cache.set(key,value);failedWrites.delete(key);
+ });
+ writeQueue=job.catch(()=>{});await job;
+}

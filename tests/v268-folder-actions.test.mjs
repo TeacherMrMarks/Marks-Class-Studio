@@ -42,5 +42,5 @@ test('compact dialogs bypass global workspace maximization; all old action handl
  assert.match(ui,/Renomear ou excluir/);
  assert.match(css,/height:fit-content!important/);
  assert.match(main,/const prefKeys=\[folderKey267,folderOpsKey268/);
- assert.match(main,/folderStampV268:stamp/);
+ assert.match(main,/commitSmallStorage270\(folderAssignmentsKey270/);
 });
