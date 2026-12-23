@@ -51,11 +51,12 @@ function dismiss241(){menu241?.remove();menu241=null;}
 function right241(d){
  dismiss241();showPointer239();
  const x=px239*innerWidth,y=py239*innerHeight,el=document.elementFromPoint(x,y);
+ if(el&&protectedPointer279(el))throw Error('Esta ação exige interação local na Central.');
  if(el&& !el.dispatchEvent(new MouseEvent('contextmenu',{clientX:x,clientY:y,bubbles:true,cancelable:true,button:2,view:window})))return;
  const menu=menu241=document.createElement('div');menu.className='context241';menu.setAttribute('role','menu');
  function action(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{dismiss241();fn();};menu.append(b);}
  const target=scrollHost241(el,0,1);
- const folder=el?.closest('button');if(folder246(folder)&&safe246(folder)&&(!d||d.contains(folder)))action('Abrir pasta',()=>folder.click())
+ const folder=el?.closest('button');if((folder246(folder)&&safe246(folder)&&(!d||d.contains(folder)))||(folder?.matches('.a228-folder')&&aulaNav279(folder,d)))action('Abrir pasta',()=>folder.click())
  if(target){action('Início da página',()=>target.scrollTop=0);action('Fim da página',()=>target.scrollTop=target.scrollHeight);}
  if(d?.classList.contains('a225-dialog')&&window.mksAula225?.remoteState236().active){
   for(const [label,id] of [['Ajustar à largura','width'],['Página inteira','page'],['Mão','hand']])action(label,()=>d.querySelector('[data-tool="'+id+'"]')?.click());
@@ -87,7 +88,14 @@ function safe246(el){
 // V266 — navigation actions must be recognized even with bilingual labels or decorative arrows.
 function cleanNavLabel266(value){return String(value||'').trim().replace(/^[\s‹«←→×✕✖❮❯]+|[\s›»←→×✕✖❮❯]+$/g,'').trim();}
 function closeLabel266(value){const raw=String(value||'').trim();return /^(?:×|✕|✖|‹|←)$/.test(raw)||/^(?:fechar|close|voltar|back|cancelar|cancel)(?: (?:biblioteca|janela|prévia|visualização|menu|para atividades|à lista))?$/i.test(cleanNavLabel266(raw));}
+// V279 — only the explicit, non-destructive Aula navigation controls.
+function aulaNav279(b,d){
+ if(!d?.matches?.('.a225-dialog,.a225-picker')||!b||b.closest('dialog')!==d||!d.contains(b)||!visible(b)||b.matches(':disabled,[aria-disabled=true],[data-delete],[data-remove]')||b.closest('form,[inert],.danger,[hidden],[aria-disabled=true],.mks-remote236'))return false;
+ if(b.matches('.a225-grid > button.a225-tile,.a228-media-list > button.a228-folder,.a228-crumb > button,button.a231-preview-btn'))return true;
+ return b.matches('.a225-row > button.a225-primary,.a231-preview-footer > button.a225-primary')&&/^(Selecionar|Projetar)$/.test(norm(b.textContent));
+}
 function dialogNav266(b,d){
+ if(aulaNav279(b,d))return true;
  if(!d||!d.contains(b)||!safe246(b)||b.closest('dialog')!==d)return false;
  const caption=norm(b.textContent),name=labelOf(b);
  if(closeLabel266(name)||closeLabel266(caption)||b.matches('.p160-back,.tm109-head button[id$="Close"],.top170 button[aria-label="Fechar"]'))return true;
@@ -103,26 +111,72 @@ async function escape266(d){
  if(window.mksAula225?.remoteState236()?.view!=='closed'&&window.mksAula225){await window.mksAula225.remoteClose237();return;}
  const field=document.activeElement;if(allowed242(field,null))field.blur();
 }
-function click239(d){const el=document.elementFromPoint(px239*innerWidth,py239*innerHeight),b=el?.closest('button');if(menu241){if(b&&menu241.contains(b))b.click();else dismiss241();return;}if(el?.id==='clock245'&&!d){el.shadowRoot?.querySelector('button')?.click();return}
- const fly=document.querySelector('.mks-fly135:not([hidden])')
- if(!d&&fly&&!fly.contains(el)&&!el?.closest('[aria-controls$="-fly135"]'))fly.querySelector('.dismiss161')?.click()
- if(!b&&el&&(!d||d.contains(el))){
- const box=el.closest('label')?.control||el.closest('input[type=checkbox],input[type=radio],[role=checkbox],[role=treeitem],[role=tab],summary')
- if(box&&box.matches('input[type=checkbox],input[type=radio],[role=checkbox],[role=treeitem],[role=tab],summary')&&(!d||d.contains(box))&&safe246(box)&&!box.closest('#settingsDialog,[id*=auth i],[id*=login i]')){box.click();return}
- const row=el.closest('.mks209-folderline,.mks188-folderheading')
- const target=row?.querySelector('.mks206-folder,.mks188-foldername')
- if(target&&safe246(target)){target.click();return}
+// V279 — touchpad clicks use actual DOM hit-testing, not a list of button names.
+// Only the paired/approved remote session reaches this handler. Browser-native
+// authentication, pairing and file/permission dialogs still require local interaction.
+function protectedPointer279(el){
+ return !!el.closest('.mks-remote236,#passwordDialog,[id*=auth i][role=dialog],dialog[id*=login i],input[type=password],input[autocomplete=one-time-code],input[type=file],[inert],[hidden],[aria-disabled=true],:disabled');
+}
+function pointerHit279(){
+ const x=px239*innerWidth,y=py239*innerHeight;
+ let el=document.elementFromPoint(x,y);
+ if(el?.shadowRoot?.elementFromPoint){const inner=el.shadowRoot.elementFromPoint(x,y);if(inner)el=inner;}
+ return {el,x,y};
+}
+function selectPointer279(select,x,y){
+ dismiss241();
+ const menu=menu241=document.createElement('div');menu.className='context241';menu.setAttribute('role','listbox');menu.setAttribute('aria-label',select.getAttribute('aria-label')||'Escolher opção');
+ menu.style.cssText='max-height:min(60vh,340px);overflow:auto;min-width:180px';
+ for(const opt of select.options){
+  const b=document.createElement('button');b.type='button';b.textContent=(opt.selected?'✓  ':'')+opt.textContent;b.disabled=opt.disabled||!!opt.closest('optgroup[disabled]');b.onclick=()=>{
+   dismiss241();if(!select.isConnected||select.disabled||b.disabled)return;
+   if(select.multiple)opt.selected=!opt.selected;else select.selectedIndex=opt.index;
+   select.dispatchEvent(new Event('input',{bubbles:true}));select.dispatchEvent(new Event('change',{bubbles:true}));
+  };menu.append(b);
  }
- if(!b){const field=el?.closest(editor242);if(allowed242(field,d)){
- const x=px239*innerWidth,y=py239*innerHeight,pos=document.caretPositionFromPoint?.(x,y),r=document.caretRangeFromPoint?.(x,y)
- field.focus();const node=pos?.offsetNode||r?.startContainer
- if(field.isContentEditable&&node&&field.contains(node))getSelection().collapse(node,pos?.offset??r.startOffset)
- }else if(!fly)throw Error('Aponte para um botão ou campo da Central.');return}const name=labelOf(b).trim(),caption=norm(b.textContent)
- const nav245=b.matches('.mks-fly135 .dismiss161,.mks-fly135 .mks-subject-child131,#v45Nav [aria-controls$="-fly135"],#connect244Menu,#toggleRuler,#toggleSidebar')||
- (d?.contains(b)&&!b.matches('.danger,[data-delete],[data-remove]')&&!/excluir|apagar|encerrar sessão|revogar|substituir|confirmar|enviar|salvar|remover/i.test(name+' '+caption)&&
- (b.hasAttribute('data-close')||b.formMethod==='dialog'||safeLabel(name)||/^(fechar|voltar|cancelar|recolher|anterior|próxima|abrir|sair|ocultar|mostrar|retomar|congelar|limpar filtros|grade|lista|projetar|apresentar|pausar|automático|mais|menos|expandir|minimizar|restaurar|×|✕|✖|‹|›)\s*[×✕✖]?$/i.test(caption)))
- const extra246=safe246(b)&&(folder246(b)||b.matches('button[role=tab],button[aria-expanded][aria-controls],button[role=checkbox]')||d&&(/^(fechar|voltar|cancelar|recolher|ocultar|expandir|reproduzir|próxim[ao]|anterior|retomar|pausar|congelar|selecionar tod[ao]s|desmarcar tod[ao]s|visualizar)(\s|$)/i.test(name)||/^[✕✖×x]$/i.test(caption)||b.matches('.close,.btn-close,.mcs185-close,.mks-close,[data-dismiss]')))
- const known=dialogNav266(b,d)||(safe246(b)&&((b.closest(".mks-dj254")&&b.dataset.dj254==="1")||b.getAttribute("aria-label")==="Marks DJ Studio"))||extra246||nav245||b.closest('.mks182-transport,.mks182-mini,.express242')&&!['Trocar'].includes(b.textContent)||b.matches('.mks182-play,[data-play="1"]')||b.closest('.mks182-audio,.mks206-library,.mks206-player')&&/^(Reproduzir|Pausar|Tocar|Repetir|Aleatório|Próxim|Anterior|Parar|▶|Ⅱ|⏮|⏭|■|[+−-]10)/i.test(labelOf(b))||(d?.matches('.mks182-audio,.mks206-library')&&(b.matches('.mks188-foldername,.play-small')||/^(Reproduzir |Pausar |📁 |Mostrar ou ocultar )/.test(labelOf(b))))||([...actions.values()].includes(b)&&safeLabel(labelOf(b)))||Object.values(modules).some(([id])=>id&&b.id===id)||b.id==='v45NavToggle'||(b.closest('.a229-rail')&&['prev','next','steps','minus','plus','width','page','hand','pen','highlight','erase','reveal','answer','keys','nextQuestion','question','board','curtain','timer','material','media','play','back10','next10','mediaWide','docWide','split','layout','adjust'].includes(b.dataset.tool))||(b.closest('.board197,#boardHeader197')&&['boardPrev197','boardNext197','boardTools197','boardAdd197','boardExit197'].includes(b.id));if(!known||b.matches(':disabled,[aria-disabled=true]')||!visible(b)||(d&&!d.contains(b)))throw Error('Use o comando específico para esta ação.');b.click();}
+ const close=document.createElement('button');close.type='button';close.textContent='Cancelar';close.onclick=dismiss241;menu.append(close);
+ (select.closest('dialog')||document.fullscreenElement||document.body).append(menu);
+ menu.style.left=Math.max(0,Math.min(x,innerWidth-menu.offsetWidth-8))+'px';menu.style.top=Math.max(0,Math.min(y,innerHeight-menu.offsetHeight-8))+'px';
+}
+let lastPointer279=null;
+function click239(d){
+ const {el,x,y}=pointerHit279();if(!el)return;
+ if(menu241){const b=el.closest('button');if(b&&menu241.contains(b)&&!b.disabled)b.click();else dismiss241();return;}
+ if(el.id==='clock245'&&!d){el.shadowRoot?.querySelector('button')?.click();return;}
+ if(protectedPointer279(el))throw Error('Esta ação exige interação local na Central.');
+ // Hit testing already respects modal top layers; do not reject a visible
+ // element based on the order in which dialogs were observed.
+ const fly=document.querySelector('.mks-fly135:not([hidden])');
+ if(!d&&fly&&!fly.contains(el)&&!el.closest('[aria-controls$="-fly135"]'))fly.querySelector('.dismiss161')?.click();
+ if(!el.isConnected)return;
+ const select=el.closest('select');if(select){select.focus();selectPointer279(select,x,y);return;}
+ const input=el.closest('input,textarea,[contenteditable=true]');
+ if(input?.matches('input[type=range]')){
+  const r=input.getBoundingClientRect(),min=Number(input.min||0),max=Number(input.max||100),step=input.step==='any'?0:Number(input.step||1),rtl=getComputedStyle(input).direction==='rtl';
+  let f=Math.max(0,Math.min(1,(x-r.left)/Math.max(1,r.width)));if(rtl)f=1-f;
+  let v=min+f*(max-min);if(step>0)v=min+Math.round((v-min)/step)*step;input.value=String(Math.max(min,Math.min(max,v)));input.focus({preventScroll:true});
+  input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));return;
+ }
+ const control=el.closest('button,a[href],input,textarea,summary,[tabindex],[contenteditable=true]');
+ const event=(type,buttons=0,detail=1)=>new MouseEvent(type,{clientX:x,clientY:y,button:0,buttons,bubbles:true,cancelable:true,composed:true,view:window,detail});
+ const pointerEvent=(type,buttons)=>new PointerEvent(type,{pointerId:279,pointerType:'mouse',isPrimary:true,clientX:x,clientY:y,button:0,buttons,bubbles:true,cancelable:true,composed:true,view:window});
+ const down=typeof PointerEvent!=='function'||el.dispatchEvent(pointerEvent('pointerdown',1));
+ if(!el.isConnected)return;
+ if(down&&el.dispatchEvent(event('mousedown',1))){if(control?.focus)control.focus({preventScroll:true});else if(input?.focus)input.focus({preventScroll:true});}
+ if(input?.isContentEditable){const pos=document.caretPositionFromPoint?.(x,y),r=document.caretRangeFromPoint?.(x,y),node=pos?.offsetNode||r?.startContainer;if(node&&input.contains(node))getSelection().collapse(node,pos?.offset??r.startOffset);}
+ if(!el.isConnected)return;
+ if(typeof PointerEvent==='function')el.dispatchEvent(pointerEvent('pointerup',0));if(!el.isConnected)return;
+ if(down)el.dispatchEvent(event('mouseup'));if(!el.isConnected)return;
+ // A coordinate-bearing click bubbles from the exact child, as with a mouse.
+ // Its default behavior activates labels, links, checkboxes, buttons and details.
+ el.dispatchEvent(event('click'));lastPointer279={el,x,y};
+}
+function doublePointer279(){
+ const {el,x,y}=pointerHit279();
+ if(!el||protectedPointer279(el)||!lastPointer279||lastPointer279.el!==el||!el.isConnected)return;
+ if(!el.closest('button,a,input,textarea,select,summary,[role=button],[contenteditable=true]')&&el.closest('.a225-material'))return window.mksAula225.remoteCommand236({command:'plus'});
+ el.dispatchEvent(new MouseEvent('dblclick',{clientX:x,clientY:y,button:0,bubbles:true,cancelable:true,composed:true,view:window,detail:2}));
+}
 async function full239(){if(document.fullscreenElement){await document.exitFullscreen();return;}if(fullWanted239&&fullPrompt239?.isConnected){fullPrompt239.remove();fullWanted239=false;return;}try{await document.documentElement.requestFullscreen();return;}catch{}fullWanted239=true;const b=document.createElement('button');fullPrompt239=b;b.className='remote-full-prompt239';b.textContent='Controle remoto: clique aqui para entrar em tela cheia';b.onclick=async()=>{try{await document.documentElement.requestFullscreen();}catch{b.textContent='Use F11 no Chromebook para ativar tela cheia.';}finally{fullWanted239=false;setTimeout(()=>b.remove(),1500);}};pointerTarget239().append(b);throw Error('O navegador exige um clique na Central para entrar em tela cheia. Solicitação exibida no Chromebook.');}
 async function home239(){for(let i=0;i<8;i++){const d=top();if(d&&!d.classList.contains('a225-dialog')){await safeClose(d);continue;}if(window.mksCentralRemote237?.board()){if(!await window.mksWhiteboard228.close())throw Error('Confirme o quadro na Central.');continue;}if(window.mksAula225&&window.mksAula225.remoteState236().view!=='closed'){await window.mksAula225.remoteClose237();continue;}if(!d)break;await safeClose(d);}if(top()||window.mksCentralRemote237?.board())throw Error('Finalize a janela atual na Central.');document.getElementById('v45Editor')?.click();current='';lastDialog=null;catalog=[];catalogKind='';generation++;}
 function state(){const d=syncContext(),aula=window.mksAula225?.remoteState236()||{},base={module:current,screen:rawTitle(d)||modules[current]?.[1]||'General Menu',view:current?'native':'menu',full:!!document.fullscreenElement,fullPending:fullWanted239&&!!fullPrompt239?.isConnected,menu:menu(),actions:safeActions(d),searchable:!!searchBox(d)};
@@ -189,8 +243,7 @@ async function command(c){
  if(c.command==='touchMove'){px239=Math.max(.01,Math.min(.98,px239+c.x));py239=Math.max(.01,Math.min(.98,py239+c.y));showPointer239();return;}
  if(c.command==='touchScroll'||c.command==='touchDrag'){scroll239(c.x,c.y,c.command==='touchDrag');return;}
  if(c.command==='touchRight')return right241(d);
- if(c.command==='touchDouble'){const el=document.elementFromPoint(px239*innerWidth,py239*innerHeight);if(folder246(el?.closest('button')))return
- if(el?.closest('.a225-material'))return window.mksAula225.remoteCommand236({command:'plus'});return;}
+ if(c.command==='touchDouble')return doublePointer279();
  if(c.command==='touchClick'){showPointer239();return click239(d);}
  if(['gameAction','gameField','gameNumber'].includes(c.command)){if(!['bingo','draw'].includes(current))throw Error('Abra o jogo primeiro.');return window.mksPed158.remoteCommand239(c);}
  if(['boardAction','boardText'].includes(c.command)){if(d||!window.mksCentralRemote237?.board())throw Error('Feche a janela atual e abra o quadro branco.');return window.mksWhiteboard228.remoteCommand239(c);}

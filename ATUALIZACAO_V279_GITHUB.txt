@@ -1,0 +1,11 @@
+MARKS CLASS STUDIO — V279 — CONTROLE REMOTO E FILTRO DE ANIVERSÁRIOS
+Base: V278. Envie todos os arquivos deste ZIP incremental mantendo as pastas. Não exclua arquivos anteriores. Faça backup completo antes de atualizar; teste pelo Permalink antes de publicar.
+
+CONTROLE REMOTO
+O clique do touchpad agora identifica o elemento visível no ponto do cursor e envia eventos de ponteiro/mouse/clique, em vez da lista anterior de nomes permitidos. Abrange os cartões do Modo Aula, pastas/subpastas, abas, botões, controles e janelas internas. Seletores HTML recebem um menu navegável pelo controle. O pareamento continua obrigatório e os atalhos remotos específicos mantêm sua validação. Confirmações existentes não são removidas. O navegador pode exigir intervenção física em caixas nativas (seleção de arquivos, permissões, confirmação do navegador, tela cheia, autenticação, conteúdo de outros sites/iframes). O touchpad não é um driver de mouse do sistema operacional.
+Teste: abra Central e app de teste da mesma V279, pareie, entre em Modo Aula, Minhas Atividades, Banco, Áudios e Vídeos, abra pastas/subpastas, teste voltar, fechar, seleção, botões dos módulos, bingo e sorteador. Teste também a impressão, o modo offline e o acesso permanente depois de publicar. Não limpe dados nem reinstale o app.
+
+ANIVERSARIANTES
+Filtros Todos os períodos, Hoje, Esta semana (segunda a domingo) e Este mês (mês completo). Podem ser combinados com tipo/categoria e pesquisa por nome/turma. Contador da lista filtrada. Nenhum dado ou lembrete alterado.
+
+Validação automatizada: npm run build e testes em Node, incluindo simulação de eventos e filtros. O teste de integração por Chromium ficou indisponível por ausência do executável real no ambiente. O controle no iPhone e Chromebook ainda exige teste real pareado.

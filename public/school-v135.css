@@ -284,3 +284,8 @@ html body dialog.mcs-school135.category-manager269[open]{position:fixed;inset:0;
 .mcs-weekly271 button.weekly-message277:hover strong,.mcs-weekly271 button.weekly-message277:focus-visible strong{color:#175fac;text-decoration-color:currentColor}
 .mcs-weekly271 button.weekly-message277:focus-visible{outline:2px solid #2469ba;outline-offset:2px}
 .mcs-weekly271 .weekly-head271 h2{color:#fff!important}
+
+/* V279: small combined birthday-filter controls, without changing the list rows. */
+.school171-tools .birthday-period279{width:auto;max-width:100%;min-width:140px}
+.school171-tools .birthday-count279{margin-left:auto;font-size:12px;font-weight:700;color:#305a7c;align-self:center;white-space:normal}
+@media(max-width:600px){.school171-tools .birthday-count279{margin-left:0;flex-basis:100%;text-align:left}.school171-tools .birthday-period279{min-width:0}}
