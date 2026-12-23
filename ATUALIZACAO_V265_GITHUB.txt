@@ -1,0 +1,22 @@
+MARKS CLASS STUDIO — V265 — INCREMENTO CUMULATIVO
+
+Base verificada: V260 (c89b1bb) + incrementos V261 restaurada, V262, V263, V264 e V265.
+Esta atualização inclui os arquivos necessários das versões anteriores para evitar o erro de compilação por dependências ausentes.
+
+NOVO NA V265:
+- General Menu compacto, até 3 colunas, com largura máxima de 600px e ajuste ao final visível da régua e à borda do painel de edição. Em telas menores, reduz o número de colunas.
+- Ícones ilustrativos com cores e formas mais definidas; cartões menores e tipografia harmonizada.
+- Bibliotecas mostra três contadores separados com ícones: áudios, imagens e vídeos. Os contadores dos submenus permanecem. Totais indisponíveis não são apresentados como zero.
+- Gestão de Sala mostra o número de ferramentas existentes no submenu. Modo Aula sem contador.
+- Todos os outros contadores e recursos da V264 mantidos.
+- Biblioteca de Áudios: estando no modo Tocar pasta, clicar no play azul de uma faixa da fila atual pula para aquela faixa, preservando a sequência, o modo de repetição e a ordem aleatória (quando ativa). Faixas externas à fila conservam o comportamento anterior. Vale também para pastas locais e seleção remota dentro da fila. Não altera o DJ Studio.
+- Sem mudanças no formato de arquivos, banco de dados, impressão, backup ou autenticação além das já presentes na V264.
+
+INSTALAÇÃO
+1. Faça backup dos materiais e mantenha o deploy funcional atual publicado enquanto testa.
+2. Extraia o ZIP e envie todo o conteúdo ao GitHub, preservando a estrutura de pastas (src/, public/, scripts/, tests/).
+3. Substitua os arquivos de mesmo nome, sem remover outros arquivos do repositório.
+4. Aguarde a Netlify e teste pelo Permalink: abra o menu e confira a régua; confira os contadores e os submenus; toque uma pasta, pule para uma faixa posterior e espere terminar para conferir a seguinte.
+5. Publique apenas após testar.
+
+Validação: 24 testes automatizados e compilação TypeScript/Vite; teste visual e reprodução real no navegador não realizados neste ambiente.

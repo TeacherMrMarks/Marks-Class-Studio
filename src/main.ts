@@ -1,3 +1,5 @@
+import {installMenu265} from './general-menu-v265';
+import './general-menu-v265.css';
 import {groupOriginalButtons264} from './general-menu-v264';
 import './general-menu-v264.css';
 import {normalizeColumns215,defaultColumns215,columnsLanes215,ensureColumns215,columnsHtml215,laneAt215,type Columns215} from './columns-v215';
@@ -4016,6 +4018,7 @@ setupSchool135();
  const top=[...nav.querySelectorAll<HTMLButtonElement>(':scope > button:not([hidden])')].sort((a,b)=>a.id==='v45Settings'?1:b.id==='v45Settings'?-1:(a.querySelector('span')?.textContent||a.textContent||'').localeCompare(b.querySelector('span')?.textContent||b.textContent||'','pt-BR',{sensitivity:'base'}));
  for(const b of top){nav.append(b);const panel=document.getElementById(b.id+'-fly135');if(panel)nav.append(panel);}
  nav.classList.add('mks-menu264');
+ installMenu265(nav);
 }
 // V225 isolated adapter for classroom projection.
 const aulaWeek225=()=>{const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
