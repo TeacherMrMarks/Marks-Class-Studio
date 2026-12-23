@@ -16,8 +16,18 @@ writeFileSync('dist/pdf-offline-manifest-v206.json',JSON.stringify(offlineAssets
 // V218: generated shell manifest contains only build assets and static public files.
 const centralHtml218=readFileSync('dist/index.html','utf8');
 const centralRefs218=[...centralHtml218.matchAll(/(?:src|href)="(\/[^"]+)"/g)].map(m=>m[1]).filter(x=>!x.startsWith('//')&&!x.startsWith('/.netlify/'));
-writeFileSync('dist/central-offline-manifest-v218.json',JSON.stringify([...new Set(['/zip-v244.js?release=V277','/zip-v244.js?release=V272','/zip-v244.js?release=V271','/zip-v244.js?release=V270','/zip-v244.js?release=V269','/zip-v244.js?release=V268','/zip-v244.js?release=V267','/zip-v244.js?release=V266','/zip-v244.js?release=V265','/zip-v244.js?release=V264','/zip-v244.js?release=V263','/zip-v244.js?release=V259','/aula-v225.js?release=V259','/index.html','/school-logo-map198.png','/pedagogical-pdf-v158.html','/mobile-pdf-v126.html','/pedagogical-v159.css',...centralRefs218,'/central-offline-v266-sw.js',...offlineAssets206('dist/assets')])]));
+writeFileSync('dist/central-offline-manifest-v218.json',JSON.stringify([...new Set(['/zip-v244.js?release=V278','/zip-v244.js?release=V277','/zip-v244.js?release=V272','/zip-v244.js?release=V271','/zip-v244.js?release=V270','/zip-v244.js?release=V269','/zip-v244.js?release=V268','/zip-v244.js?release=V267','/zip-v244.js?release=V266','/zip-v244.js?release=V265','/zip-v244.js?release=V264','/zip-v244.js?release=V263','/zip-v244.js?release=V259','/aula-v225.js?release=V259','/index.html','/school-logo-map198.png','/pedagogical-pdf-v158.html','/mobile-pdf-v126.html','/pedagogical-v159.css',...centralRefs218,'/central-offline-v266-sw.js',...offlineAssets206('dist/assets')])]));
 
 // V232 permanent, credential-free static application shell, same authenticated API and device storage.
 import {mobileHtml} from '../netlify/shared/scanner-mobile-v68.mjs';
 writeFileSync('dist/app.html',mobileHtml);
+
+// V278: offline mobile shell assets follow the exact generated HTML release.
+import {APP_VERSION} from '../netlify/shared/app-version.mjs';
+const mobileRefs278=[...mobileHtml.matchAll(/(?:src|href)="(\/[^"]+)"/g)].map(m=>m[1]).filter(x=>!x.startsWith('//')&&!x.startsWith('/.netlify/'));
+const extraMobile278=['/zip-v244.js','/pdf-v244.mjs','/pdf.worker-v244.mjs'].map(x=>x+'?release='+APP_VERSION);
+// Legacy query aliases still used by shared desktop/mobile tools in this build.
+const legacyMobile278=['/zip-v244.js?release=V259','/pdf-v244.mjs?release=V259','/pdf.worker-v244.mjs?release=V259','/pedagogical-v159.css?release='+APP_VERSION,'/pedagogical-v159.css?release=V178','/aula-v225.css?release=V259','/mks-v174-512.png','/manifest.webmanifest?v=258'];
+const mobileAssets278=[...new Set([...mobileRefs278,...extraMobile278,...legacyMobile278])];
+for(const path of mobileAssets278)if(!statSync('dist'+path.split('?')[0]).isFile())throw Error('Arquivo móvel ausente: '+path);
+writeFileSync('dist/mobile-shell-manifest-v278.json',JSON.stringify({release:APP_VERSION,assets:mobileAssets278}));

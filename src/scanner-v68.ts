@@ -1,4 +1,5 @@
 import {centralFetch204} from './auth';
+import {permanentApp278,testApp278,inviteApp278,storedInvite278,previewOrigin278} from './app-links-v278';
 import {APP_VERSION} from "../netlify/shared/app-version.mjs";
 import {toDataURL} from 'qrcode';
 export {toDataURL as qrImageV83};
@@ -6,7 +7,7 @@ import type {jsPDF} from 'jspdf';
 export type PrintV68={id:string;documentCode:string;title:string;pageCount:number;};
 const endpoint='/.netlify/functions/scanner-v68';
 declare const __MKS_SITE_URL__:string;
-function permanentApp230(){const configured=__MKS_SITE_URL__.startsWith('https://')?new URL(__MKS_SITE_URL__).origin:location.origin;const stable=/--.+\.netlify\.app$/i.test(new URL(configured).hostname)?'https://marks-class-studio.netlify.app':configured;return stable+'/app.html?modo=app';}
+function permanentApp230(){return permanentApp278(location.origin,__MKS_SITE_URL__);}
 const permalink129=(origin:string)=>/^[a-f0-9]{24}--[^.]+\.netlify\.app$/i.test(new URL(origin).hostname);
 const refreshLink129=(link:string)=>{const u=new URL(link);u.searchParams.set('_mks_refresh',APP_VERSION+'-'+Date.now());return u.href;};
 async function verifyScanner129(){const r=await fetch(endpoint+'?_mks_refresh='+Date.now(),{cache:'no-store',credentials:'same-origin'});if(!r.ok||r.headers.get('X-MKS-App-Version')!==APP_VERSION)throw Error('O endereço atual não está servindo o Scanner '+APP_VERSION+'. Abra a Central no deploy atualizado antes de gerar o link.');}
@@ -17,15 +18,19 @@ export function setupScannerAdminV68(){const d=document.createElement('dialog');
  const name=d.querySelector<HTMLInputElement>('[data-name]')!,newLink=d.querySelector<HTMLElement>('[data-new-link]')!,value=d.querySelector<HTMLInputElement>('[data-link-value]')!,create=d.querySelector<HTMLButtonElement>('[data-create]')!;
  const install=d.querySelector<HTMLInputElement>('[data-install-link]')!;install.value=permanentApp230();
  const showQR=(field:HTMLInputElement,title:string)=>{const box=document.createElement('div'),img=new Image();box.style.textAlign='center';img.alt=title;img.style.display='block';img.style.margin='auto';box.append(title,img);field.parentElement!.before(box);return box};
- const permanent=showQR(install,'Acesso permanente ao aplicativo');
+ const permanent=showQR(install,'Acesso permanente · versão publicada');
  void toDataURL(install.value,{width:190,margin:3}).then(url=>permanent.querySelector('img')!.src=url);
+ if(previewOrigin278(location.origin)){
+  const row=document.createElement('div'),field=document.createElement('input'),button=document.createElement('button'),hint=document.createElement('small');row.style.cssText='display:flex;flex-wrap:wrap;gap:8px';field.readOnly=true;field.style.cssText='flex:1 1 250px;min-width:0';field.setAttribute('aria-label','Link de teste do aplicativo');field.value=testApp278(location.origin,APP_VERSION);button.type='button';button.className='primary';button.textContent='Copiar link de teste';hint.textContent='Teste '+APP_VERSION+' neste Permalink pelo Safari. Não instale este endereço como atalho permanente.';row.append(field,button);install.parentElement!.after(row,hint);const box=showQR(field,'Teste do aplicativo · '+APP_VERSION);void toDataURL(field.value,{width:190,margin:3}).then(url=>box.querySelector('img')!.src=url).catch(()=>{hint.textContent='QR indisponível; copie o link de teste.';});button.onclick=async()=>{try{await navigator.clipboard.writeText(field.value);status.textContent='Link de teste copiado.';}catch{field.select();status.textContent='Selecione e copie o link de teste.';}};
+ }
+
  let temp:HTMLElement|undefined;
  d.querySelector<HTMLButtonElement>('[data-copy-install]')!.onclick=async()=>{try{await navigator.clipboard.writeText(install.value);status.textContent="Endereço permanente copiado.";}catch{install.select();status.textContent="Selecione e copie o endereço permanente.";}};
  const linkKey=(id:string)=>'private-scanner-link-v128:'+id;
- const readLink=(id:string)=>{try{const u=new URL(localStorage.getItem(linkKey(id))||'');return u.origin===location.origin&&u.pathname===endpoint&&/^[a-f0-9]{64}$/.test(u.hash.slice(1))?u.href:'';}catch{return '';}};
+ const readLink=(id:string)=>{try{return storedInvite278(localStorage.getItem(linkKey(id))||'',location.origin);}catch{return '';}};
  const copy=async(link:string)=>{if(!link)return;value.value=link;newLink.hidden=false;if(temp&&temp.querySelector('img')?.dataset.link!==link){temp.remove();temp=undefined;}try{await navigator.clipboard.writeText(link);status.textContent='Link copiado.';}catch{value.select();status.textContent='Selecione e copie o link exibido.';}};
  d.querySelector<HTMLButtonElement>('[data-copy-new]')!.onclick=()=>void copy(value.value);
- create.onclick=async()=>{create.disabled=true;status.textContent='Gerando acesso…';try{const j=await admin('create-link',{name:name.value.trim()||'Acesso móvel',expectedVersion:APP_VERSION,invitation:true});if(j.origin!==location.origin||! /^[a-f0-9]{64}$/.test(j.token||'')||! /^[a-f0-9]{64}$/.test(j.id||''))throw Error('Link não confirmado.');const link=new URL(endpoint,location.origin);link.hash=j.token;value.value=link.href;newLink.hidden=false;temp?.remove();temp=showQR(value,'Convite privado · válido por 10 minutos');temp.querySelector('img')!.src=await toDataURL(value.value,{width:210,margin:3});temp.querySelector('img')!.dataset.link=link.href;const shown=temp,until=Date.now()+600000,count=document.createElement('strong');shown.append(count);
+ create.onclick=async()=>{create.disabled=true;status.textContent='Gerando acesso…';try{const j=await admin('create-link',{name:name.value.trim()||'Acesso móvel',expectedVersion:APP_VERSION,invitation:true});if(j.origin!==location.origin||j.version!==APP_VERSION||! /^[a-f0-9]{64}$/.test(j.token||'')||! /^[a-f0-9]{64}$/.test(j.id||''))throw Error('Link não confirmado.');const link=new URL(inviteApp278(location.origin,APP_VERSION,j.token));value.value=link.href;newLink.hidden=false;temp?.remove();temp=showQR(value,'Convite privado · válido por 10 minutos');temp.querySelector('img')!.src=await toDataURL(value.value,{width:210,margin:3});temp.querySelector('img')!.dataset.link=link.href;const shown=temp,until=Date.now()+600000,count=document.createElement('strong');shown.append(count);
  const ticker=setInterval(()=>{const left=Math.max(0,Math.ceil((until-Date.now())/1000));if(!left||!shown.isConnected){clearInterval(ticker);return}count.textContent='Tempo restante '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')},1000);
  setTimeout(()=>{if(temp===shown){shown.remove();newLink.hidden=true;value.value=''}},600000);try{localStorage.setItem(linkKey(j.id),link.href);}catch{}await refresh();status.textContent=permalink129(location.origin)?'Convite apenas para este ambiente de teste. Para instalar definitivamente, use o domínio publicado.':'Convite privado gerado. Use uma vez no dispositivo novo; depois, abra o endereço permanente.';}catch(e){status.textContent=String(e);}finally{create.disabled=false;}};
  const refresh=async()=>{try{const j=await admin('links');list.replaceChildren();const all=j.links as Array<{id:string;origin?:string;name:string;parentId?:string;revoked:boolean;createdAt:string;expires242?:number;invitation?:boolean;lastSeen251?:number}>

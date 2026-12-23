@@ -1,0 +1,12 @@
+MARKS CLASS STUDIO — V278 — ACESSO MÓVEL
+Base: V277 íntegra, recomposta a partir do commit V260 c89b1bb e dos pacotes incrementais até V277.
+Instalação:
+1. Faça o backup completo na Central. Extraia este ZIP incremental e envie todos os arquivos ao GitHub, mantendo os caminhos. Não exclua arquivos antigos.
+2. No Netlify, mantenha a versão funcional publicada enquanto testa pelo Permalink V278.
+3. Em Aplicativo / Dispositivos autorizados, a Central aberta em um Permalink apresenta QR permanente (produção) e QR de teste (o Permalink exato, com a versão V278). Use o QR de teste no Safari do iPhone; não instale um atalho permanente a partir do Permalink.
+4. Se o dispositivo de teste exigir autorização, use o PIN ou gere um convite privado de 10 minutos. O novo convite abre o mesmo aplicativo estático do link normal; a credencial permanece apenas no fragmento (#), sem mudar validade ou autenticação.
+5. Quando publicar V278, teste o QR permanente no Safari: https://marks-class-studio.netlify.app/app.html?modo=app . Depois, teste o ícone existente e o link compartilhado por WhatsApp. Se o WhatsApp abrir navegador interno, use Abrir no Safari.
+6. A atualização padroniza os arquivos do app na mesma versão e valida o cache público antes da ativação. Não limpe os dados do Safari ou desinstale o PWA; as autorizações e dados locais permanecem com suas chaves anteriores. Faça a primeira abertura online e aguarde a preparação offline antes de testar sem internet.
+7. Se houver erro de versão ou componente na inicialização, a V278 apresenta diagnóstico e opção de recarregar, sem apagar dados.
+Teste adicional: confira Central de Impressão, lembrete semanal, controle remoto, notificações, acesso offline e PDF original. Nenhum arquivo ou recurso anterior removido.
+Validação: compilação e 67 testes automatizados. A tela preta específica e o compartilhamento por WhatsApp ainda precisam ser confirmados no iPhone real.

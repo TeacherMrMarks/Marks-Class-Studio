@@ -1,0 +1,19 @@
+// Public installation links contain no credentials. A private invite is origin-bound.
+const APP_PATH='/app.html';
+export const previewOrigin278=(origin:string)=>/--[^.]+\.netlify\.app$/i.test(new URL(origin).hostname);
+export function permanentApp278(current:string,configured:string):string{
+ let origin=new URL(current).origin;
+ try{const u=new URL(configured);if(u.protocol==='https:')origin=u.origin;}catch{}
+ if(previewOrigin278(origin))origin='https://marks-class-studio.netlify.app';
+ return origin+APP_PATH+'?modo=app';
+}
+export function testApp278(current:string,release:string,stamp:number=Date.now()):string{
+ const u=new URL(APP_PATH,current);u.searchParams.set('modo','app');u.searchParams.set('_mks_refresh',release+'-'+stamp);return u.href;
+}
+export function inviteApp278(current:string,release:string,token:string):string{
+ if(!/^[a-f0-9]{64}$/.test(token))throw Error('Convite não confirmado.');
+ const u=new URL(testApp278(current,release));u.hash=token;return u.href;
+}
+export function storedInvite278(link:string,current:string):string{
+ try{const u=new URL(link);return u.origin===new URL(current).origin&&['/.netlify/functions/scanner-v68',APP_PATH].includes(u.pathname)&&/^[a-f0-9]{64}$/.test(u.hash.slice(1))?u.href:'';}catch{return '';}
+}

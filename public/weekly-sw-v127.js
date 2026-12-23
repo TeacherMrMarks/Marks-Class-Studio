@@ -1,13 +1,63 @@
-// The shell and public scripts only. Never cache POST or private API responses.
+// V278 — public shell only; no credentials, POSTs or private response caching.
 const requested=new URL(self.location.href).searchParams.get('release');
 const RELEASE=/^V[1-9]\d*$/.test(requested||'')?requested:'V259';
 const CACHE='mks-weekly-shell-'+RELEASE.toLowerCase();
-const path='/.netlify/functions/scanner-v68',appPath='/app.html';
-const scripts=['/zip-v244.js','/pdf-v244.mjs','/pdf.worker-v244.mjs','/studio-v242.js','/connect-v244.js','/remote-v236.js','/remote-v236.css','/roster-export-v234.js','/student-notes-v233.js','/sync-alert-v232.js','/question-audio-v226.js','/question-audio-v226.css','/aula-v225.js','/aula-v225.css','/video-v206.js','/video-v206.css','/mobile-response-v194.js','/mobile-compact-v174.css','/scanner-qr-v69.js','/scanner-optical-v83.js','/scanner-frame-v97.js','/mobile-acervo-v126.js','/mobile-notes-v130.js','/mobile-build-v134.js','/mobile-editor-v148.js','/weekly-offline-v127.js','/school-v135.js','/school-v135.css','/mobile-school-v135.js','/audio-v182.js','/audio-v182.css','/dj-v254.js','/dj-v254.css','/mobile-push-v136.js','/mobile-school-v137.css','/mobile-preview-v138.js','/mobile-mode-v141.js','/mobile-access-v142.js','/mobile-home-v145.js','/pedagogical-v158.js','/pedagogical-v159.css'];
-const urls=scripts.map(x=>x+'?release='+RELEASE).concat(['/manifest.webmanifest?v=258','/mks-v174-192.png','/mks-v174-180.png','/mks-v174-512.png']);
-self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);const shell=await fetch(appPath,{cache:'reload'});if(!shell.ok||!shell.headers.get('content-type')?.includes('text/html')||!(await shell.clone().text()).includes('Marks Class Scanner '+RELEASE+'</title>'))throw Error('Shell indisponível');await c.put(appPath,shell.clone());await c.put(path,shell);await c.addAll(urls);await self.skipWaiting();})()));
-self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith('mks-weekly-shell-')&&key!==CACHE)await caches.delete(key);await self.clients.claim();})()));
-self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==self.location.origin)return;if(r.mode==='navigate'&&[path,appPath].includes(u.pathname)&&(!u.search||[...u.searchParams.keys()].every(k=>k==='_mks_refresh'||k==='modo'&&['acesso','app'].includes(u.searchParams.get('modo'))))){e.respondWith((async()=>{try{const res=await fetch(r);if(!res.ok||!res.headers.get('content-type')?.includes('text/html')||!(await res.clone().text()).includes('id="home126"'))throw Error('Aplicativo indisponível');return res;}catch{const c=await caches.open(CACHE);return await c.match(appPath)||await c.match(path)||Response.error();}})());return;}if(urls.includes(u.pathname+u.search)){e.respondWith((async()=>{try{const res=await fetch(r);return res;}catch{return await (await caches.open(CACHE)).match(r)||Response.error();}})());}});
+const path='/.netlify/functions/scanner-v68',appPath='/app.html',manifest='/mobile-shell-manifest-v278.json';
+let allowed;
+async function assets278(){
+ if(allowed)return allowed;
+ const c=await caches.open(CACHE),m=await c.match(manifest);
+ allowed=new Set(m?(await m.json()).assets:[]);return allowed;
+}
+function trustedAsset278(url){return typeof url==='string'&&url.startsWith('/')&&!url.startsWith('//')&&!url.startsWith('/.netlify/')&&!url.includes('..');}
+function typeOk278(response,url){
+ if(!response.ok)return false;
+ const type=response.headers.get('content-type')||'';
+ if(/\.m?js(?:\?|$)/.test(url))return /javascript|ecmascript/.test(type);
+ if(/\.css(?:\?|$)/.test(url))return type.includes('text/css');
+ return !type.includes('text/html');
+}
+async function shell278(response){return response.ok&&response.headers.get('content-type')?.includes('text/html')&&(await response.clone().text()).includes('Marks Class Scanner '+RELEASE+'</title>');}
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+ const response=await fetch(manifest,{cache:'no-store'});if(!response.ok)throw Error('Manifesto móvel indisponível');
+ const data=await response.clone().json();if(data.release!==RELEASE||!Array.isArray(data.assets)||!data.assets.every(trustedAsset278))throw Error('Versão móvel diferente');
+ const shell=await fetch(appPath,{cache:'no-store'});if(!await shell278(shell))throw Error('Shell da versão indisponível');
+ // Validate first: Netlify can return the central HTML with HTTP 200 for a missing script.
+ const entries=await Promise.all(data.assets.map(async url=>{const res=await fetch(url,{cache:'reload'});if(!typeOk278(res,url))throw Error('Arquivo inválido: '+url);return [url,res];}));
+ const c=await caches.open(CACHE);await Promise.all(entries.map(([url,res])=>c.put(url,res)));await c.put(appPath,shell.clone());await c.put(path,shell);await c.put(manifest,response);await self.skipWaiting();
+})()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+ // Keep one prior public shell for tabs that were already open. Never touch IndexedDB/storage.
+ const older=(await caches.keys()).filter(key=>/^mks-weekly-shell-v\d+$/.test(key)&&key!==CACHE).sort((a,b)=>Number(b.split('v').pop())-Number(a.split('v').pop()));
+ for(const key of older.slice(1))await caches.delete(key);
+ await self.clients.claim();
+})()));
+self.addEventListener('fetch',e=>{
+ const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==self.location.origin)return;
+ if(r.mode==='navigate'&&[path,appPath].includes(u.pathname)&&(!u.search||[...u.searchParams.keys()].every(k=>k==='_mks_refresh'||k==='modo'&&['acesso','app'].includes(u.searchParams.get('modo'))))){
+  e.respondWith((async()=>{
+   const expected=(u.searchParams.get('_mks_refresh')||'').match(/^(V\d+)-/)?.[1];
+   try{const res=await fetch(r,{cache:'no-store'});if(res.ok&&res.headers.get('content-type')?.includes('text/html')){
+     const html=await res.clone().text();
+     if(html.includes('id="home126"')&&(!expected||html.includes('Marks Class Scanner '+expected+'</title>')))return res;
+     if(expected)return new Response('Versão de teste indisponível neste endereço. Abra o Permalink correto no Safari e tente novamente.',{status:409,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}});
+    }throw Error('Aplicativo indisponível');}
+   catch{if(expected&&expected!==RELEASE)return new Response('Versão de teste não disponível offline. Conecte-se à internet e tente novamente.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}});const c=await caches.open(CACHE);return await c.match(appPath)||Response.error();}
+  })());return;
+ }
+ if(u.pathname.startsWith('/.netlify/'))return;
+ e.respondWith((async()=>{
+  const key=u.pathname+u.search,set=await assets278();
+  if(set.has(key)){const c=await caches.open(CACHE);const cached=await c.match(key);if(cached)return cached;const res=await fetch(r,{cache:'no-store'});return typeOk278(res,key)?res:Response.error();}
+  // A newly published shell may be controlled momentarily by an old worker.
+  // Prefer exact old-release cached assets only; do not substitute another release.
+  if(/^V\d+$/.test(u.searchParams.get('release')||'')){
+   const name='mks-weekly-shell-'+u.searchParams.get('release').toLowerCase();
+   if((await caches.keys()).includes(name)){const hit=await (await caches.open(name)).match(key);if(hit)return hit;}
+  }
+  return fetch(r);
+ })());
+});
 
 // V136: Web Push uses the system notification API, including on a locked iPhone.
 self.addEventListener('push',event=>event.waitUntil((async()=>{
