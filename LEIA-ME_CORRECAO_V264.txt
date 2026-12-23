@@ -1,0 +1,12 @@
+MARKS CLASS STUDIO — V264 — CORREÇÃO CUMULATIVA
+Base: V260 (commit c89b1bb conhecido) até V264.
+Corrige o deploy incompleto: inclui src/print-cover-v263.ts,
+src/print-cover-editor-v263.ts, src/print-center-v261.ts e
+demais dependências das versões intermediárias, atualizadas para V264.
+Não é uma nova versão funcional: usa os mesmos arquivos da V264 construída.
+Não exclua outros arquivos do repositório. Extraia e suba todo o conteúdo
+deste ZIP de uma vez, preservando as pastas src/, public/, scripts/ e tests/.
+Substitua os arquivos existentes pelos equivalentes do pacote.
+Aguarde o deploy, confira o Permalink e só publique depois de testar.
+A publicação atual não precisa ser alterada para aplicar a correção.
+Nenhum material, banco de dados, configuração de conta ou backup é apagado.

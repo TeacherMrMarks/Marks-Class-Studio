@@ -1,0 +1,43 @@
+MARKS CLASS STUDIO — V263.0.0 | INCREMENTO SOBRE V262
+Base obrigatória: V262 Incremental, confirmada funcional pelo professor.
+O ZIP contém SOMENTE arquivos novos/alterados. NÃO apague arquivos existentes.
+ 
+INSTALAÇÃO
+1. Mantenha o deploy publicado que está funcionando.
+2. Extraia o ZIP e envie todos os arquivos para o GitHub, mantendo as pastas. Substitua somente os arquivos com os mesmos nomes.
+3. Aguarde o build da Netlify, abra o Permalink da V263 e teste antes de publicar.
+4. Faça a primeira abertura online para preparar a Central offline. Não limpe os dados locais.
+
+CENTRAL DE IMPRESSÃO
+- Barra superior: Configurar capa, Ver capa, Atualizar lista, Prévia do PDF, Gerar PDF único, maximizar e fechar. A fila de impressão continua separada do acervo, com seleção, filtros, contadores e reordenação.
+- Botão Incluir capa permanece no painel. Configure a capa em janela própria, com título, subtítulo, escola, logomarca centralizada (escolher PNG/JPEG, reutilizar a escola ou ocultar), aluno, série/turma, data, professor e orientações/observações; índice opcional.
+- Os rótulos Aluno(a), Série/Turma, Data e Professor ficam na MESMA LINHA dos valores. Aluno e série/turma têm linhas de preenchimento; data alinhada à direita. Professor sem prefixo "Prof." por padrão, editável. Campos de identificação podem ser ocultados.
+- A visualização da capa é independente das atividades, inclusive dentro da janela de configuração. Mostra estimativas de páginas; a capa final utiliza o total real.
+- A capa ocupa SOMENTE a primeira página. Se informações/índice excederem o espaço, uma mensagem solicita ajuste ou ocultação do índice, sem gerar páginas extras ou cortar texto.
+- O motor de renderização A4 das atividades foi preservado: mesmas margens, imagens, colunas, páginas, orientação e resolução. Nenhum material salvo é alterado. As páginas continuam rasterizadas em PNG sem perdas; texto pode não ser selecionável.
+
+VELOCIDADE
+- PNG codificado em bytes sem base64 intermediário, geração com progresso por material/página e liberação do canvas após cada página.
+- Reutilização temporária das páginas rasterizadas já preparadas (limite 32 MB) e do PDF já gerado (limite 64 MB), no mesmo diálogo e com os mesmos materiais/configuração.
+- Chave inclui conteúdo, ordem, identificação, conta e contexto visual; muda se os documentos mudarem. Atualizar lista ou fechar a Central descarta o cache. Expira após dez minutos. Não grava cópias em disco/nuvem.
+- A primeira geração e pacotes grandes continuam dependendo da quantidade/complexidade das páginas e do dispositivo. Não reduzimos resolução ou qualidade; não há promessa de ganho específico na primeira renderização.
+ 
+MARKS CONNECT
+- Retirado SOMENTE o atalho duplicado Controle Remoto do menu Geral da Central, quando Marks Connect está disponível. O botão Parear controle dentro do Marks Connect continua abrindo o mesmo módulo.
+- Caso o Marks Connect não carregue, o atalho de controle funciona como contingência. No aplicativo móvel, os atalhos originais permanecem.
+- Nenhuma mudança no pareamento, sessão, transmissão, API, sincronização, biblioteca, DJ, Modo Aula ou atividades adaptadas.
+ 
+VALIDAÇÃO
+- Build TypeScript/Vite e manifesto offline verificados.
+- 16 testes automatizados passaram (sessão V261, regressões V262 e melhorias V263).
+- Teste com PDF de 12 páginas alternando orientação: 13 páginas após inclusão da capa única, sequência e orientação conferidas. Renderização visual da capa produzida pelo código e inspecionada.
+- Teste de capa extensa: bloqueia antes de adicionar página; índice oculto libera a mesma fila.
+- Teste de montagem do menu: desktop somente Marks Connect quando disponível; mobile preservado.
+- Teste completo no navegador real, velocidades no Chromebook e PDF com materiais reais do professor ainda dependem da validação pelo Permalink. Não foi possível usar Chromium local nesta sessão.
+
+ROTEIRO
+1. Configure a capa com logomarca, identificação, orientações; visualize somente a capa.
+2. Inclua capa, selecione várias atividades, visualize PDF completo, verifique índice e página 1, depois clique em Gerar PDF único. Sem alterações, o PDF da prévia pode ser reaproveitado.
+3. Alterne a ordem, modifique a capa, tire a capa, atualize a lista, e confira as páginas reais. Confira materiais mistos retrato/paisagem, tabelas, imagens e margens.
+4. Verifique Marks Connect > Parear controle; confira a versão móvel.
+5. Verifique os demais recursos da V262; somente publique após validar.
