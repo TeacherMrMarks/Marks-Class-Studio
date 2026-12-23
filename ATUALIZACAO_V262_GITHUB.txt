@@ -1,0 +1,50 @@
+MARKS CLASS STUDIO — V262.0.0 | ATUALIZAÇÃO INCREMENTAL
+Data: 22/12/2026
+BASE OBRIGATÓRIA: V261 RESTAURADA (261.0.2), funcional, baseada no commit V260 c89b1bb.
+Este pacote NÃO é repositório completo. Não apague nenhuma pasta nem nenhum arquivo que já existe.
+ 
+INSTALAÇÃO
+1. Confirme a V261 Restaurada no GitHub e mantenha o deploy funcional publicado na Netlify.
+2. Extraia o ZIP. Envie TODOS os arquivos e pastas do pacote para a raiz do repositório, mantendo os caminhos e substituindo somente os arquivos de mesmo nome.
+3. Aguarde o build da Netlify. Confira a V262 pelo Permalink, antes de publicar.
+4. Faça a primeira abertura online, deixe a Central terminar a preparação offline e teste no Chromebook.
+5. Não limpe armazenamento local, não desinstale aplicativo, não apague registros nem desfaça permissões sem necessidade. Nenhuma mudança na API, banco ou estrutura de dados.
+ 
+ATUALIZAÇÕES
+CENTRAL DE IMPRESSÃO
+- Layout com acervo e fila distintos, seleção destacada, busca e filtros, contadores, ordem numerada e visualização individual e completa.
+- Capa opcional A4 com logomarca MKS, título editável, professor, identificação, data, índice com intervalos reais e totais. Índice longo se divide em páginas.
+- O PDF mantém a sequência e orientação originais de cada página. A capa é gerada depois da renderização e inserida no início: não reprocessa as páginas originais.
+- Usa a renderização A4 de materiais salvos, sem reparo automático de texto ou reposicionamento automático pelo protetor da impressão; detecta overflow e interrompe se houver risco de corte. Imagens renderizadas em PNG sem perdas de compressão. Os PDFs são páginas rasterizadas; podem não oferecer texto pesquisável/selecionável e podem ficar maiores.
+- Se algum material tiver erro de paginação, corrigir no editor original antes de imprimir; a Central não modifica o material salvo.
+ 
+BIBLIOTECAS DE ÁUDIO E VÍDEO
+- "Pastas da Central" expande/recolhe o conjunto de pastas e playlists, sem retirar o acesso a Todos.
+- Após as playlists, seção "No computador" independente. Clique no ícone para selecionar a pasta local; expanda subpastas e selecione para listar os arquivos daquele nível.
+- O botão de compatibilidade permite usar o seletor de pastas alternativo quando o seletor nativo não funcionar. Este alternativo mostra as pastas com arquivos, pois o seletor não fornece pastas vazias.
+- Arquivos são referências temporárias, somente para leitura e reprodução. Não são importados, enviados à nuvem, salvos no backup ou excluídos. Pode ser necessário escolher novamente a pasta ao recarregar.
+- Áudio e vídeo mantêm seus players. A reprodução local depende dos formatos/codecs que o navegador e o dispositivo suportam, não da internet.
+- Contadores de vídeos e arquivos locais separados. Nenhuma alteração na biblioteca de imagens.
+ 
+MARKS DJ STUDIO
+- Seletores A, B e C: selecionar pasta local, navegar níveis, alternar Central/local e escolher faixa. Fontes locais nunca entram no catálogo sincronizado.
+- Efeitos locais do canal C valem para a sessão; configurações persistentes da Central permanecem separadas.
+- A faixa escolhida é engatilhada pelo mesmo motor de áudio. Nenhum upload. O atraso depende do arquivo e dispositivo.
+- Tela cheia reversível: um clique maximiza, outro restaura tamanho e posição flutuante; Esc restaura e minimizar volta ao mini player. Cabeçalho acessível e dimensões ajustadas à janela.
+- Não recria canais ao maximizar/restaurar; mantém buffers, posições, volumes e transições. Não altera o Modo Aula, projeção expressa, biblioteca de imagens nem Atividades Adaptadas.
+ 
+TESTES REALIZADOS
+- Build completo TypeScript + Vite + cópia de assets: aprovado.
+- 10 testes automatizados passaram (5 de V262 e 5 de sessão V261). Testes de pasta nativa/fallback, separação dos arquivos locais, capa com logo e índice multipágina, retrato/paisagem, e alternância lógica da tela cheia com posições simuladas.
+- Manifesto offline: 55 caminhos existentes no build.
+- Comparação com a V261 Restaurada: não há arquivos removidos, IDs de navegação estática preservados e módulos não solicitados intactos.
+- Teste visual/funcional completo em navegador real e Chromebook e conferência de fidelidade das atividades reais do professor ainda pendentes: o executável Chromium local não estava disponível nesta sessão. Os testes de lógica não substituem a verificação de codecs, permissões, reprodução e interface no dispositivo.
+ 
+ROTEIRO DE TESTE PELO PERMALINK
+A) Central de Impressão: selecione 3 materiais (inclua retrato e paisagem, tabelas/imagens); altere a ordem; visualize individual e conjunto com/sem capa; confronte cada página com os PDFs individuais. Confira título, logo, índice e totais.
+B) Áudio e vídeo: recolha Central, selecione pasta local com subpastas, reproduza e alterne para o acervo da Central. Confira contadores e que os arquivos locais não entram no contador da nuvem. Teste modo compatibilidade.
+C) DJ: use arquivos locais nos canais A, B, C; alterne tela cheia/restaurar várias vezes durante a música; arraste e minimize. Confirme que o som mantém a reprodução e que outros menus são acessíveis.
+D) Chromebook: prepare online, desligue internet, abra acervo e arquivos locais. Teste também reabertura offline depois de a preparação ser confirmada.
+E) Verifique Modo Aula, Projeção Expressa, Imagens, Atividades, Questões, Backups, App e sincronização como regressão.
+ 
+Se algum teste falhar, mantenha a V261 publicada e relate pelo Permalink. Não publique a V262 antes de validar.

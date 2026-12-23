@@ -16,7 +16,7 @@ writeFileSync('dist/pdf-offline-manifest-v206.json',JSON.stringify(offlineAssets
 // V218: generated shell manifest contains only build assets and static public files.
 const centralHtml218=readFileSync('dist/index.html','utf8');
 const centralRefs218=[...centralHtml218.matchAll(/(?:src|href)="(\/[^"]+)"/g)].map(m=>m[1]).filter(x=>!x.startsWith('//')&&!x.startsWith('/.netlify/'));
-writeFileSync('dist/central-offline-manifest-v218.json',JSON.stringify([...new Set(['/zip-v244.js?release=V261','/index.html','/pedagogical-pdf-v158.html','/mobile-pdf-v126.html','/pedagogical-v159.css',...centralRefs218,'/central-offline-v261-r2-sw.js',...offlineAssets206('dist/assets')])]));
+writeFileSync('dist/central-offline-manifest-v218.json',JSON.stringify([...new Set(['/zip-v244.js?release=V262','/zip-v244.js?release=V259','/aula-v225.js?release=V259','/index.html','/pedagogical-pdf-v158.html','/mobile-pdf-v126.html','/pedagogical-v159.css',...centralRefs218,'/central-offline-v262-sw.js',...offlineAssets206('dist/assets')])]));
 
 // V232 permanent, credential-free static application shell, same authenticated API and device storage.
 import {mobileHtml} from '../netlify/shared/scanner-mobile-v68.mjs';
