@@ -1,0 +1,23 @@
+import {copyFileSync,mkdirSync,readdirSync} from 'node:fs';
+copyFileSync('node_modules/jszip/dist/jszip.min.js','dist/zip-v244.js');
+for(const part of ['pdf','pdf.worker'])copyFileSync('node_modules/pdfjs-dist/legacy/build/'+part+'.min.mjs','dist/'+part+'-v244.mjs');
+mkdirSync('dist/scanner-ocr-core',{recursive:true});mkdirSync('dist/scanner-ocr-lang',{recursive:true});
+copyFileSync('node_modules/jsqr/dist/jsQR.js','dist/scanner-qr-v69.js');
+for(const f of ['tesseract.min.js','worker.min.js'])copyFileSync('node_modules/tesseract.js/dist/'+f,'dist/scanner-ocr-'+f);
+for(const f of readdirSync('node_modules/tesseract.js-core'))if(/\.(wasm|js)$/.test(f))copyFileSync('node_modules/tesseract.js-core/'+f,'dist/scanner-ocr-core/'+f);
+for(const lang of ['por','eng'])copyFileSync('node_modules/@tesseract.js-data/'+lang+'/4.0.0_best_int/'+lang+'.traineddata.gz','dist/scanner-ocr-lang/'+lang+'.traineddata.gz');
+
+// V206: offline PDF rendering uses public build assets, not authenticated records.
+import {writeFileSync,statSync,readFileSync} from 'node:fs';
+import {join} from 'node:path';
+function offlineAssets206(dir,base='/assets'){return readdirSync(dir).flatMap(name=>{const file=join(dir,name);return statSync(file).isDirectory()?offlineAssets206(file,base+'/'+name):[base+'/'+name];});}
+writeFileSync('dist/pdf-offline-manifest-v206.json',JSON.stringify(offlineAssets206('dist/assets')));
+
+// V218: generated shell manifest contains only build assets and static public files.
+const centralHtml218=readFileSync('dist/index.html','utf8');
+const centralRefs218=[...centralHtml218.matchAll(/(?:src|href)="(\/[^"]+)"/g)].map(m=>m[1]).filter(x=>!x.startsWith('//')&&!x.startsWith('/.netlify/'));
+writeFileSync('dist/central-offline-manifest-v218.json',JSON.stringify([...new Set(['/zip-v244.js?release=V267','/zip-v244.js?release=V266','/zip-v244.js?release=V265','/zip-v244.js?release=V264','/zip-v244.js?release=V263','/zip-v244.js?release=V259','/aula-v225.js?release=V259','/index.html','/school-logo-map198.png','/pedagogical-pdf-v158.html','/mobile-pdf-v126.html','/pedagogical-v159.css',...centralRefs218,'/central-offline-v266-sw.js',...offlineAssets206('dist/assets')])]));
+
+// V232 permanent, credential-free static application shell, same authenticated API and device storage.
+import {mobileHtml} from '../netlify/shared/scanner-mobile-v68.mjs';
+writeFileSync('dist/app.html',mobileHtml);
