@@ -1,8 +1,10 @@
 // V278 — public shell only; no credentials, POSTs or private response caching.
 const requested=new URL(self.location.href).searchParams.get('release');
-const RELEASE=/^V[1-9]\d*$/.test(requested||'')?requested:'V259';
+const built='__MKS_DEPLOY_RELEASE_280__';
+const RELEASE=/^V[1-9]\d*$/.test(built)?built:requested;
+if(!/^V[1-9]\d*$/.test(RELEASE||''))throw Error('Versão do aplicativo ausente.');
 const CACHE='mks-weekly-shell-'+RELEASE.toLowerCase();
-const path='/.netlify/functions/scanner-v68',appPath='/app.html',manifest='/mobile-shell-manifest-v278.json';
+const path='/.netlify/functions/scanner-v68',appPath='/app.html',permanentPath='/aplicativo.html',manifest='/mobile-shell-manifest-v278.json';
 let allowed;
 async function assets278(){
  if(allowed)return allowed;
@@ -24,7 +26,7 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
  const shell=await fetch(appPath,{cache:'no-store'});if(!await shell278(shell))throw Error('Shell da versão indisponível');
  // Validate first: Netlify can return the central HTML with HTTP 200 for a missing script.
  const entries=await Promise.all(data.assets.map(async url=>{const res=await fetch(url,{cache:'reload'});if(!typeOk278(res,url))throw Error('Arquivo inválido: '+url);return [url,res];}));
- const c=await caches.open(CACHE);await Promise.all(entries.map(([url,res])=>c.put(url,res)));await c.put(appPath,shell.clone());await c.put(path,shell);await c.put(manifest,response);await self.skipWaiting();
+ const c=await caches.open(CACHE);await Promise.all(entries.map(([url,res])=>c.put(url,res)));await c.put(appPath,shell.clone());await c.put(permanentPath,shell.clone());await c.put(path,shell);await c.put(manifest,response);await self.skipWaiting();
 })()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
  // Keep one prior public shell for tabs that were already open. Never touch IndexedDB/storage.
@@ -34,7 +36,7 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
 })()));
 self.addEventListener('fetch',e=>{
  const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==self.location.origin)return;
- if(r.mode==='navigate'&&[path,appPath].includes(u.pathname)&&(!u.search||[...u.searchParams.keys()].every(k=>k==='_mks_refresh'||k==='modo'&&['acesso','app'].includes(u.searchParams.get('modo'))))){
+ if(r.mode==='navigate'&&[path,appPath,permanentPath].includes(u.pathname)&&(!u.search||[...u.searchParams.keys()].every(k=>k==='_mks_refresh'||k==='_mks_retry'||k==='modo'&&['acesso','app'].includes(u.searchParams.get('modo'))))){
   e.respondWith((async()=>{
    const expected=(u.searchParams.get('_mks_refresh')||'').match(/^(V\d+)-/)?.[1];
    try{const res=await fetch(r,{cache:'no-store'});if(res.ok&&res.headers.get('content-type')?.includes('text/html')){
@@ -67,14 +69,14 @@ self.addEventListener('push',event=>event.waitUntil((async()=>{
  const tag=typeof data.tag==='string'?data.tag.slice(0,120):'mcs-reminder';
  const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
  // The local red alert handles sound while the app is visible; do not intentionally ring twice.
- const visible=data.kind!=='test'&&windows.some(c=>[path,appPath].includes(new URL(c.url).pathname)&&new URL(c.url).searchParams.get('modo')!=='central'&&c.visibilityState==='visible');
+ const visible=data.kind!=='test'&&windows.some(c=>[path,appPath,permanentPath].includes(new URL(c.url).pathname)&&new URL(c.url).searchParams.get('modo')!=='central'&&c.visibilityState==='visible');
  await self.registration.showNotification(title,{body,tag,icon:'/mks-v174-192.png',badge:'/mks-v174-192.png',silent:visible&&!/iPad|iPhone|iPod/.test(self.navigator.userAgent),data:{kind:data.kind||''}});
 })()));
 function pushDevice136(){return new Promise((resolve,reject)=>{const req=indexedDB.open('mcs-push-device-v136',1);req.onupgradeneeded=()=>req.result.createObjectStore('settings');req.onerror=()=>reject(req.error);req.onsuccess=()=>{const db=req.result,tx=db.transaction('settings','readonly'),op=tx.objectStore('settings').get('device');tx.oncomplete=()=>{db.close();resolve(op.result);};tx.onerror=()=>{db.close();reject(tx.error);};};});}
 self.addEventListener('notificationclick',event=>{event.notification.close();event.waitUntil((async()=>{
  let record;try{record=await pushDevice136();}catch{}
- const token=record?.token;const target=appPath+'?modo=app';
+ const token=record?.token;const target=permanentPath+'?modo=app';
  const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
- const existing=windows.find(c=>{const u=new URL(c.url);return [path,appPath].includes(u.pathname)&&u.searchParams.get('modo')!=='central'&&(u.searchParams.get('modo')==='app'||!u.search)&&(!u.hash||!token||u.hash==='#'+token);});
+ const existing=windows.find(c=>{const u=new URL(c.url);return [path,appPath,permanentPath].includes(u.pathname)&&u.searchParams.get('modo')!=='central'&&(u.searchParams.get('modo')==='app'||!u.search)&&(!u.hash||!token||u.hash==='#'+token);});
  if(existing){await existing.focus();return;}await self.clients.openWindow(target);
 })());});

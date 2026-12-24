@@ -17,3 +17,9 @@ export function inviteApp278(current:string,release:string,token:string):string{
 export function storedInvite278(link:string,current:string):string{
  try{const u=new URL(link);return u.origin===new URL(current).origin&&['/.netlify/functions/scanner-v68',APP_PATH].includes(u.pathname)&&/^[a-f0-9]{64}$/.test(u.hash.slice(1))?u.href:'';}catch{return '';}
 }
+
+// V280: a fresh stable navigation path, on the same origin and device storage.
+export const APP_PATH280='/aplicativo.html';
+export function permanentApp280(current:string,configured:string):string{
+ return new URL(permanentApp278(current,configured)).origin+APP_PATH280+'?modo=app';
+}

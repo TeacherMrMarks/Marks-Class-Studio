@@ -1,0 +1,19 @@
+MARKS CLASS STUDIO — V280 — ACESSO PERMANENTE
+Base: V279. Envie todos os arquivos do ZIP mantendo seus caminhos. Não exclua arquivos anteriores. Faça backup completo. Os cliques do controle remoto não foram alterados.
+
+Novo endereço permanente após publicar V280:
+https://marks-class-studio.netlify.app/aplicativo.html?modo=app
+
+O QR Code e a opção de copiar link permanente apontam para esse endereço fixo, sem número de versão e sem credenciais. Ele serve o aplicativo HTML completo, não um redirecionamento ao endereço antigo. O mesmo domínio, as chaves de autorização, os dados locais, o ID do manifesto e os escopos anteriores são mantidos. O endereço /app.html continua disponível, inclusive para links de teste e convites privados de dez minutos. O service worker publicado contém a versão real do deploy, inclusive quando a URL de uma instalação antiga contém V259. Uma nova preparação offline guarda os dois endereços. Notificações continuam no escopo anterior; abertura pelo alerta passa a usar o endereço permanente novo.
+
+A janela de acesso exibe somente o convite privado mais recente ainda válido, além do link permanente. A lista de dispositivos fica recolhida em Gerenciar dispositivos autorizados. Os convites anteriores não aparecem e seus endereços de compartilhamento antigos são removidos do armazenamento local. Nenhum registro de autorização ou vínculo na nuvem é revogado automaticamente.
+
+TESTE
+1. No Permalink V280, confira a compilação e use o link de teste para abrir o app do mesmo deploy.
+2. Publique V280; abra a Central publicada e copie o novo link permanente ou leia o QR Code novo.
+3. Abra o link no Safari do iPhone com internet; confirme V280 e a interface do aplicativo. Se o link veio pelo WhatsApp, abra no Safari se o navegador interno não carregar.
+4. Se solicitado, use o PIN/convite autorizado conforme as regras existentes. Não limpe os dados do Safari, não desinstale o ícone e não revogue dispositivos.
+5. Aguarde o preparo offline antes de testar sem conexão. Confira também o ícone já instalado e o controle remoto.
+6. Caso o ícone antigo permaneça na V259, mantenha-o intacto e use o novo endereço no Safari. A migração de uma instalação antiga depende da atualização do service worker pelo iOS.
+
+Validação: compilação e testes automatizados de links, cache, versão de worker antiga e preservação offline. Os testes em iPhone e WhatsApp dependem de validação real depois de publicar. Não foi possível reproduzir o estado/cache específico do iPhone.

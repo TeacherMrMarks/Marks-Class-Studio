@@ -1,4 +1,4 @@
-import {permanentApp278} from './app-links-v278';
+import {permanentApp280} from './app-links-v278';
 import {APP_VERSION} from '../netlify/shared/app-version.mjs';
 const path141='/.netlify/functions/scanner-v68';
 const deviceKey='mks-device-v142',adminKey141='mks-mode-v141-admin',candidateKey143='mks-device-candidate143',lockedKey143='mks-app-locked143';
@@ -13,7 +13,7 @@ export function chooseAccess142(warning=false){location.replace('/?modo=acesso'+
 export function lockApp143(){try{const t=token141();if(t)localStorage.setItem(candidateKey143,t);sessionStorage.removeItem(deviceKey);localStorage.removeItem(deviceKey);localStorage.setItem(lockedKey143,'1');}catch{}}
 function token141(){try{const t=localStorage.getItem(deviceKey)||sessionStorage.getItem(deviceKey)||'';return valid(t)?t:'';}catch{return '';}}
 const pendingDevice230='mks-pending-device230';
-const canonicalApp230='/app.html?modo=app';
+const canonicalApp230='/aplicativo.html?modo=app';
 function pendingToken230(){let t=localStorage.getItem(pendingDevice230)||'';if(!valid(t)){t=Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');localStorage.setItem(pendingDevice230,t);}return t;}
 export function launchInstalled230(){try{const route=new URLSearchParams(location.search);if(location.hash||route.get('modo')==='central'||route.has('encerrar')||route.get('modo')==='acesso')return false;const standalone=window.matchMedia('(display-mode: standalone)').matches||(navigator as Navigator & {standalone?:boolean}).standalone;if(route.get('entrar')!=='app'&&!(standalone&&!location.search))return false;if(token141()&&localStorage.getItem(lockedKey143)!=='1'){location.replace(canonicalApp230);return true;}return false;}catch{return false;}}
 export async function returnApp141(keepAdmin=false){if(!keepAdmin){chooseAccess142();return true;}markAdmin141();if((token141()&&localStorage.getItem(lockedKey143)!=='1')||(navigator.onLine&&await prepareApp141()))location.replace(canonicalApp230);else location.replace('/?modo=acesso&entrar=app&origem=central');return true;}
@@ -63,7 +63,7 @@ declare const __MKS_SITE_URL__:string;
 function installLink168(form:HTMLFormElement){
  const section=document.createElement('section'),field=document.createElement('input'),btn=document.createElement('button'),hint=document.createElement('p');
  const title=document.createElement('strong');title.textContent='Instalar no Android ou iPhone';
- const origin=new URL(permanentApp278(location.origin,__MKS_SITE_URL__)).origin;
+ const origin=new URL(permanentApp280(location.origin,__MKS_SITE_URL__)).origin;
  const preview=false;
  section.append(title);
  if(preview)hint.textContent='Abra o domínio principal publicado para obter o link de instalação.';
