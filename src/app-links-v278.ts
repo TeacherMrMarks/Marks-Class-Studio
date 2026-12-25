@@ -8,14 +8,14 @@ export function permanentApp278(current:string,configured:string):string{
  return origin+APP_PATH+'?modo=app';
 }
 export function testApp278(current:string,release:string,stamp:number=Date.now()):string{
- const u=new URL(APP_PATH,current);u.searchParams.set('modo','app');u.searchParams.set('_mks_refresh',release+'-'+stamp);return u.href;
+ const u=new URL(APP_PATH280,current);u.searchParams.set('modo','app');u.searchParams.set('_mks_refresh',release+'-'+stamp);return u.href;
 }
 export function inviteApp278(current:string,release:string,token:string):string{
  if(!/^[a-f0-9]{64}$/.test(token))throw Error('Convite não confirmado.');
  const u=new URL(testApp278(current,release));u.hash=token;return u.href;
 }
 export function storedInvite278(link:string,current:string):string{
- try{const u=new URL(link);return u.origin===new URL(current).origin&&['/.netlify/functions/scanner-v68',APP_PATH].includes(u.pathname)&&/^[a-f0-9]{64}$/.test(u.hash.slice(1))?u.href:'';}catch{return '';}
+ try{const u=new URL(link);return u.origin===new URL(current).origin&&['/.netlify/functions/scanner-v68',APP_PATH,APP_PATH280].includes(u.pathname)&&/^[a-f0-9]{64}$/.test(u.hash.slice(1))?u.href:'';}catch{return '';}
 }
 
 // V280: a fresh stable navigation path, on the same origin and device storage.

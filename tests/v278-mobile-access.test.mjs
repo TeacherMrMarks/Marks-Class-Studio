@@ -9,7 +9,7 @@ const prod='https://marks-class-studio.netlify.app',preview='https://0123456789a
 test('permanent QR stays on the published origin, test QR follows exact deploy and release',()=>{
  assert.equal(permanentApp278(preview,prod),prod+'/app.html?modo=app');
  assert.equal(permanentApp278(preview,preview),prod+'/app.html?modo=app');
- assert.equal(testApp278(preview,APP_VERSION,1),preview+'/app.html?modo=app&_mks_refresh='+APP_VERSION+'-1');
+ assert.equal(testApp278(preview,APP_VERSION,1),preview+'/aplicativo.html?modo=app&_mks_refresh='+APP_VERSION+'-1');
  assert.equal(new URL(inviteApp278(preview,APP_VERSION,secret)).hash,'#'+secret);
  assert.equal(new URL(inviteApp278(preview,APP_VERSION,secret)).origin,preview);
  assert.throws(()=>inviteApp278(preview,APP_VERSION,'bad'));

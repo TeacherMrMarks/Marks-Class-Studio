@@ -8,7 +8,7 @@ import {mobileHtml} from '../netlify/shared/scanner-mobile-v68.mjs';
 const prod='https://marks-class-studio.netlify.app',preview='https://0123456789abcdef01234567--marks-class-studio.netlify.app';
 test('new permanent address is same-origin, stable, independent of release and different from the old worker scope',()=>{
  for(const [current,configured] of [[prod,prod],[preview,prod],[preview,preview],[preview,'']])assert.equal(permanentApp280(current,configured),prod+'/aplicativo.html?modo=app');
- assert.equal(new URL(testApp278(preview,APP_VERSION,1)).pathname,'/app.html');
+ assert.equal(new URL(testApp278(preview,APP_VERSION,1)).pathname,'/aplicativo.html');
  assert.equal(new URL(inviteApp278(preview,APP_VERSION,'a'.repeat(64))).origin,preview);
  const manifest=JSON.parse(fs.readFileSync('public/manifest.webmanifest','utf8'));
  assert.equal(manifest.id,'/');assert.equal(manifest.scope,'/');assert.equal(manifest.start_url,'/aplicativo.html?modo=app');

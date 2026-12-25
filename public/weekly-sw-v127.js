@@ -39,12 +39,20 @@ self.addEventListener('fetch',e=>{
  if(r.mode==='navigate'&&[path,appPath,permanentPath].includes(u.pathname)&&(!u.search||[...u.searchParams.keys()].every(k=>k==='_mks_refresh'||k==='_mks_retry'||k==='modo'&&['acesso','app'].includes(u.searchParams.get('modo'))))){
   e.respondWith((async()=>{
    const expected=(u.searchParams.get('_mks_refresh')||'').match(/^(V\d+)-/)?.[1];
-   try{const res=await fetch(r,{cache:'no-store'});if(res.ok&&res.headers.get('content-type')?.includes('text/html')){
-     const html=await res.clone().text();
-     if(html.includes('id="home126"')&&(!expected||html.includes('Marks Class Scanner '+expected+'</title>')))return res;
-     if(expected)return new Response('Versão de teste indisponível neste endereço. Abra o Permalink correto no Safari e tente novamente.',{status:409,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}});
-    }throw Error('Aplicativo indisponível');}
-   catch{if(expected&&expected!==RELEASE)return new Response('Versão de teste não disponível offline. Conecte-se à internet e tente novamente.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}});const c=await caches.open(CACHE);return await c.match(appPath)||Response.error();}
+   let res;
+   try{res=await fetch(r,{cache:'no-store'});}
+   catch{
+    if(expected&&expected!==RELEASE)return new Response('Versão de teste não disponível offline. Conecte-se à internet e tente novamente.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}});
+    const c=await caches.open(CACHE);return await c.match(u.pathname)||await c.match(appPath)||Response.error();
+   }
+   // An online access denial is not an offline condition. Do not hide the Netlify login behind old cached HTML.
+   if(!res.ok||res.redirected)return res;
+   if(res.headers.get('content-type')?.includes('text/html')){
+    const html=await res.clone().text(),actual=html.match(/Marks Class Scanner (V[1-9]\d*)<\/title>/)?.[1];
+    if(html.includes('id="home126"')&&actual&&(!expected||expected===actual)&&Number(actual.slice(1))>=Number(RELEASE.slice(1)))return res;
+    if(/This site is private|Sign in to Netlify/i.test(html))return res;
+   }
+   return new Response(expected?'Versão de teste indisponível neste endereço. Abra o Permalink correto no Safari e tente novamente.':'A publicação não retornou a versão correta do aplicativo. Abra o endereço permanente novamente pelo Safari. Seus dados não foram apagados.',{status:expected?409:503,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}});
   })());return;
  }
  if(u.pathname.startsWith('/.netlify/'))return;

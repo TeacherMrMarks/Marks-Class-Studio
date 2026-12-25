@@ -1,0 +1,14 @@
+MARKS CLASS STUDIO — V281 — ACESSO PERMANENTE E TESTES
+Base: V280. Envie somente os arquivos deste ZIP ao GitHub mantendo seus caminhos. Não exclua arquivos anteriores. Faça backup completo antes de atualizar. Controle remoto, dados e demais ferramentas preservados.
+
+Endereço permanente fixo (mesmo da V280):
+https://marks-class-studio.netlify.app/aplicativo.html?modo=app
+
+O link de teste e o convite privado passam a usar também /aplicativo.html no endereço EXATO da Central que os gerou. O convite privado continua válido por 10 minutos; autorizações de dispositivos existentes não são excluídas. O link permanente não contém token ou número de versão. O antigo /app.html continua disponível e os convites anteriores ainda são reconhecidos durante sua validade.
+
+NETLIFY: Project visibility = Private; Applies to = Previews only.
+Essa configuração deixa o endereço de produção acessível à página de login do Marks Class Studio, sem login adicional do Netlify. Em testes privados, o Netlify continua exigindo a própria conta autorizada. Nenhuma alteração de código pode contornar essa proteção. Não mude os previews para públicos apenas para contornar o login. Abra o link de teste no Safari, autentique-se no Netlify quando solicitado e reabra o mesmo link no mesmo Safari. Não instale o Permalink como atalho definitivo. A Central continua usando e-mail e senha próprios; o aplicativo usa PIN ou dispositivo autorizado. Não apague dados do Safari.
+
+Uma resposta HTML de bloqueio do Netlify não invalida o token de dispositivo. Uma divergência da versão da publicação tenta a URL permanente atualizada uma vez, sem apagar dados. Testes continuam vinculados à versão do deploy. O cache público não substitui uma recusa online por uma versão antiga; quando realmente offline, preserva o shell já preparado.
+
+VALIDAÇÃO: teste por Permalink, compare a versão exibida, links e autorização. Depois de publicar, abra o QR permanente da Central no Safari: confirme V281, acesso e funções. Teste o ícone instalado, convite de dez minutos, controle remoto e modo offline após preparo online. Não reinstale o app nem limpe armazenamento. Não houve publicação automática nem alteração da configuração do Netlify nesta atualização.
