@@ -1,0 +1,8 @@
+MARKS CLASS STUDIO — V282 — EDITOR E JANELAS COMPACTAS
+Base necessária: V281. Faça backup completo antes de atualizar. Envie somente os arquivos deste ZIP ao GitHub, mantendo os caminhos. Não apague nenhum arquivo antigo.
+- Main Editor: atalho abaixo de Quadro branco, exibido quando o quadro permanece em paisagem após ESC. Guarda o rascunho antes de voltar ao editor anterior. Se não houver editor anterior disponível na sessão (ex.: recarregamento), abre a confirmação existente de Novo — meu layout. Se ESC já restaurou o editor anterior, o atalho não é necessário.
+- Quatro janelas compactas: Ajuste inteligente de páginas, Inserir pontuação da questão, Biblioteca de marcadores, Biblioteca de numeração. Todos os comandos e a opção de ampliar foram mantidos.
+- Não foram alterados os módulos de controle remoto, autenticação, links, sincronização ou aplicativos. Atualização normal de identificadores de versão e cache, sem exclusão de dados.
+- Link permanente segue: https://marks-class-studio.netlify.app/aplicativo.html?modo=app
+- Netlify: mantenha Production acessível e Previews only privados, conforme V281. Não limpe o armazenamento do navegador ou do app.
+Teste no Permalink: abrir quadro branco, escrever, ESC, Main Editor, reabrir quadro e confirmar rascunho; testar as quatro janelas, ampliar e retornar. Após publicar, teste o link permanente no Safari, o controle remoto e o offline. Não houve publicação automática.
