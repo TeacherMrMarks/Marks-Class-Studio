@@ -1,0 +1,40 @@
+MARKS CLASS STUDIO — V285 — AJUSTES INCREMENTAIS
+Base necessária: V284 completa. Faça backup e mantenha a V284 anterior.
+Suba somente os arquivos deste ZIP, mantendo caminhos e nomes; os arquivos
+existentes incluídos no ZIP recebem as alterações de integração/release.
+Não apague os demais arquivos do projeto. Não houve publicação automática.
+
+1. MARKS MEET — GERENCIAMENTO DE REUNIÕES
+- Em Marks Meet, cada reunião encerrada tem opção Excluir reunião, além do
+  histórico de chat. Há caixas de seleção, Selecionar todas, Excluir selecionadas
+  e Limpar encerradas. Reuniões abertas não podem ser excluídas antes de encerrar.
+- Confirmação explica a exclusão definitiva do registro, chat e invalidação
+  do convite correspondente. A exclusão é confirmada no servidor, somente pelo
+  professor autenticado; erros parciais são informados.
+- As gravações locais antigas e novas continuam independentes em Minhas
+  gravações, inclusive as gravações de reuniões excluídas. Não limpamos
+  o IndexedDB nem nenhuma outra biblioteca. Eventuais dados já baixados por
+  terceiros não podem ser apagados dos aparelhos deles.
+
+2. MARKS MUSIC — PLAYER COMPARTILHADO
+- Cada faixa exibe botão de play; na faixa em reprodução, o ícone passa para
+  pausa. A faixa atual recebe destaque, e tocar novamente permite retomar
+  sem recarregar. A reprodução continua pelas faixas seguintes na ordem
+  existente, inclusive quando se escolhe uma faixa intermediária.
+- Repetição, aleatório, fila, download, acesso offline e links/convites
+  personalizados da V284 foram mantidos.
+
+PRESERVAÇÃO / TESTES
+Sem mudanças na lógica do Marks Connect, controle remoto, link permanente,
+autenticação, editor, sincronização, biblioteca de áudio original, motor
+de áudio/vídeo das reuniões ou funcionamento anterior dos convites.
+O endereço permanente continua:
+https://marks-class-studio.netlify.app/aplicativo.html?modo=app
+O Permalink privado continua sujeito ao login Netlify; a V285 não altera
+a visibilidade do projeto. A publicação e o teste público permanecem pendentes.
+Compilação concluída, 95 testes automatizados aprovados, zero reprovado,
+1 teste de navegador ignorado por falta de Chromium executável.
+Os novos testes simulam exclusão autorizada e protegida, ícones, pausa,
+retomada e avanço. Não houve teste real no iPhone nem exclusão de dados reais.
+Teste pelo Permalink com a própria conta Netlify nos dois dispositivos.
+Confirme o funcionamento dos novos botões antes de publicar.

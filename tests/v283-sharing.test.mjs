@@ -46,7 +46,7 @@ test('public route cannot access ownership operations; mobile shell exposes new 
  const gate=code.indexOf('else{const denied=await authorize(req);if(denied)return denied;}');
  assert.ok(gate>=0&&code.indexOf("if(['sharing-v283','mobile-sharing-v283']")>gate);
  const html=fs.readFileSync('dist/aplicativo.html','utf8');
- assert.match(html,/sharing-v283\/owner\.js\?release=V284/);
+ assert.match(html,/sharing-v283\/owner\.js\?release=V285/);
  const css=fs.readFileSync('public/sharing-v283/ui.css','utf8');
  assert.match(css,/#home126:has\(#connect244Menu\) #remote236Menu\{display:none!important\}/);
 });
@@ -109,4 +109,41 @@ test('V284 invites use scoped named landing route; permanent shell path untouche
  assert.match(invitation('music','Minha seleção',shareLink('music','123')),/Playlist: Minha seleção/);
  assert.match(invitation('meet','Aula 1',shareLink('meet','123')),/Reunião: Aula 1/);
  assert.match(cfg,/from = "\/sharing-v283\/invite"/);assert.match(fn,/og:title/);assert.match(fn,/esc\(title\)/);
+});
+
+test('V285 deletes only closed rooms, including residual presentation data; guest cannot delete',async()=>{
+ const {owner,guest,getStore}=harness();
+ const closed=(await owner('room-create',{title:'Teste antigo',minutes:15})).room,live=(await owner('room-create',{title:'Sala aberta',minutes:15})).room;
+ const doc=(await owner('doc-create',{title:'Documento preservado'})).doc;
+ const store=getStore({name:'marks-sharing-v283'}),file='presentation/'+closed.id+'/old/0',unrelated='presentation/'+live.id+'/active/0';
+ await store.setJSON(file,{data:'AQID'});await store.setJSON(unrelated,{data:'AQID'});
+ await owner('room-leave',{id:closed.id});
+ assert.equal((await guest('room-delete',{ids:[closed.id]})).status,403);
+ const result=await owner('room-delete',{ids:[closed.id,live.id,closed.id]});assert.deepEqual(result.removed,[closed.id]);assert.equal(result.failed[0].id,live.id);
+ assert.equal(await store.get(file),null);assert.ok(await store.get(unrelated));assert.equal((await owner('room-poll',{id:closed.id})).status,404);
+ assert.equal((await owner('room-list')).items.length,1);assert.equal((await owner('doc-poll',{id:doc.id})).status,200);
+ assert.equal((await owner('room-delete',{ids:[closed.id]})).removed[0],closed.id);
+ assert.equal((await owner('room-delete',{ids:['bad']})).status,400);
+});
+test('V285 can delete a closed batch without changing existing guest invite paths',async()=>{
+ const {owner,guest}=harness(),ids=[];
+ for(let i=0;i<3;i++){const r=(await owner('room-create',{title:'Teste '+i,minutes:15})).room;ids.push(r.id);await owner('room-leave',{id:r.id});}
+ assert.equal((await owner('room-delete',{ids})).removed.length,3);
+ assert.equal((await owner('room-list')).items.length,0);
+ assert.equal((await guest('room-info',{id:ids[0]})).status,404);
+ const html=fs.readFileSync('public/sharing-v283/owner.js','utf8');
+ assert.match(html,/Excluir selecionadas/);assert.match(html,/Limpar encerradas/);assert.match(html,/As gravações salvas serão mantidas/);
+});
+test('V285 shared playlist row plays, pauses, resumes and advances with visible icon state',async()=>{
+ class Elem{constructor(tag,text='',cls=''){this.tagName=tag.toUpperCase();this.textContent=text;this.className=cls;this.children=[];this.attrs={};this.events={};this.classes=new Set(cls.split(' '));this.classList={toggle:(k,v)=>{if(v)this.classes.add(k);else this.classes.delete(k);}};this.paused=true;this.ended=false;}
+ append(...xs){this.children.push(...xs)}replaceChildren(...xs){this.children=xs}setAttribute(k,v){this.attrs[k]=v}removeAttribute(k){delete this.attrs[k]}addEventListener(k,fn){this.events[k]=fn}async play(){this.paused=false;this.ended=false;this.events.play?.()}pause(){this.paused=true;this.events.pause?.()}}
+ const root=new Elem('main'),E=(tag,text,cls)=>new Elem(tag,text,cls),B=(text,fn,cls)=>Object.assign(E('button',text,cls),{onclick:fn});
+ let reads=0;const audio=new ArrayBuffer(1),item={id:'a',title:'Faixas de teste',tracks:[{id:'a',name:'Faixa 1',size:1,type:'audio/test',duration:1},{id:'b',name:'Faixa 2',size:1,type:'audio/test',duration:1},{id:'c',name:'Faixa 3',size:1,type:'audio/test',duration:1}]};
+ const context={root,E,B,api:async(op)=>op==='music-info'?{item}:(reads++,audio),db:async()=>null,key:'test',title:(a,b)=>E('h1',a),fmt:x=>String(x||0),navigator:{onLine:true},document:{title:''},Blob,URL:{createObjectURL:()=>String(reads),revokeObjectURL(){}}};vm.createContext(context);
+ const source=fs.readFileSync('public/sharing-v283/guest.js','utf8'),music=source.slice(source.indexOf('async function music(){'),source.indexOf('async function doc(){'));
+ await vm.runInContext(music+';music()',context);
+ const list=root.children.find(e=>e.className==='mks283-tracks'),player=root.children.find(e=>e.tagName==='AUDIO'),[a,b,c]=list.children,ico=row=>row.children.at(-1).textContent;
+ assert.equal(ico(a),'▶');assert.equal(ico(b),'▶');await b.onclick();assert.equal(ico(b),'❚❚');assert.equal(b.classes.has('active'),true);assert.equal(reads,1);
+ await b.onclick();assert.equal(ico(b),'▶');assert.equal(player.paused,true);await b.onclick();assert.equal(ico(b),'❚❚');assert.equal(reads,1);
+ player.ended=true;player.paused=true;player.events.ended();player.onended();await new Promise(r=>setTimeout(r,10));assert.equal(ico(c),'❚❚');assert.equal(c.classes.has('active'),true);assert.equal(reads,2);
 });

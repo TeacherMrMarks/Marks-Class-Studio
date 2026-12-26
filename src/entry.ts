@@ -11,4 +11,4 @@ void startAuth();
 // V261: register the published shell worker even when the browser is offline.
 // A previously installed worker can then serve the cached shell after a restart.
 const mksNetlifyOrigin261=location.hostname==='marks-class-studio.netlify.app'||location.hostname.endsWith('--marks-class-studio.netlify.app');
-if(mksNetlifyOrigin261&&'serviceWorker' in navigator){void navigator.serviceWorker.register('/central-offline-v284-sw.js',{scope:'/',updateViaCache:'none'}).catch(()=>{});}
+if(mksNetlifyOrigin261&&'serviceWorker' in navigator){void navigator.serviceWorker.register('/central-offline-v285-sw.js',{scope:'/',updateViaCache:'none'}).catch(()=>{});}

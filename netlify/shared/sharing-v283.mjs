@@ -80,6 +80,26 @@ async function ownerRoute(b){const s=store();switch(b.op){
  case 'doc-edit':{const d=await mutate(s,key('doc',b.id),d=>editBlock(d,b,'owner','Prof. Marks',true));return reply({doc:docView(d,true)});}
  case 'room-create':{const minutes=Number(b.minutes),title=str(b.title,120);if(!title||![15,20,30,45,60].includes(minutes))throw err('Título ou duração inválida.');const r={id:tok(),title,created:now(),minutes,startedAt:0,expires:null,lobbyExpires:now()+24*3600000,max:10,closed:false,recording:false,host:{id:'host',name:'Prof. Marks',seen:now(),mic:false,cam:false,hand:false},members:[],messages:[],signals:[],seq:0};await insert(s,'room/'+r.id,r);return reply({room:roomView(r,true,null)});}
  case 'room-list':return reply({items:(await list(s,'room/')).map(r=>({id:r.id,title:r.title,created:r.created,expires:r.expires,started:roomStarted(r),closed:!roomAlive(r)}))});
+ case 'room-delete':{
+  // V285: only completed/expired rooms, owner route only. Never remove recordings or other stores.
+  if(!Array.isArray(b.ids)||!b.ids.length||b.ids.length>50||!b.ids.every(idOK))throw err('Selecione até 50 reuniões válidas.');
+  const removed=[],failed=[];
+  for(const id of new Set(b.ids)){
+   const k=key('room',id);
+   try{
+    const room=await get(s,k);
+    if(!room){removed.push(id);continue;}
+    if(roomAlive(room)){failed.push({id,error:'Reunião ainda aberta. Encerre primeiro.'});continue;}
+    // Closed rooms cannot reopen; remove any abandoned presentation parts before deleting the room record.
+    const keys=[];for await(const page of s.list({prefix:'presentation/'+id+'/',paginate:true}))for(const part of page.blobs)keys.push(part.key);
+    for(const part of keys)await s.delete(part);
+    await s.delete(k);
+    if(await get(s,k))throw Error('Exclusão não confirmada.');
+    removed.push(id);
+   }catch{failed.push({id,error:'Não foi possível confirmar a exclusão. Tente novamente.'});}
+  }
+  return reply({removed,failed});
+ }
  case 'room-start':{const r=await mutate(s,key('room',b.id),r=>{pruneRoom(r);if(!roomAlive(r))throw err('Sala encerrada.',410);if(roomStarted(r))return false;r.startedAt=now();r.expires=r.startedAt+r.minutes*60000;});return reply({room:roomView(r,true,null)});}
  case 'room-chat-clear':{const r=await mutate(s,key('room',b.id),r=>{r.messages=[]});return reply({room:roomView(r,true,null)});}
  case 'room-file-put':case 'room-file-get':return fileRoute(s,b,true);
