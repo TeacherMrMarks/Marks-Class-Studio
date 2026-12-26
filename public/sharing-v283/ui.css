@@ -12,3 +12,29 @@
 #home126 #remote236Menu:has(~#connect244Menu),#home126:has(#connect244Menu) #remote236Menu{display:none!important}
 @media(max-width:530px){.mks283-guest #mks283Guest{padding:8px}.mks283-modal{width:calc(100vw - 12px)!important}.mks283-body{padding:10px}.mks283-meet .mks283-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.mks283-meet .mks283-tile{min-height:95px}.mks283-body .mks283-row button,.mks283-meet button{min-height:44px!important}}
 .mks283-hand-notice{position:fixed;right:16px;top:65px;z-index:2147483647;background:#173c5c;color:white;border:1px solid #e3b65f;padding:12px;border-radius:9px;box-shadow:0 5px 18px #0005;font:600 14px system-ui}
+
+/* V284 — scoped meeting layout. No global menu/editor/remote styling. */
+.mks284-meet [hidden]{display:none!important}
+.mks284-meet .mks284-toolbar{position:sticky;top:0;z-index:8;background:#14283e;padding:7px;border-radius:9px;display:flex;gap:6px;align-items:center}
+.mks284-meet .mks284-tool{min-width:40px;width:40px;height:40px;padding:6px!important;display:inline-flex;align-items:center;justify-content:center;border-radius:9px}
+.mks284-meet .mks284-tool.mks284-on{background:#296d63!important;color:white!important;border-color:#56a995!important}
+.mks284-icon{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;flex-shrink:0;width:22px;height:22px}.mks284-icon svg{width:100%;height:100%}
+.mks284-meet .mks284-vol{display:flex;align-items:center;gap:5px;flex:1;min-width:110px;max-width:180px;color:white;font-size:12px}.mks284-meet .mks284-vol input{min-width:45px;width:85px;margin:0}
+.mks284-meet .mks283-tile{aspect-ratio:4/3;min-height:100px;max-height:260px}.mks284-meet .mks283-tile video{height:100%;width:100%;max-height:100%;object-fit:contain!important;transform:none!important;inset:0;position:absolute}
+.mks284-meet .mks283-tile small{z-index:2;display:flex;align-items:center;justify-content:space-between;gap:4px}.mks284-ind{display:flex;gap:4px}.mks284-ind .mks284-icon{width:16px;height:16px}
+.mks284-meet .mks284-alerts{position:sticky;top:52px;z-index:20;display:grid;gap:6px}.mks284-meet .mks284-alerts:empty{display:none}
+.mks284-meet .mks284-priority{background:#eff9ff;color:#12314d;border:2px solid #478ad3;box-shadow:0 5px 18px #0006;padding:10px;border-radius:10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.mks284-meet .mks284-priority strong{flex:1}
+.mks284-meet .mks284-stage{background:#0a1625;border:1px solid #47627c;border-radius:10px;display:grid;gap:8px;padding:8px;min-width:0}.mks284-stage-content{min-height:140px;display:grid;place-items:center;overflow:hidden}.mks284-meet .mks284-stage-content video{position:static;width:100%;max-height:56vh;object-fit:contain}.mks284-meet .mks284-stage-content img,.mks284-meet .mks284-stage-content canvas{max-width:100%;max-height:56vh;object-fit:contain;width:auto;height:auto}.mks284-stage:fullscreen,.mks284-stage.mks284-expand{background:#0a1625;color:white;position:fixed;inset:0;z-index:9999}.mks284-stage:fullscreen .mks284-stage-content>*{max-height:85vh!important}
+.mks284-meet.mks284-presenting .mks283-grid{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}.mks284-meet.mks284-presenting .mks283-tile{max-height:110px;aspect-ratio:4/3}.mks284-audio-bin{width:1px;height:1px;overflow:hidden;position:absolute;left:0;bottom:0;pointer-events:none}
+@media(max-width:530px){.mks284-meet{padding:6px;gap:6px}.mks284-meet .mks284-toolbar{gap:4px;padding:4px}.mks284-meet .mks284-tool{width:36px;min-width:36px;height:36px;min-height:36px!important}.mks284-meet .mks283-tile{aspect-ratio:3/4;max-height:220px;min-height:110px}.mks284-meet .mks284-alerts{top:80px}.mks284-meet .mks284-stage-content img,.mks284-meet .mks284-stage-content canvas,.mks284-meet .mks284-stage-content video{max-height:50vh}}
+
+.mks284-meet .mks283-status:empty{display:none}
+.mks283-modal:has(.mks284-meet)>header{z-index:30}
+.mks283-modal .mks284-meet .mks284-toolbar{top:66px}
+.mks283-modal .mks284-meet .mks284-alerts{top:116px}
+.mks284-meet .mks284-stage.mks284-expand{z-index:35}
+@media(max-width:530px){.mks283-modal .mks284-meet .mks284-alerts{top:146px}}
+
+/* Priority alert is in the meeting's top-layer dialog, not behind it. */
+.mks284-meet .mks284-alerts,.mks283-modal .mks284-meet .mks284-alerts{position:fixed;top:76px;left:50%;transform:translateX(-50%);width:min(470px,calc(100vw - 24px));z-index:100;pointer-events:none}
+.mks284-meet .mks284-priority{pointer-events:auto}

@@ -26,29 +26,41 @@ function editBlock(d,b,author,name,owner){
  if(b.revision!==0||d.blocks.length>=300)throw err('Limite de contribuições ou revisão inválida.',409);
  d.blocks.push({id:b.block,author,name,text,revision:1,created:now()});
 }
-const roomAlive=r=>!r.closed&&now()<r.expires;
+const roomStarted=r=>r.startedAt!==0;
+const roomAlive=r=>!r.closed&&now()<(roomStarted(r)?r.expires:r.lobbyExpires);
+const roomActive=r=>roomAlive(r)&&roomStarted(r);
 const members=r=>r.members.filter(m=>m.status==='admitted');
-function pruneRoom(r){const time=now();for(const m of r.members)if(m.status==='admitted'&&time-m.seen>75000||m.status==='waiting'&&time-m.seen>600000)m.status='left';r.signals=r.signals.filter(x=>time-x.at<120000).slice(-400);if(!roomAlive(r))r.closed=true;}
+function pruneRoom(r){const time=now();for(const m of r.members)if(m.status==='admitted'&&time-m.seen>75000||m.status==='waiting'&&time-m.seen>600000)m.status='left';r.signals=r.signals.filter(x=>time-x.at<120000).slice(-400);if(!roomAlive(r))r.closed=true;if(r.presentation&&!members(r).some(m=>m.id===r.presentation.by)&&r.presentation.by!=='host')r.presentation=null;}
 function guestRoom(r,b){const m=r.members.find(m=>m.id===b.member&&cap(b.token,m.tokenHash));if(!m)throw err('Convite pessoal inválido.',403);return m}
 function roomView(r,owner,m,since=0){
  const admitted=owner||m.status==='admitted';const me=owner?'host':m.id;
- const visible=admitted?members(r).map(x=>({id:x.id,name:x.name,mic:x.mic,cam:x.cam,hand:x.hand})):undefined;
- return {id:r.id,title:r.title,expires:r.expires,closed:!roomAlive(r),recording:r.recording,host:r.host,me,status:owner?'admitted':m.status,memberCount:members(r).length+1,max:r.max,
+ const visible=admitted?members(r).map(x=>({id:x.id,name:x.name,mic:x.mic,cam:x.cam,hand:x.hand,control:x.control||0})):undefined;
+ return {id:r.id,title:r.title,expires:r.expires,started:roomStarted(r),minutes:r.minutes||Math.round((r.expires-r.created)/60000),closed:!roomAlive(r),recording:r.recording,presentation:admitted?r.presentation||null:undefined,host:r.host,me,status:owner?'admitted':m.status,memberCount:members(r).length+1,max:r.max,
  members:visible,waiting:owner?r.members.filter(x=>x.status==='waiting').map(x=>({id:x.id,name:x.name})):undefined,messages:admitted?r.messages.slice(-100):undefined,signals:admitted?r.signals.filter(x=>x.to===me&&x.seq>since).map(({seq,from,data})=>({seq,from,data})):undefined};
 }
-const roomOps=new Set(['room-poll','room-status','room-signal','room-chat','room-leave']);
+const roomOps=new Set(['room-poll','room-status','room-signal','room-chat','room-leave','room-present-start','room-present-ready','room-present-stop','room-present-state']);
 function updateRoom(r,b,owner,m){
  pruneRoom(r);if(!roomAlive(r))throw err('Reunião encerrada.',410);const id=owner?'host':m.id;
  if(!owner&&m.status!=='admitted')throw err('Aguarde autorização do professor.',403);
  if(!owner)m.seen=now();else r.host.seen=now();
- if(b.op==='room-status'){const x=owner?r.host:m;for(const k of ['mic','cam','hand'])if(typeof b[k]==='boolean')x[k]=b[k];return}
+ if(b.op==='room-status'){const x=owner?r.host:m;for(const k of ['mic','cam','hand'])if(typeof b[k]==='boolean'&&(k==='hand'||owner||(b.control||0)===(x.control||0)))x[k]=b[k];return}
+ if(b.op==='room-present-start'){if(!roomActive(r))throw err('Inicie a reunião primeiro.',409);if(r.presentation)throw err('Já existe uma apresentação.',409);const type=str(b.type,80),size=Number(b.size||0);if(b.mode!=='screen'&&(!/^(image\/(png|jpeg|webp|gif)|application\/pdf|video\/(mp4|webm|quicktime)|audio\/(mpeg|mp4|wav|ogg|webm|aac|x-m4a))$/.test(type)||!Number.isInteger(size)||size<=0||size>12*1024*1024))throw err('Arquivo incompatível ou maior que 12 MB.');r.presentation={id:tok(),by:id,name:owner?r.host.name:m.name,mode:b.mode==='screen'?'screen':'file',title:str(b.title,120)||'Apresentação',type,size,ready:b.mode==='screen',page:1,playing:false,position:0,at:now()};return}
+ if(b.op==='room-present-stop'||b.op==='room-present-ready'||b.op==='room-present-state'){const p=r.presentation;if(!p||p.id!==b.presentation||(!owner&&p.by!==id))throw err('Apresentação não autorizada.',403);if(b.op==='room-present-stop')r.presentation=null;else if(b.op==='room-present-ready'){if(p.by!==id)throw err('Somente o apresentador.',403);p.ready=true;}else{if(p.by!==id)throw err('Somente o apresentador.',403);if(Number.isInteger(b.page)&&b.page>0&&b.page<2000)p.page=b.page;if(typeof b.playing==='boolean')p.playing=b.playing;if(Number.isFinite(b.position)&&b.position>=0&&b.position<86400)p.position=b.position;p.at=now();}return}
+
  if(b.op==='room-signal'){
   const to=b.to;if(to===id||to!=='host'&&!members(r).some(x=>x.id===to))throw err('Participante não está na sala.',409);
   const data=b.data;if(!data||!['offer','answer','candidate'].includes(data.type)||JSON.stringify(data).length>70000)throw err('Sinal inválido.');
   r.signals.push({seq:++r.seq,from:id,to,data,at:now()});r.signals=r.signals.slice(-400);return;
  }
  if(b.op==='room-chat'){const text=str(b.text,1000);if(!text)throw err('Mensagem vazia.');r.messages.push({id:tok(),name:owner?r.host.name:m.name,text,at:now()});r.messages=r.messages.slice(-100);return}
- if(b.op==='room-leave'){if(owner){r.closed=true;r.recording=false;}else m.status='left';return}
+ if(b.op==='room-leave'){if(owner){r.closed=true;r.recording=false;r.presentation=null;}else {m.status='left';if(r.presentation?.by===m.id)r.presentation=null;}return}
+}
+async function purgeFile(s,r,p){if(!p||typeof s.delete!=='function')return;for(let i=0;i<Math.ceil(p.size/fileChunk);i++)await s.delete('presentation/'+r.id+'/'+p.id+'/'+i).catch(()=>{});}
+async function roomMutation(s,k,b,owner){const prior=await get(s,k);if(!prior)throw err('Reunião não encontrada.',404);
+ if(b.op==='room-present-ready'){const p=prior.presentation;if(!owner&&guestRoom(prior,b).status!=='admitted')throw err('Aguarde autorização.',403);if(!p||p.id!==b.presentation||p.by!==(owner?'host':guestRoom(prior,b).id))throw err('Apresentação indisponível.',404);for(let i=0;i<Math.ceil(p.size/fileChunk);i++)if(!await get(s,'presentation/'+prior.id+'/'+p.id+'/'+i))throw err('Envio incompleto.',409);}
+ const r=await mutate(s,k,r=>updateRoom(r,b,owner,owner?null:guestRoom(r,b)));
+ if(prior.presentation&&(!r.presentation||r.closed))await purgeFile(s,r,prior.presentation);
+ return r;
 }
 async function ownerRoute(b){const s=store();switch(b.op){
  case 'music-create':{
@@ -66,19 +78,29 @@ async function ownerRoute(b){const s=store();switch(b.op){
  case 'doc-allow':case 'doc-remove':{const d=await mutate(s,key('doc',b.id),d=>{const p=d.participants.find(x=>x.id===b.participant&&!x.removed);if(!p)throw err('Participante não encontrado.');p.allowed=b.op==='doc-allow'&&b.allowed===true;if(b.op==='doc-remove')p.removed=true;});return reply({doc:docView(d,true)});}
  case 'doc-close':{const d=await mutate(s,key('doc',b.id),d=>{d.closed=b.closed!==false;});return reply({doc:docView(d,true)});}
  case 'doc-edit':{const d=await mutate(s,key('doc',b.id),d=>editBlock(d,b,'owner','Prof. Marks',true));return reply({doc:docView(d,true)});}
- case 'room-create':{const minutes=Number(b.minutes),title=str(b.title,120);if(!title||![15,20,30,45,60].includes(minutes))throw err('Título ou duração inválida.');const r={id:tok(),title,created:now(),expires:now()+minutes*60000,max:10,closed:false,recording:false,host:{id:'host',name:'Prof. Marks',seen:now(),mic:false,cam:false,hand:false},members:[],messages:[],signals:[],seq:0};await insert(s,'room/'+r.id,r);return reply({room:roomView(r,true,null)});}
- case 'room-list':return reply({items:(await list(s,'room/')).map(r=>({id:r.id,title:r.title,created:r.created,expires:r.expires,closed:!roomAlive(r)}))});
+ case 'room-create':{const minutes=Number(b.minutes),title=str(b.title,120);if(!title||![15,20,30,45,60].includes(minutes))throw err('Título ou duração inválida.');const r={id:tok(),title,created:now(),minutes,startedAt:0,expires:null,lobbyExpires:now()+24*3600000,max:10,closed:false,recording:false,host:{id:'host',name:'Prof. Marks',seen:now(),mic:false,cam:false,hand:false},members:[],messages:[],signals:[],seq:0};await insert(s,'room/'+r.id,r);return reply({room:roomView(r,true,null)});}
+ case 'room-list':return reply({items:(await list(s,'room/')).map(r=>({id:r.id,title:r.title,created:r.created,expires:r.expires,started:roomStarted(r),closed:!roomAlive(r)}))});
+ case 'room-start':{const r=await mutate(s,key('room',b.id),r=>{pruneRoom(r);if(!roomAlive(r))throw err('Sala encerrada.',410);if(roomStarted(r))return false;r.startedAt=now();r.expires=r.startedAt+r.minutes*60000;});return reply({room:roomView(r,true,null)});}
+ case 'room-chat-clear':{const r=await mutate(s,key('room',b.id),r=>{r.messages=[]});return reply({room:roomView(r,true,null)});}
+ case 'room-file-put':case 'room-file-get':return fileRoute(s,b,true);
  case 'room-admit':{const r=await mutate(s,key('room',b.id),r=>{pruneRoom(r);if(!roomAlive(r))throw err('Reunião encerrada.',410);const m=r.members.find(x=>x.id===b.member);if(!m)throw err('Solicitação não encontrada.');if(b.allow){if(m.status!=='waiting')throw err('Solicitação não está aguardando.');if(members(r).length>=r.max-1)throw err('Sala lotada.',409);m.status='admitted';m.seen=now()}else m.status='denied'});return reply({room:roomView(r,true,null)});}
- case 'room-record':{const r=await mutate(s,key('room',b.id),r=>{if(!roomAlive(r))throw err('Reunião encerrada.',410);r.recording=b.recording===true});return reply({room:roomView(r,true,null)});}
- case 'room-mute':{const r=await mutate(s,key('room',b.id),r=>{for(const m of members(r))if(!b.member||m.id===b.member)m.mic=false;});return reply({room:roomView(r,true,null)});}
- default:if(roomOps.has(b.op)){const k=key('room',b.id);let r=await get(s,k);if(!r)throw err('Reunião não encontrada.',404);if(b.op==='room-poll'){if(roomAlive(r)&&now()-r.host.seen>15000)r=await mutate(s,k,r=>{pruneRoom(r);r.host.seen=now()});}else r=await mutate(s,k,r=>updateRoom(r,b,true,null));return reply({room:roomView(r,true,null,Number(b.since)||0)});}throw err('Operação não autorizada.',403);
+ case 'room-record':{const r=await mutate(s,key('room',b.id),r=>{if(!roomAlive(r)||b.recording===true&&!roomActive(r))throw err('Inicie a reunião primeiro.',409);r.recording=b.recording===true});return reply({room:roomView(r,true,null)});}
+ case 'room-mute':case 'room-camera-off':{const r=await mutate(s,key('room',b.id),r=>{if(!roomAlive(r))throw err('Sala encerrada.',410);for(const m of members(r))if(!b.member||m.id===b.member){m[b.op==='room-mute'?'mic':'cam']=false;m.control=(m.control||0)+1;}});return reply({room:roomView(r,true,null)});}
+ default:if(roomOps.has(b.op)){const k=key('room',b.id);let r=await get(s,k);if(!r)throw err('Reunião não encontrada.',404);if(b.op==='room-poll'){if(!roomAlive(r)&&r.presentation){const p=r.presentation;r=await mutate(s,k,r=>{r.closed=true;r.presentation=null});await purgeFile(s,r,p);}if(roomAlive(r)&&now()-r.host.seen>15000)r=await mutate(s,k,r=>{pruneRoom(r);r.host.seen=now()});}else r=await roomMutation(s,k,b,true);return reply({room:roomView(r,true,null,Number(b.since)||0)});}throw err('Operação não autorizada.',403);
 }}
+const fileChunk=384*1024;
+async function fileRoute(s,b,owner){const r=await get(s,key('room',b.id));if(!r||!roomActive(r))throw err('Apresentação indisponível.',410);const m=owner?null:guestRoom(r,b);if(!owner&&m.status!=='admitted')throw err('Aguarde autorização.',403);const p=r.presentation;if(!p||p.mode!=='file'||p.id!==b.presentation||!Number.isInteger(b.index)||b.index<0||b.index>=Math.ceil(p.size/fileChunk))throw err('Arquivo indisponível.',404);const k='presentation/'+r.id+'/'+p.id+'/'+b.index;
+ if(b.op==='room-file-put'){if(p.by!==(owner?'host':m.id)||p.ready)throw err('Envio não autorizado.',403);const bytes=Buffer.from(limitText(b.data,Math.ceil(fileChunk/3)*4),'base64');if(bytes.length!==Math.min(fileChunk,p.size-b.index*fileChunk))throw err('Trecho inválido.');await s.setJSON(k,{data:bytes.toString('base64')});return reply({});}
+ if(!p.ready)throw err('Aguarde a apresentação.',409);const part=await get(s,k);if(!part)throw err('Trecho indisponível.',404);return reply(part);
+}
 async function guestRoute(b){const s=store();switch(b.op){
+ case 'room-info':{const r=await get(s,key('room',b.id));if(!r||!roomAlive(r))throw err('Reunião indisponível.',404);return reply({title:r.title,started:roomStarted(r)});}
+ case 'room-file-put':case 'room-file-get':return fileRoute(s,b,false);
  case 'music-info':case 'music-read':{const p=await get(s,key('music',b.id));if(!p||p.revoked)throw err('Playlist indisponível.',404);if(b.op==='music-info')return reply({item:{id:p.id,title:p.title,tracks:p.tracks}});const t=p.tracks.find(t=>t.id===b.track);if(!t||!Number.isInteger(b.index)||b.index<0||b.index>=Math.ceil(t.size/786432))throw err('Faixa ou trecho inválido.',404);const a=audio(),m=await get(a,'meta/'+t.id);if(!m)throw err('Áudio removido.',404);const bytes=await a.get('data/'+t.id+'/'+b.index,{type:'arrayBuffer'});if(!bytes)throw err('Trecho indisponível.',404);return new Response(bytes,{headers:{'Content-Type':'application/octet-stream','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});}
  case 'doc-poll':{const k=key('doc',b.id);let d=await get(s,k);if(!d)throw err('Documento não encontrado.',404);const p=guestDoc(d,b);if(now()-(p.seen||0)>20000)d=await mutate(s,k,d=>{guestDoc(d,b).seen=now()});return reply({doc:docView(d,false,guestDoc(d,b))});}
  case 'doc-edit':{const d=await mutate(s,key('doc',b.id),d=>{const p=guestDoc(d,b);p.seen=now();return editBlock(d,b,p.id,p.name,false)});return reply({doc:docView(d,false,guestDoc(d,b))});}
  case 'room-request':{const name=str(b.name,80);if(!name)throw err('Informe seu nome.');const id=tok(),token=tok();const r=await mutate(s,key('room',b.id),r=>{pruneRoom(r);if(!roomAlive(r))throw err('Reunião encerrada.',410);if(r.members.filter(x=>x.status==='waiting').length>=25||r.members.length>=150)throw err('Sala de espera cheia.',409);r.members.push({id,name,tokenHash:hash(token),status:'waiting',seen:now(),mic:false,cam:false,hand:false})});return reply({member:id,token,room:roomView(r,false,r.members.find(x=>x.id===id))});}
- default:if(roomOps.has(b.op)){const k=key('room',b.id);let r=await get(s,k);if(!r)throw err('Reunião não encontrada.',404);let m=guestRoom(r,b);if(b.op==='room-poll'){if(roomAlive(r)&&['admitted','waiting'].includes(m.status)&&now()-m.seen>15000)r=await mutate(s,k,r=>{pruneRoom(r);const p=guestRoom(r,b);if(['admitted','waiting'].includes(p.status))p.seen=now()});}else r=await mutate(s,k,r=>updateRoom(r,b,false,guestRoom(r,b)));m=guestRoom(r,b);return reply({room:roomView(r,false,m,Number(b.since)||0)});}throw err('Operação não autorizada.',403);
+ default:if(roomOps.has(b.op)){const k=key('room',b.id);let r=await get(s,k);if(!r)throw err('Reunião não encontrada.',404);let m=guestRoom(r,b);if(b.op==='room-poll'){if(!roomAlive(r)&&r.presentation){const p=r.presentation;r=await mutate(s,k,r=>{r.closed=true;r.presentation=null});await purgeFile(s,r,p);}if(roomAlive(r)&&['admitted','waiting'].includes(m.status)&&now()-m.seen>15000)r=await mutate(s,k,r=>{pruneRoom(r);const p=guestRoom(r,b);if(['admitted','waiting'].includes(p.status))p.seen=now()});}else r=await roomMutation(s,k,b,false);m=guestRoom(r,b);return reply({room:roomView(r,false,m,Number(b.since)||0)});}throw err('Operação não autorizada.',403);
 }}
 export const sharingOwner283=b=>safe(()=>ownerRoute(b));
 export const sharingGuest283=b=>safe(()=>guestRoute(b));

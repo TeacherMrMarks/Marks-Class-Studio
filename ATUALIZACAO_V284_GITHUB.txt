@@ -1,0 +1,79 @@
+MARKS CLASS STUDIO — V284 — MARKS MEET E CONVITES (INCREMENTAL)
+Base necessária: V283 completa.
+Antes de subir, faça backup completo e guarde a V283 publicada.
+Envie somente os arquivos deste ZIP, com seus caminhos originais. Não apague
+arquivos das versões anteriores. Arquivos de integração existentes listados
+no pacote precisam ser atualizados; não substitua o projeto integral.
+Não houve publicação automática no Netlify.
+
+MARKS MEET
+- Entrada: o aluno vê o nome da reunião antes de solicitar acesso.
+- Sala de espera: professor cria, envia o convite e admite os participantes.
+  O limite de 15, 20, 30, 45 ou 60 minutos começa somente em Iniciar reunião.
+  A sala ainda não iniciada pode ficar disponível por até 24 horas.
+- Solicitações de acesso e mãos levantadas aparecem em alertas prioritários,
+  dentro da própria janela da reunião, acima dos demais controles.
+- Comandos por ícones no topo, indicadores de câmera/mic por participante.
+  O professor pode silenciar ou desligar a câmera de cada aluno, mas não
+  ativá-la remotamente. O aluno pode reativar voluntariamente.
+- Prévia de câmera local separada do áudio, proporções responsivas em
+  retrato/paisagem, controles de áudio recebido 0–100%, parâmetros compatíveis
+  de cancelamento de eco, bitrate e buffer. O navegador pode ignorar alguns
+  controles (notadamente volume no iOS); nesse caso use o volume do aparelho.
+  O uso de fones ajuda a evitar retorno acústico. Não alteramos Marks Connect.
+- Mensagens técnicas permanentes removidas; avisos aparecem em caso de falha.
+- Apresentação independente das câmeras. Professor ou aluno autorizado pode
+  compartilhar imagem JPEG/PNG/WebP/GIF, PDF, vídeo ou áudio compatível.
+  Escolha um arquivo de até 12 MB; documentos Word devem ser convertidos
+  para PDF. O arquivo é enviado ao Netlify em partes e disponível somente
+  aos participantes admitidos. A apresentação aparece em área própria e pode
+  ser ampliada; as câmeras ficam em miniaturas. PDF acompanha a página do
+  apresentador e mídia tem sincronização aproximada da reprodução. O professor
+  pode interromper a apresentação. Compartilhamento de tela depende de suporte
+  do navegador; no iPhone use arquivos. A limpeza dos arquivos no servidor
+  é feita ao encerrar normalmente; se a reunião for abandonada, podem restar
+  partes sem acesso público. Use somente materiais autorizados.
+- Gravações locais: composição 16:9 com ajuste proporcional (sem esticar).
+  Minhas gravações reúne gravações antigas e novas no mesmo dispositivo,
+  com reproduzir, renomear, baixar, compartilhar se suportado e excluir com
+  confirmação. O áudio de arquivo apresentado na gravação depende de suporte
+  à captura de mídia do navegador. Não apague o armazenamento local.
+- Histórico de chat: opção de apagar com confirmação, inclusive em salas
+  encerradas. Somente o professor tem essa permissão.
+- Marks Meet posicionado no Menu Geral junto ao Marks Connect, em ordem.
+- A reunião continua com limite administrativo de 10 pessoas incluindo o
+  professor. O desempenho real depende de dispositivos, rede e conexão direta.
+  Não há TURN/STUN/servidor de mídia externo. Em redes que impedem a conexão
+  direta, áudio/vídeo pode falhar. Não há garantia de latência fixa.
+
+CONVITES
+- Marks Music e Marks Meet: convite de Teacher/Prof. Marks com nome da playlist
+  ou reunião no texto enviado por WhatsApp e título na página de convite.
+  A prévia automática depende do acesso e cache do WhatsApp. Prévia Netlify
+  privada continua exigindo login Netlify, sem contornar suas permissões.
+- Links antigos continuam válidos. A nova rota exclusiva /sharing-v283/invite
+  foi acrescentada ao Netlify; nenhum endereço permanente foi substituído.
+- Playlist offline: prepare os arquivos primeiro e abra o player no navegador
+  que fez o download. A disponibilidade do cache depende do dispositivo.
+
+PRESERVAÇÃO
+O endereço permanente segue https://marks-class-studio.netlify.app/aplicativo.html?modo=app .
+Os módulos Marks Connect, controle remoto, biblioteca de áudio, motor do
+editor, autenticação e sincronização não receberam alteração de lógica nesta
+versão. Os identificadores de versão e o cache da Central foram atualizados;
+a base de compartilhamentos e o banco de gravações permanecem os mesmos.
+Os custos de créditos do Netlify podem aumentar com novas requisições e
+transferências de arquivos; nenhum serviço terceiro foi acrescentado.
+
+VALIDAÇÃO / TESTE RECOMENDADO
+Compilação concluída; 92 testes automatizados aprovados, zero reprovado,
+1 teste de navegador ignorado por falta de Chromium executável. Não houve
+teste real de mídia em iPhone/PC, nem reunião simultânea com 10 pessoas.
+No Permalink: abrir o Marks Meet e verificar nome do convidado, esperar
+alguns minutos e iniciar, conferir duração; testar solicitação e mão
+levantada, câmeras no retrato e paisagem, microfones nos dois sentidos com
+fone, volume, câmera desligada pelo professor, apresentação de imagem/PDF
+nos dois sentidos, gravação com proporção e exclusão, convites WhatsApp.
+Após aprovar, publicar; confirmar link permanente e cliques remotos,
+offline da Central, playlist offline e documentos colaborativos anteriores.
+Se ocorrer falha, guarde a V283 publicada e relate o teste; não limpe dados.

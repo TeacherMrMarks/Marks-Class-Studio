@@ -9,7 +9,7 @@ if('serviceWorker'in navigator&&navigator.onLine)void navigator.serviceWorker.re
 async function music(){
  root.className='mks283-player';const status=E('div','Carregando playlist…','mks283-status');root.append(title('Marks Music','Playlist compartilhada'),status);
  const base='music/'+key+'/',offline=await db('get',base+'info').catch(()=>null);let item;
- try{item=(await api('music-info',{id:key})).item;}catch(e){if(!navigator.onLine||!e.status){if(offline)item=offline;else throw e;}else throw e;}
+ try{item=(await api('music-info',{id:key})).item;document.title='Marks Music — '+item.title;}catch(e){if(!navigator.onLine||!e.status){if(offline)item=offline;else throw e;}else throw e;}
  const cover=E('div',null,'mks283-cover');cover.append(E('small','Marks Music'),E('h1',item.title),E('small','Compartilhada por Prof. Marks · '+item.tracks.length+' faixas'));
  const list=E('div',null,'mks283-tracks'),player=E('audio');player.controls=true;player.preload='metadata';
  const now=E('strong','Selecione uma faixa'),progress=E('progress');progress.hidden=true;progress.max=100;
@@ -36,6 +36,6 @@ async function doc(){
  if(state.doc&&state.phone&&state.code){logged=true;draw();void sync();}else login();
  window.addEventListener('online',sync);window.addEventListener('offline',()=>status.textContent='Offline — salvo no dispositivo');setInterval(()=>{if(!document.hidden)void sync()},5000);
 }
-async function meet(){root.replaceChildren(title('Marks Meet','Reunião virtual'));const name=input('Seu nome'),join=B('Solicitar entrada',async()=>{if(!name.value.trim())throw Error('Informe seu nome.');const r=await api('room-request',{id:key,name:name.value});root.replaceChildren();window.MKSMeet283(root,{room:r.room,member:r.member,token:r.token,owner:false});},'mks283-primary');root.append(label('Nome do participante',name),join,E('p','A entrada depende da autorização do professor.'));try{const saved=sessionStorage.getItem('mks283-meet-'+key);if(saved){const s=JSON.parse(saved),r=await api('room-poll',{id:key,member:s.member,token:s.token});if(!r.room.closed&&['waiting','admitted'].includes(r.room.status)){root.replaceChildren();window.MKSMeet283(root,{room:r.room,...s,owner:false});}}}catch{}}
+async function meet(){const info=await api('room-info',{id:key});document.title='Marks Meet — '+info.title;root.replaceChildren(title('Marks Meet','Convite de Prof. Marks'),E('h1',info.title));const name=input('Seu nome'),join=B('Solicitar entrada',async()=>{if(!name.value.trim())throw Error('Informe seu nome.');const r=await api('room-request',{id:key,name:name.value});root.replaceChildren();window.MKSMeet283(root,{room:r.room,member:r.member,token:r.token,owner:false});},'mks283-primary');root.append(label('Nome do participante',name),join,E('p','A entrada depende da autorização do professor.'));try{const saved=sessionStorage.getItem('mks283-meet-'+key);if(saved){const s=JSON.parse(saved),r=await api('room-poll',{id:key,member:s.member,token:s.token});if(!r.room.closed&&['waiting','admitted'].includes(r.room.status)){root.replaceChildren();window.MKSMeet283(root,{room:r.room,...s,owner:false});}}}catch{}}
 ({music,doc,meet}[kind]||(()=>Promise.reject(Error('Link inválido.'))))().catch(fail);
 })();
