@@ -49,3 +49,24 @@
 .mks283-track .mks285-track-icon{flex:0 0 32px;height:32px;display:grid;place-items:center;border-radius:50%;background:#314b65;color:#f6d48c;font-size:16px;line-height:1}
 .mks283-track.mks285-playing .mks285-track-icon{background:#ecc678;color:#12253a}
 .mks283-track small{flex-shrink:0}
+
+/* V286: portrait video has a measured, stable box and never stretches.
+   Desktop, landscape, presentation and remote-control styles are unchanged. */
+.mks284-meet .mks284-tool.mks283-red{background:#b74753!important;color:#fff!important;border-color:#b74753!important}
+@media (max-width: 530px) and (orientation: portrait){
+ .mks284-meet:not(.mks284-presenting) .mks283-grid.mks286-small-room{grid-template-columns:minmax(0,1fr)}
+ .mks284-meet:not(.mks284-presenting) .mks283-tile{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  aspect-ratio:auto;height:clamp(160px,34vh,260px);height:clamp(160px,34svh,260px);
+  max-height:none;min-height:160px;min-width:0;
+ }
+ .mks284-meet:not(.mks284-presenting) .mks286-small-room .mks283-tile{
+  height:clamp(180px,38vh,300px);height:clamp(180px,38svh,300px);
+ }
+ .mks284-meet:not(.mks284-presenting) .mks283-tile video{
+  position:relative;inset:auto;width:100%;height:calc(100% - 28px);
+  max-height:calc(100% - 28px);margin-bottom:28px;flex:none;display:block;
+  object-fit:contain!important;object-position:center;background:#142c42;
+ }
+ .mks284-meet:not(.mks284-presenting) .mks283-tile small{min-height:28px}
+}

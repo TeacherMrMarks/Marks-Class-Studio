@@ -1,0 +1,29 @@
+MARKS CLASS STUDIO — V286 — AJUSTES VISUAIS DO MARKS MEET
+Base necessária: V285 completa. Faça backup e guarde a V285 anterior.
+Envie apenas os arquivos deste ZIP, preservando nomes e caminhos. Não apague
+arquivos anteriores. Arquivos de integração presentes no ZIP recebem a
+atualização de versão/cache. Não houve publicação automática.
+
+- Botão Encerrar reunião / Sair: telefone de desligar chamada em vermelho.
+  Corrige a seleção de ícone que usava o microfone como fallback.
+- Celular em retrato: quadros de câmera com altura efetiva e vídeo proporcional,
+  nome/indicadores reservados na parte inferior, sem cortar a imagem. Com até
+  duas pessoas, os quadros ficam em uma coluna para aproveitar a largura.
+  A visualização inline recebe nova tentativa de reprodução quando necessária
+  depois que a rotação do aparelho se estabiliza; não há nova conexão de mídia.
+  Modo paisagem e apresentação permanecem como na V285.
+
+PRESERVAÇÃO
+Sem alteração de lógica no link permanente, convites, Marks Connect, controle
+remoto, autenticação, banco de dados, reprodução de playlists, exclusão de
+reuniões, gravações, sinalização/WebRTC ou transmissão de áudio/vídeo.
+A atualização de cache mantém os mesmos endereços e dados locais.
+Link permanente: https://marks-class-studio.netlify.app/aplicativo.html?modo=app
+
+TESTES
+Compilação concluída; 97 testes automatizados aprovados, zero reprovado,
+1 teste de navegador ignorado por falta de Chromium executável.
+Não houve teste real de câmera no iPhone. Verifique no Permalink: telefone
+vermelho encerra/sai corretamente, câmera em retrato e paisagem, duas
+câmeras visíveis, rotação sem reconexão. O Permalink privado continua
+exigindo login Netlify para o convidado.

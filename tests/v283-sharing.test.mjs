@@ -46,7 +46,7 @@ test('public route cannot access ownership operations; mobile shell exposes new 
  const gate=code.indexOf('else{const denied=await authorize(req);if(denied)return denied;}');
  assert.ok(gate>=0&&code.indexOf("if(['sharing-v283','mobile-sharing-v283']")>gate);
  const html=fs.readFileSync('dist/aplicativo.html','utf8');
- assert.match(html,/sharing-v283\/owner\.js\?release=V285/);
+ assert.match(html,/sharing-v283\/owner\.js\?release=V286/);
  const css=fs.readFileSync('public/sharing-v283/ui.css','utf8');
  assert.match(css,/#home126:has\(#connect244Menu\) #remote236Menu\{display:none!important\}/);
 });
@@ -146,4 +146,21 @@ test('V285 shared playlist row plays, pauses, resumes and advances with visible 
  assert.equal(ico(a),'▶');assert.equal(ico(b),'▶');await b.onclick();assert.equal(ico(b),'❚❚');assert.equal(b.classes.has('active'),true);assert.equal(reads,1);
  await b.onclick();assert.equal(ico(b),'▶');assert.equal(player.paused,true);await b.onclick();assert.equal(ico(b),'❚❚');assert.equal(reads,1);
  player.ended=true;player.paused=true;player.events.ended();player.onended();await new Promise(r=>setTimeout(r,10));assert.equal(ico(c),'❚❚');assert.equal(c.classes.has('active'),true);assert.equal(reads,2);
+});
+
+test('V286 end call is a dedicated telephone icon, not fallback mic',()=>{
+ const source=fs.readFileSync('public/sharing-v283/meet.js','utf8');
+ const glyph=source.slice(source.indexOf('const glyph='),source.indexOf('function iconState'));
+ const context={E:()=>({setAttribute(){},innerHTML:''})};vm.createContext(context);
+ const result=vm.runInContext(glyph+';({end:icon("end").innerHTML,mic:icon("mic").innerHTML,mute:icon("micOff").innerHTML,phone:paths["phone-off"]})',context);
+ assert.ok(result.end.includes(result.phone));assert.notEqual(result.end,result.mic);assert.match(result.mute,/M3 3l18 18/);
+ assert.match(source,/endBtn=ib\('end',owner\?'Encerrar reunião':'Sair'/);
+});
+test('V286 portrait layout only changes camera view and cleans delayed refresh',()=>{
+ const css=fs.readFileSync('public/sharing-v283/ui.css','utf8'),meet=fs.readFileSync('public/sharing-v283/meet.js','utf8');
+ assert.match(css,/\(max-width: 530px\) and \(orientation: portrait\)/);
+ assert.match(css,/\.mks286-small-room\{grid-template-columns:minmax\(0,1fr\)/);
+ assert.match(css,/height:calc\(100% - 28px\)/);
+ assert.match(meet,/visualViewport\?\.removeEventListener\('resize',resize\)/);
+ assert.match(meet,/refreshCameraView/);
 });
