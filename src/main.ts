@@ -4233,3 +4233,16 @@ let aulaKeys225:Key[]=[];
  return data.map(x=>({...slim(x),match248:x.match248}))
  }}
 }
+
+
+// V283: import a confirmed collaboration snapshot for full formatting, never overwrite an open document.
+(window as any).mks283OpenDocument=async(title:string,blocks:{name:string;text:string}[])=>{
+ if(boardActive197){toast('Saia do quadro branco antes de abrir o documento.');return false;}
+ if(!confirm('Abrir uma nova cópia no Main Editor? Salve o documento atual no acervo antes de continuar, se necessário.'))return false;
+ await persist(true);if(dirty){toast('O documento atual ainda não foi salvo.');return false;}
+ if(!Array.isArray(blocks)||blocks.length>300)return false;
+ const next=blankActivity(activity.component);next.school=activity.school;next.teacher=activity.teacher;next.title=String(title).slice(0,150);
+ next.blankDocumentV66=true;next.folderV66='documents';next.noComponentV67=true;
+ const html='<h2>'+escapeHtml(next.title)+'</h2>'+blocks.map(b=>'<p><strong>'+escapeHtml(String(b.name))+'</strong></p>'+String(b.text).split(/\r?\n/).map(line=>'<p>'+escapeHtml(line)+'</p>').join('')).join('');
+ next.pages=[blankPage('portrait',1,html)];activity=next;activePageId=next.pages[0].id;selectedObjectId=null;savedRange=null;savedHeader=null;render();resetDocumentHistoryV601();scheduleSave();await persist(true);return !dirty;
+};

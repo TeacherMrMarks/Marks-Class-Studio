@@ -1,3 +1,4 @@
+import {sharingOwner283} from '../shared/sharing-v283.mjs';
 import {remote236} from '../shared/remote-v236.mjs';
 import {writeStudentNote233} from '../shared/mobile-notes-v128.mjs';
 import {video206} from '../shared/video-v206.mjs';
@@ -83,6 +84,7 @@ export default async(req:Request)=>{if(req.method==='GET'&&new URL(req.url).sear
  let link:Link|null=null;
  if(mobile){const token=req.headers.get('Authorization')?.replace(/^Bearer /,'')||'';if(!idOk(token))return fail('Acesso inválido.',401);link=await get<Link>('link/'+await hex(token));if(!link||expired242(link)||!usable(link)||(link.parentId&&!usable(await get<Link>('link/'+link.parentId))))return fail('Acesso revogado ou inválido.',401);const config=await pinConfig();if(config&&(link.invitation||link.pinStamp!==config.salt))return fail('PIN necessário. Entre novamente no aplicativo.',401);}else{const denied=await authorize(req);if(denied)return denied;}
  
+ if(['sharing-v283','mobile-sharing-v283'].includes(b.action)){if(link?.invitation)return fail('Autorize o dispositivo primeiro.',403);return await sharingOwner283(b);}
  if(['remote236','mobile-remote236'].includes(b.action)){if(link?.invitation)return fail('Autorize o dispositivo primeiro.',403);return await remote236(b,store,mobile?link:null);}
  if(['question-audio226','mobile-question-audio226'].includes(b.action))return json({ok:true,...await routeQuestionAudio226(b,store)});
  if(['aula225','mobile-aula225'].includes(b.action))return json({ok:true,...await routeAula225(b,store)});

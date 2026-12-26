@@ -1,0 +1,62 @@
+MARKS CLASS STUDIO — V283 — PACOTE INCREMENTAL PARA TESTES
+Base: V282 completa e funcional. Não use este ZIP como projeto completo.
+Faça um backup completo dos dados e guarde a versão publicada V282.
+Suba apenas os arquivos deste ZIP, conservando os caminhos. Os poucos arquivos
+existentes incluídos aqui precisam receber as integrações e os identificadores
+de versão; não substitua o projeto inteiro, não apague arquivos anteriores.
+Não foi criada publicação no Netlify.
+
+RECURSOS NOVOS
+1. Marks Music: compartilhar na biblioteca de áudio uma playlist de faixas já
+sincronizadas e cuja distribuição seja autorizada. Link para o player web,
+fila contínua desde a música escolhida, pausa, repetição, reprodução aleatória
+e download para uso offline neste navegador. A revogação impede novos acessos
+online; não remove cópias anteriormente baixadas.
+2. Documentos compartilhados: criar, convidar aluno por nome e telefone e
+código individual, revogar acesso, acrescentar alunos, salvar texto localmente
+e sincronizar na reconexão. O código individual não verifica a titularidade
+do telefone via SMS/WhatsApp; não compartilhe o código com terceiros.
+Proteção de autoria validada no servidor. O professor acompanha contribuições
+em um painel e importa uma cópia no editor principal para formatar/salvar/PDF;
+a edição simultânea diretamente no editor principal não está implementada.
+3. Marks Meet: piloto de sala de reunião com 10 pessoas no total (professor
+incluso), duração de 15, 20, 30, 45 ou 60 minutos, fila de espera, autorização
+de entrada e vaga quando alguém sai. Controles de câmera/microfone, mão
+levantada, chat textual, projeção de mídia local e compartilhamento de tela
+quando disponível, gravação local opcional e histórico local.
+O WebRTC usa conexão direta sem STUN/TURN externo. A sinalização usa Netlify.
+Em algumas redes a conexão de áudio/vídeo não será estabelecida; 10 pessoas
+é o limite administrativo, não uma capacidade audiovisual comprovada.
+Gravação, projeção, permissões de mídia e persistência dependem do navegador,
+dispositivo, espaço livre e qualidade de conexão. Reunião ao vivo exige internet.
+Nenhum serviço externo adicional foi configurado. Não há garantia de consumo
+zero de créditos do Netlify. O histórico não equivale a uma gravação automática.
+4. App: novos recursos e ocultação do atalho duplicado de controle remoto,
+mantido o acesso dentro do Marks Connect.
+
+PRESERVAÇÃO
+Endereço permanente existente:
+https://marks-class-studio.netlify.app/aplicativo.html?modo=app
+Os arquivos do controle remoto e Marks Connect continuam idênticos aos da V282.
+As alterações nos pontos de integração/versão/cache não removem dados ou chaves
+anteriores. Não limpe o armazenamento do navegador ou do app.
+Mantenha a configuração de acesso do Netlify já aprovada. Um preview privado
+continua exigindo acesso Netlify; o recurso não contorna essa proteção.
+Os links de convidado devem ser testados no ambiente que os gerou. Conteúdos
+offline requerem abertura/armazenamento inicial com internet; a disponibilidade
+posterior depende das políticas de armazenamento do navegador.
+
+TESTES
+Compilação e 86 testes automatizados passaram; 1 teste de navegador foi
+ignorado por falta de Chromium executável neste ambiente. Não houve teste
+real em iPhone, Chromebook ou entre redes diferentes.
+Antes de publicar: conferir acesso permanente V282, cliques/voltar do remoto,
+sincronização e offline; testar os novos menus no preview; convidar dois
+alunos, editar/desconectar/reconectar, verificar autoria; testar playlist,
+fila, revogação e modo avião; testar reuniões em redes diferentes, primeiro
+2 pessoas e depois até 10, câmera, áudio, espera, mão, projeção e gravação.
+Use arquivos fictícios e contas de teste; informe e obtenha as autorizações
+necessárias antes de gravar ou compartilhar dados de alunos.
+Não publicar a V283 em produção até aprovar os testes. Caso o Meet precise
+funcionar em redes que bloqueiam a conexão direta, será preciso rever a
+restrição de infraestrutura de retransmissão.
